@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "پل ذخیره‌سازی همه‌ی اپ‌های صبا",
+  "short_name": "Saba Bridge",
+  "version": "1.0.0",
+  "description": "ذخیره‌ی دائمی و جدای داده‌های همه‌ی اپ‌های هوش مصنوعی صبا در Gemini Canvas، با خروجی و حذف برای هر اپ",
+  "action": {
+    "default_title": "پل ذخیره‌سازی همه‌ی اپ‌های صبا"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "options_page": "options.html",
+  "permissions": [
+    "storage",
+    "unlimitedStorage",
+    "proxy"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "*://gemini.google.com/*",
+        "*://share.gemini.google/*",
+        "*://*.usercontent.goog/*",
+        "*://*.googleusercontent.com/*"
+      ],
+      "js": [
+        "bridge.js"
+      ],
+      "run_at": "document_start",
+      "all_frames": true,
+      "match_about_blank": true,
+      "match_origin_as_fallback": true
+    }
+  ],
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  }
+}

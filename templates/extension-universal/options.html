@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>پل ذخیره‌سازی همه‌ی اپ‌های صبا</title>
+<style>
+  body { font-family: Tahoma, sans-serif; max-width: 560px; margin: 32px auto; padding: 0 12px; color: #222; }
+  h1 { font-size: 18px; }
+  label { display: block; margin: 14px 0 6px; font-size: 14px; }
+  input, select { width: 100%; padding: 8px; box-sizing: border-box; font-size: 14px; direction: ltr; }
+  .row { display: flex; gap: 8px; align-items: center; }
+  .row input { width: auto; }
+  button { margin-top: 18px; padding: 10px 18px; background: #4267f4; color: #fff; border: 0; border-radius: 8px; cursor: pointer; font-size: 14px; }
+  p.hint { font-size: 12px; color: #666; line-height: 1.8; }
+  #status { margin-right: 10px; color: #1a8f3a; font-size: 13px; }
+  h2 { font-size: 16px; margin-top: 34px; border-top: 1px solid #ddd; padding-top: 22px; }
+  .app { display: flex; gap: 8px; align-items: center; padding: 10px 12px; border: 1px solid #e3e3ef; border-radius: 10px; margin: 8px 0; }
+  .app .info { flex: 1; min-width: 0; }
+  .app b { display: block; font-size: 14px; }
+  .app small { display: block; color: #666; font-size: 12px; margin-top: 4px; line-height: 1.7; overflow-wrap: anywhere; }
+  .app button { margin: 0; padding: 7px 12px; font-size: 13px; }
+  button.danger { background: #c0392b; }
+  button.ghost { background: #fff; color: #4267f4; border: 1px solid #4267f4; }
+  #dataStatus { margin-right: 10px; font-size: 13px; }
+  #total { font-size: 13px; color: #444; }
+</style>
+</head>
+<body>
+  <h1>پل ذخیره‌سازی همه‌ی اپ‌های صبا</h1>
+  <p class="hint">این اکستنشن داده‌های همه‌ی اپ‌های صبا در Gemini Canvas را جدا از هم و دائمی نگه می‌دارد. اگر اکستنشن خود یک اپ هم نصب باشد، جواب آن اپ را همان اکستنشن می‌دهد و این‌جا فقط یک نسخه‌ی پشتیبان از داده‌هایش نگه داشته می‌شود.</p>
+  <h1>پروکسی برای سرویس‌های گوگل</h1>
+  <p class="hint">فقط ترافیک گوگل (جمینای، AI Studio، فلو و ورود به حساب) از این پروکسی رد می‌شه و بقیه‌ی سایت‌ها مستقیم می‌مونن.</p>
+  <div class="row"><input type="checkbox" id="enabled"><span>پروکسی فعال باشه</span></div>
+  <label>نوع</label>
+  <select id="type"><option value="SOCKS5">SOCKS5</option><option value="HTTP">HTTP</option></select>
+  <label>آدرس (Host)</label>
+  <input id="host" placeholder="127.0.0.1">
+  <label>پورت</label>
+  <input id="port" placeholder="12334">
+  <p class="hint">برای Hiddify یا v2rayN، برنامه رو روشن کن و پورت محلی‌اش رو اینجا بزن (Host همون 127.0.0.1). پورت رو از تنظیمات خود برنامه ببین.</p>
+  <button id="save">ذخیره</button><span id="status"></span>
+
+  <h2>داده‌های ذخیره‌شده</h2>
+  <p class="hint">هر اپ جدا: تعداد موارد، حجم و آخرین تغییر. «خروجی» یک فایل JSON می‌دهد که در اکستنشن خود همان اپ یا این‌جا دوباره وارد می‌شود.</p>
+  <div class="row"><input type="checkbox" id="mirror" checked><span>از داده‌ی اپ‌هایی که اکستنشن جداگانه دارند هم نسخه‌ی پشتیبان نگه دار (برای جابه‌جایی بی‌دردسر)</span></div>
+  <div id="apps"></div>
+  <div class="row"><button id="importBtn" class="ghost">ورود از فایل خروجی…</button><span id="total"></span><span id="dataStatus"></span></div>
+  <input type="file" id="importFile" accept=".json,application/json" hidden>
+  <script src="options.js"></script>
+  <script src="data.js"></script>
+</body>
+</html>
