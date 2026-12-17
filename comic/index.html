@@ -1,0 +1,728 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>کمیک‌ساز متحرک صبا</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<style>
+:root{--bg:#07051a;--card:#110c27;--neon:#a874ff;--neon2:#7d6aff;--btxt:#100426;--line:color-mix(in srgb,var(--neon) 26%,transparent);--soft:color-mix(in srgb,var(--neon) 12%,transparent);--txt:color-mix(in srgb,var(--neon) 8%,#f4f2fb);--mut:color-mix(in srgb,var(--neon) 18%,#9a96ad)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;background-image:radial-gradient(900px 600px at 85% -10%,color-mix(in srgb,var(--neon) 22%,transparent),transparent 70%),radial-gradient(700px 500px at 0% 110%,color-mix(in srgb,var(--neon2) 14%,transparent),transparent 70%);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+h3{margin:0 0 8px}h4{margin:16px 0 8px}
+.card{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 0 32px color-mix(in srgb,var(--neon) 10%,transparent);margin-bottom:16px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--soft);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--neon)}.btn:disabled{opacity:.5;cursor:wait}
+.pri{background:linear-gradient(135deg,var(--neon),var(--neon2));color:var(--btxt);border:0;font-weight:700;box-shadow:0 0 18px color-mix(in srgb,var(--neon) 40%,transparent)}
+.big{min-height:56px;font-size:1.1rem;width:100%}
+.sm{padding:0 12px;font-size:.82rem;min-height:38px}
+.ic{width:40px;padding:0;min-height:40px}
+.danger{border-color:#ff5a6c;color:#ff8a9a}
+input,select,textarea{width:100%;min-height:44px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px;padding:10px 14px;outline:0}
+select option{background:#15102b}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--neon)}
+input[type=checkbox],input[type=range]{width:auto;min-height:0;vertical-align:middle;accent-color:var(--neon)}
+label{display:block;margin:12px 0 6px;color:var(--mut);font-size:.9rem}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap;background:color-mix(in srgb,var(--bg) 75%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:1.15rem;background:linear-gradient(90deg,var(--neon),var(--neon2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.3);flex-wrap:wrap}
+.seg button{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:none;cursor:pointer}
+.seg .on{background:linear-gradient(135deg,var(--neon),var(--neon2));color:var(--btxt);font-weight:700}
+.sp{flex:1}
+main{max-width:1320px;margin:auto;padding:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:800px){.g2,.g3{grid-template-columns:1fr}.top{padding:8px}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{min-height:38px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.25);cursor:pointer;font-size:.85rem}
+.chip.on{background:var(--neon);color:var(--btxt);font-weight:700}
+.mut{color:var(--mut);font-size:.85rem}
+.hide{display:none!important}
+.step{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--neon),var(--neon2));color:var(--btxt);font-weight:800;margin-inline-end:6px}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:12px}
+.modal>.card{width:min(980px,100%);max-height:94vh;overflow:auto;margin:0;position:relative}
+.x{position:absolute;top:10px;left:10px;width:44px;padding:0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:90;background:var(--card);border:1px solid var(--neon);border-radius:16px;padding:12px 18px;max-width:92vw;box-shadow:0 0 24px color-mix(in srgb,var(--neon) 40%,transparent)}
+.okb{background:#1f6f43;color:#eafff2;border-radius:999px;padding:0 14px;font-size:.82rem;font-weight:700;cursor:pointer;border:0;min-height:36px}
+.warn{background:#f6c94e;color:#231a02;border-radius:999px;padding:0 14px;font-size:.82rem;font-weight:700;cursor:pointer;border:0;min-height:36px}
+#brB{max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.banner{background:#3a0d18;border:1px solid #ff5a6c;border-radius:18px;padding:12px;margin-bottom:14px}
+.sbox{border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0}
+.cre{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;align-items:center;padding:18px 14px 26px;margin-top:10px;border-top:1px solid var(--line);color:var(--mut);font-size:.85rem}.cre b{color:var(--txt)}.cre a{color:var(--neon);text-decoration:none}.cre a:hover{text-decoration:underline}
+pre{white-space:pre-wrap;direction:ltr;text-align:left;font-size:.78rem;background:rgba(0,0,0,.4);padding:12px;border-radius:14px;max-height:300px;overflow:auto}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mut)}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.th{min-height:64px;border-radius:16px;border:2px solid;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff}
+.th i{width:36px;height:12px;border-radius:9px}.th.on{outline:3px solid #fff}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:900px){.g4{grid-template-columns:1fr 1fr}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:8px}
+.sty{border:1px solid var(--line);border-radius:16px;padding:10px 12px;cursor:pointer;background:rgba(0,0,0,.25);text-align:right;min-height:64px}
+.sty b{display:block}.sty small{color:var(--mut);font-size:.75rem}
+.sty.on{border-color:var(--neon);box-shadow:0 0 0 2px var(--neon);background:var(--soft)}
+.refs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.refs .rf{position:relative;width:84px;height:84px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.refs .rf img{width:100%;height:100%;object-fit:cover}
+.refs .rf button{position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer}
+.log{font-size:.82rem;color:var(--mut);max-height:160px;overflow:auto;margin-top:8px;line-height:1.9}
+.pg{display:grid;grid-template-columns:minmax(260px,420px) 1fr;gap:14px;align-items:start;border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+@media(max-width:900px){.pg{grid-template-columns:1fr}}
+.pimg{position:relative;border-radius:12px;overflow:hidden;background:#000;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;color:#fff}
+.pimg img{width:100%;height:100%;object-fit:contain;display:block}
+.pimg svg{position:absolute;inset:0;width:100%;height:100%}
+.pimg svg polygon{fill:rgba(168,116,255,.12);stroke:#f6c94e;stroke-width:4;vector-effect:non-scaling-stroke}
+.pimg svg rect{fill:rgba(46,229,157,.15);stroke:#2ee59d;stroke-width:2;vector-effect:non-scaling-stroke;stroke-dasharray:4 3}
+.pimg svg text{fill:#fff;font:700 60px Vazirmatn,sans-serif;paint-order:stroke;stroke:#000;stroke-width:10px}
+.pnl{border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-bottom:10px;background:rgba(0,0,0,.2)}
+.pnl h4{margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.pnl .sc{font-size:.78rem;color:var(--mut);direction:ltr;text-align:left}
+.ln{display:grid;grid-template-columns:130px 1fr auto;gap:6px;align-items:start;margin-top:6px}
+.ln select,.ln textarea{min-height:38px;font-size:.88rem}.ln textarea{min-height:52px}
+.ln .au{display:flex;gap:4px;align-items:center}
+@media(max-width:700px){.ln{grid-template-columns:1fr}}
+.tagk{font-size:.7rem;border-radius:999px;padding:1px 8px;background:var(--soft);border:1px solid var(--line)}
+.player{display:flex;flex-direction:column;align-items:center;gap:10px}
+.player canvas{max-width:100%;max-height:72vh;border-radius:14px;background:#111;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.pbar2{width:100%;max-width:720px;height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;cursor:pointer}.pbar2 i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--neon),var(--neon2))}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.cc{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:rgba(0,0,0,.25)}
+.cc .th2{aspect-ratio:2/3;background:#000 center/cover no-repeat}.cc .b{padding:10px}.cc h4{margin:0 0 4px}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.chr{border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:rgba(0,0,0,.2)}
+.chr b{display:block;margin-bottom:4px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+
+</style>
+</head>
+<body>
+<div id="bootErr" style="display:none;position:fixed;z-index:99999;inset:auto 10px 10px 10px;background:#3a0b1e;color:#ffd7e3;border:1px solid #ff5c8a;border-radius:12px;padding:10px 14px;font:13px/1.8 Tahoma,sans-serif;direction:rtl;white-space:pre-wrap;max-height:40vh;overflow:auto"></div>
+<script>(function(){var n=0;function show(m){var b=document.getElementById("bootErr");if(!b||n>6)return;n++;b.style.display="block";b.textContent+=(b.textContent?"\n":"")+"⚠️ خطای برنامه (برای صبا/هارک بفرست): "+m}
+window.addEventListener("error",function(e){show((e.message||"error")+" | خط "+(e.lineno||"?")+":"+(e.colno||"?"))});
+window.addEventListener("unhandledrejection",function(e){var r=e.reason;show("Promise: "+(r&&(r.stack||r.message)||r))});
+window.addEventListener("load",function(){setTimeout(function(){if(!window.__ready&&!window.__booted)show("کد اصلی اجرا نشد؛ احتمالاً جمینی کد را ناقص نوشته یا تغییر داده. آخر کد باید با تگ پایان html تمام شود.")},8000)})})();</script>
+<header class="top">
+ <span class="logo">💥 کمیک‌ساز متحرک صبا</span>
+ <nav class="seg" id="tabs"><button class="on" data-a="tab" data-v="make">ساخت کمیک</button><button data-a="tab" data-v="ed">ویرایش و صدا</button><button data-a="tab" data-v="list">کمیک‌های من</button></nav>
+ <span class="sp"></span>
+ <button class="warn hide" id="brB" data-a="settings" title="وضعیت ذخیره‌ی دائمی"></button>
+ <button class="warn hide" id="tmpB" data-a="settings" title="داده‌ها ممکن است پاک شوند">ذخیره موقت</button>
+ <button class="btn" data-a="about" aria-label="درباره‌ی سازنده" title="درباره‌ی سازنده" style="width:44px;padding:0">ℹ️</button>
+ <a class="btn" href="https://smiri.netlify.app/" target="_blank" rel="noopener" title="حمایت مالی از اپ‌های رایگان" style="background:linear-gradient(135deg,#16a34a,#2ee59d);color:#04140c;border-color:transparent;font-weight:700;text-decoration:none;white-space:nowrap">💚 حمایت</a><button class="btn" data-a="settings" aria-label="تنظیمات" style="width:44px;padding:0">⚙️</button>
+</header>
+<main>
+<div class="banner hide" id="banner"><b>داده‌ها پاک شده‌اند؛ از پشتیبان زیپ بازگردانی کن</b><div class="row" style="margin-top:8px"><button class="btn sm" data-a="zipIn">♻️ بازگردانی از پشتیبان</button><button class="btn sm" data-a="banX">بستن</button></div></div>
+<section id="t-make"><div id="mk"></div></section>
+<section id="t-ed" class="hide"><div id="ed"></div></section>
+<section id="t-list" class="hide"><div class="card"><div class="row"><h3 style="margin:0">📚 کمیک‌های من</h3></div><div class="cgrid" id="clist" style="margin-top:12px"></div></div></section>
+<footer class="cre"><span>ساخته‌ی <b>سید صبا میری</b></span>·<a href="https://viroai.ir" target="_blank" rel="noopener">viroai.ir</a>·<a href="https://instagram.com/viromedia404" target="_blank" rel="noopener" dir="ltr">Instagram: viromedia404</a>·<a href="https://smiri.netlify.app/" target="_blank" rel="noopener">💚 حمایت مالی</a>·<a href="tel:+989120349893" dir="ltr">۰۹۱۲۰۳۴۹۸۹۳</a>·<span>تلگرام: <a href="https://t.me/viroaihub" target="_blank" rel="noopener" dir="ltr">Telegram: viroaihub</a></span></footer>
+</main>
+<script>
+// Canvas (free, no key) allows only these models. With the user's own API key, newer models unlock.
+const CANVAS_MODELS={image:"gemini-3.1-flash-image",text:"gemini-2.5-flash",tts:"gemini-2.5-flash-preview-tts"};
+const KEY_TEXT_MODELS=["gemini-3.5-flash-lite","gemini-3.5-flash","gemini-3.8-flash"];
+const KEY_TTS_MODELS=["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts"];
+const KeyCfg=(()=>{const L=k=>{try{return localStorage.getItem("sabaKey."+k)||""}catch(e){return""}};
+ return{key:L("key"),text:L("text")||KEY_TEXT_MODELS[0],tts:L("tts")||KEY_TTS_MODELS[0],
+ save(k,v){this[k]=String(v||"").trim();try{this[k]?localStorage.setItem("sabaKey."+k,this[k]):localStorage.removeItem("sabaKey."+k)}catch(e){}KeyCfg.apply();const n=document.getElementById("keyNote");if(n)n.textContent=KeyCfg.note()},
+ apply(){IMAGE_MODEL=CANVAS_MODELS.image;TEXT_MODEL=this.key?this.text:CANVAS_MODELS.text;TTS_MODEL=this.key?this.tts:CANVAS_MODELS.tts},
+ note(){return this.key?`✅ کلید شخصی فعال است · متن: ${TEXT_MODEL} · گویندگی: ${TTS_MODEL}`:"بدون کلید: مدل‌های رایگان Canvas استفاده می‌شوند"},
+ html(){const o=(a,v)=>a.map(m=>`<option ${m==v?"selected":""}>${m}</option>`).join("");return`<h4>🔑 کلید API شخصی (اختیاری)</h4><p class="mut">اگر کلید Gemini API خودت را بزنی، مدل‌های جدیدتر متن و صدای طبیعی‌تر 3.8 باز می‌شوند (هزینه‌اش با حساب خودت است). کلید فقط در همین مرورگر می‌ماند و جایی فرستاده نمی‌شود جز گوگل. خالی بگذاری، برنامه رایگان با Canvas کار می‌کند.</p><input type="password" dir="ltr" placeholder="AIza..." value="${this.key.replace(/"/g,"&quot;")}" oninput="KeyCfg.save('key',this.value)" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px"><div class="row" style="margin-top:8px;gap:8px;display:flex;flex-wrap:wrap"><label class="mut">متن <select dir="ltr" onchange="KeyCfg.save('text',this.value)">${o(KEY_TEXT_MODELS,this.text)}</select></label><label class="mut">گویندگی <select dir="ltr" onchange="KeyCfg.save('tts',this.value)">${o(KEY_TTS_MODELS,this.tts)}</select></label></div><p class="mut" id="keyNote">${this.note()}</p>`}}})();
+let IMAGE_MODEL,TEXT_MODEL,TTS_MODEL;KeyCfg.apply();
+const apiKey="";
+const UITHEMES=[["زمرد","#040c09","#0a1813","#2ee59d","#14c4b0","#02170f"],["بنفش","#07051a","#110c27","#a874ff","#7d6aff","#100426"],["فیروزه‌ای","#030c11","#091921","#25d9f2","#2fd6a8","#021c24"],["آبی","#050a18","#0c142e","#5592ff","#7d6cff","#030b22"],["صورتی","#0f0517","#1b0b24","#ff57da","#b763ff","#2a0422"],["نارنجی","#100a04","#1e140a","#ffa83d","#ff7040","#271302"],["قرمز","#110508","#200c11","#ff5a6c","#ff8a4f","#2a0409"],["طلایی","#0d0b05","#1b170b","#f6c94e","#e9a23b","#231a02"]];
+// utils
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const fa=s=>String(s??"").replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const faNum=s=>String(s??"").replace(/(\d)\.(\d)/g,"$1٫$2").replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]).replace(/%/g,"٪");
+const enNum=s=>String(s??"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/٫/g,".");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=p=>p+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clone=o=>JSON.parse(JSON.stringify(o));
+// deep copy that keeps Blob objects (for undo + duplicate)
+const dcopy=v=>v instanceof Blob||v==null||typeof v!="object"?v:Array.isArray(v)?v.map(dcopy):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,dcopy(x)]));
+const U=new WeakMap(),url=b=>{if(!b)return"";let u=U.get(b);if(!u){u=URL.createObjectURL(b);U.set(b,u)}return u};
+const fmtB=n=>n>=1073741824?fa((n/1073741824).toFixed(1)).replace(".","٫")+" گیگ":fa(Math.max(0,Math.round(n/1048576)))+" مگ";
+const fdate=t=>{try{return new Date(t).toLocaleDateString("fa-IR")+" · "+new Date(t).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"})}catch{return fa(new Date(t).toISOString().slice(0,10))}};
+const txt=el=>String(el.innerText!=null?el.innerText:el.textContent||"");
+const fdur=s=>fa(Math.floor(s/60))+":"+fa(String(Math.round(s%60)).padStart(2,"0"));
+function toast(m,t=4000){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),t)}
+function modal(html,cls=""){const m=document.createElement("div");m.className="modal "+cls;m.innerHTML=`<div class="card"><button class="btn x" data-a="close" aria-label="بستن">✕</button>${html}</div>`;m.onclick=e=>{if(e.target===m)m.remove()};document.body.append(m);return m}
+function ask(msg){return new Promise(ok=>{const m=modal(`<h3>تأیید</h3><p>${esc(msg)}</p><div class="row"><button class="btn pri" id="cy">بله</button><button class="btn" id="cn">انصراف</button></div>`);$("#cy",m).onclick=()=>{m.remove();ok(true)};$("#cn",m).onclick=()=>{m.remove();ok(false)}})}
+function dl(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const blobToB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+const b64ToBlob=(d,t)=>{const s=atob(d),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:t})};
+const blobAB=b=>b.arrayBuffer?b.arrayBuffer():new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsArrayBuffer(b)});
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image(),t=setTimeout(()=>no(new Error("timeout")),15000);i.onload=()=>{clearTimeout(t);ok(i)};i.onerror=()=>{clearTimeout(t);no(new Error("img"))};i.src=src});
+const abortErr=()=>{const e=new Error("لغو شد");e.name="AbortError";return e};
+const sleep=(ms,sig)=>new Promise((ok,no)=>{if(sig&&sig.aborted)return no(abortErr());const t=setTimeout(ok,ms);sig&&sig.addEventListener("abort",()=>{clearTimeout(t);no(abortErr())},{once:true})});
+const pick=accept=>new Promise(ok=>{const i=document.createElement("input");i.type="file";i.accept=accept;i.onchange=()=>ok(i.files[0]||null);i.click()});
+const cBlob=(c,type,q)=>new Promise(ok=>{try{c.toBlob(b=>ok(b),type,q)}catch{ok(null)}});
+async function drawable(b){const u=URL.createObjectURL(b);try{const i=await loadImg(u);const W=i.naturalWidth||i.width,H=i.naturalHeight||i.height;return W&&H?{i,W,H}:null}catch{return null}finally{setTimeout(()=>URL.revokeObjectURL(u),1000)}}
+async function convert(b,type,maxSide){const d=await drawable(b);if(!d)return null;const s=maxSide?Math.min(1,maxSide/Math.max(d.W,d.H)):1,c=document.createElement("canvas");c.width=Math.round(d.W*s);c.height=Math.round(d.H*s);const x=c.getContext&&c.getContext("2d");if(!x)return null;x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(d.i,0,0,c.width,c.height);return cBlob(c,type,.92)}
+async function toRef(b){try{const j=await convert(b,"image/jpeg",1600);if(j)return{mimeType:"image/jpeg",data:await blobToB64(j)}}catch{}return{mimeType:b.type||"image/png",data:await blobToB64(b)}}
+function parseJ(t){t=String(t).replace(/```(?:json)?/gi,"").trim();try{return JSON.parse(t)}catch{}const a=t.search(/[\[{]/),z=Math.max(t.lastIndexOf("]"),t.lastIndexOf("}"));if(a<0||z<a)throw new Error("پاسخ مدل JSON معتبر نبود");return JSON.parse(t.slice(a,z+1))}
+const hexRgb=h=>{h=String(h||"#000").replace("#","");if(h.length==3)h=h.split("").map(c=>c+c).join("");const n=parseInt(h.slice(0,6),16)||0;return[n>>16&255,n>>8&255,n&255]};
+const rgba=(h,a)=>{if(/^rgba?\(/.test(h))return h;const[r,g,b]=hexRgb(h);return`rgba(${r},${g},${b},${a})`};
+const lum=h=>{const[r,g,b]=hexRgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+const firstColor=css=>{const m=String(css).match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi);return m?m[m.length-1]:"#000000"};
+
+// ---------- audio helpers ----------
+const Audio16={
+ // raw 16-bit PCM (little endian) → WAV blob
+ wav(pcm,rate=24000,ch=1){const len=pcm.byteLength,b=new ArrayBuffer(44+len),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+len,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,rate,true);v.setUint32(28,rate*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,len,true);
+  new Uint8Array(b,44).set(new Uint8Array(pcm.buffer||pcm,pcm.byteOffset||0,len));return new Blob([b],{type:"audio/wav"})},
+ rate(mime){const m=String(mime||"").match(/rate=(\d+)/);return m?+m[1]:24000},
+ // seconds of a 16-bit mono WAV
+ dur(blob,rate=24000){return blob?Math.max(0,(blob.size-44)/(rate*2)):0},
+ // join several 16-bit mono WAVs (same rate) with a short pause
+ async join(blobs,rate=24000,gap=.6){const parts=[];for(const b of blobs){parts.push(new Uint8Array((await blobAB(b)).slice(44)));parts.push(new Uint8Array(Math.round(rate*gap)*2))}
+  const n=parts.reduce((a,p)=>a+p.length,0),all=new Uint8Array(n);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return this.wav(all,rate)},
+ // split one long narration WAV into n parts at the pauses between sections.
+ // weights = expected share of each part (e.g. text length); cuts go to the longest silences near the expected spots.
+ async split(blob,n,weights,rate=24000){const pcm=new Int16Array((await blobAB(blob)).slice(44));if(n<=1)return[Audio16.wav(new Uint8Array(pcm.buffer),rate)];
+  const F=Math.round(rate*.02),nf=Math.floor(pcm.length/F),rms=new Float32Array(nf);
+  for(let f=0;f<nf;f++){let q=0;for(let i=f*F;i<(f+1)*F;i++)q+=pcm[i]*pcm[i];rms[f]=Math.sqrt(q/F)}
+  const sorted=[...rms].sort((a,b)=>a-b),thr=Math.max(120,sorted[Math.floor(nf*.95)]*.06);
+  const sil=[];let st=-1;for(let f=0;f<=nf;f++){const q=f<nf&&rms[f]<thr;if(q&&st<0)st=f;if(!q&&st>=0){if(f-st>=10)sil.push({a:st,b:f,len:f-st,c:(st+f)/2});st=-1}}
+  const W=(weights&&weights.length==n?weights:Array(n).fill(1)).map(x=>Math.max(1,x)),tot=W.reduce((a,b)=>a+b,0);
+  const cuts=[];let prev=0,acc=0;
+  for(let k=0;k<n-1;k++){acc+=W[k];const e=nf*acc/tot,left=n-1-k,maxPos=nf-left*10;let best=null,bs=-1e9;
+   for(const x of sil){if(x.c<=prev+10||x.c>maxPos)continue;const sc=x.len*2-Math.abs(x.c-e)*.12;if(sc>bs){bs=sc;best=x}}
+   const c=best?Math.round(best.c):Math.round(Math.min(Math.max(e,prev+10),maxPos));cuts.push(c);prev=c}
+  const bounds=[0,...cuts,nf],out=[],pad=Math.round(.25*rate/F);
+  for(let k=0;k<n;k++){let a=bounds[k],b=bounds[k+1];while(a<b&&rms[a]<thr)a++;while(b>a&&rms[b-1]<thr)b--;
+   a=Math.max(bounds[k],a-pad);b=Math.min(bounds[k+1],b+pad);if(b<=a){a=bounds[k];b=bounds[k+1]}
+   out.push(Audio16.wav(new Uint8Array(pcm.slice(a*F,b*F).buffer),rate))}
+  return out},
+ // any recorded audio → 16 kHz mono WAV (Gemini accepts WAV; MediaRecorder gives webm/opus)
+ async toWav16(blob){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;try{const ctx=new AC(),buf=await ctx.decodeAudioData(await blobAB(blob));ctx.close&&ctx.close();
+  const r=16000,n=Math.floor(buf.duration*r),src=buf.getChannelData(0),k=buf.sampleRate/r,out=new Int16Array(n);
+  for(let i=0;i<n;i++){let s=0,c=0;const a=Math.floor(i*k),z=Math.min(src.length,Math.floor((i+1)*k)||a+1);for(let j=a;j<z;j++){s+=src[j];c++}const x=Math.max(-1,Math.min(1,c?s/c:0));out[i]=x<0?x*32768:x*32767}
+  return this.wav(new Uint8Array(out.buffer),r)}catch{return null}}
+};
+
+// Store: the only module that touches IndexedDB / localStorage
+const Store=(()=>{const N="saba-comic",SS=["kv","comics"],QUIET=["meta"];let db,subs=[],tm;
+ const ls=(k,v)=>{try{k="sabaComic."+k;if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
+ const open=()=>db?Promise.resolve(db):new Promise((ok,no)=>{const r=indexedDB.open(N,1);r.onupgradeneeded=()=>SS.forEach(s=>r.result.objectStoreNames.contains(s)||r.result.createObjectStore(s,{keyPath:s=="kv"?"k":"id"}));r.onsuccess=()=>{db=r.result;ok(db)};r.onerror=()=>no(r.error)});
+ const run=(s,m,f)=>open().then(d=>new Promise((ok,no)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}));
+ const changed=(s,k)=>{if(s=="kv"&&QUIET.includes(k))return;clearTimeout(tm);tm=setTimeout(async()=>{const t=Date.now();await run("kv","readwrite",o=>o.put({k:"meta",v:{lastSave:t}}));ls("lastSave",t);subs.forEach(f=>f())},1000)};
+ return{SS,
+  get:async(s,k)=>{const r=await run(s,"readonly",o=>o.get(k));return s=="kv"?r&&r.v:r},
+  set:async(s,v,k)=>{if(s=="kv"&&k=="uitheme")ls("uitheme",v);await run(s,"readwrite",o=>o.put(s=="kv"?{k,v}:v));changed(s,k)},
+  list:s=>run(s,"readonly",o=>o.getAll()),
+  delete:async(s,k)=>{await run(s,"readwrite",o=>o.delete(k));changed(s,k)},
+  clear:async()=>{const d=await open();await new Promise(ok=>{const t=d.transaction(SS,"readwrite");SS.forEach(s=>t.objectStore(s).clear());t.oncomplete=ok});["uitheme","lastSave"].forEach(k=>ls(k,null))},
+  fastTheme:()=>ls("uitheme"),lastSaveLS:()=>ls("lastSave"),onChange:f=>subs.push(f),
+  persist:async()=>{try{const s=navigator.storage;if(!s||!s.persist)return false;return(s.persisted&&await s.persisted())||await s.persist()}catch{return false}},
+  estimate:async()=>{try{return await navigator.storage.estimate()}catch{return null}}
+ }})();
+
+// zip backup: one JSON per store, every Blob (at any depth) saved as a file under files/
+const EXT={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","audio/wav":"wav","font/ttf":"ttf","font/otf":"otf","font/woff":"woff","font/woff2":"woff2"};
+const Backup={
+ async pack(v,f,st){if(v instanceof Blob){const p=`files/${++st.n}.${EXT[v.type]||"bin"}`;f[p]=v;return{__file:p,t:v.type||""}}
+  if(Array.isArray(v)){const a=[];for(const x of v)a.push(await this.pack(x,f,st));return a}
+  if(v&&typeof v=="object"){const o={};for(const k in v)o[k]=await this.pack(v[k],f,st);return o}return v},
+ async unpack(v,get){if(Array.isArray(v)){const a=[];for(const x of v)a.push(await this.unpack(x,get));return a}
+  if(v&&typeof v=="object"){if(typeof v.__file=="string"){const b=await get(v.__file);return b?new Blob([b],{type:v.t||""}):null}const o={};for(const k in v)o[k]=await this.unpack(v[k],get);return o}return v},
+ async dump(){const f={},st={n:0},kv={};for(const r of await Store.list("kv"))if(r.k!="meta")kv[r.k]=r.v;f["kv.json"]=JSON.stringify({format:"comic-kv-v1",kv:await this.pack(kv,f,st)});
+  for(const s of["comics"])f[s+".json"]=JSON.stringify({format:`comic-${s}-v1`,items:await this.pack(await Store.list(s),f,st)});return f},
+ async load(get){let n=0;const kt=await get("kv.json");if(kt){const j=JSON.parse(kt),kv=await this.unpack(j.kv||{},get);for(const k in kv){await Store.set("kv",kv[k],k);n++}}
+  for(const s of["comics"]){const t=await get(s+".json");if(!t)continue;const j=JSON.parse(t);for(const o of await this.unpack(j.items||[],get)){if(o&&o.id!=null){await Store.set(s,o);n++}}}return n},
+ async jz(){if(window.JSZip)return JSZip;await Lazy.js("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js","JSZip");if(!window.JSZip)throw new Error("بارگیری JSZip ممکن نشد");return JSZip},
+ async zipOut(){try{const Z=await this.jz(),z=new Z(),f=await this.dump();for(const n in f)z.file(n,f[n]);dl(await z.generateAsync({type:"blob"}),"saba-comic-backup-"+new Date().toISOString().slice(0,10)+".zip");toast("پشتیبان کامل دانلود شد")}catch(e){toast("خطا در ساخت پشتیبان: "+e.message)}},
+ async zipIn(){const file=await pick(".zip");if(!file)return;try{const Z=await this.jz(),z=await Z.loadAsync(file);const n=await this.load(async p=>{const e=z.file(p);return e?e.async(p.endsWith(".json")?"string":"blob"):null});await App.reload();$("#banner").classList.add("hide");toast(`${fa(n)} مورد از پشتیبان بازگردانی شد`)}catch(e){toast("فایل پشتیبان معتبر نیست: "+e.message)}}
+};
+
+// lazy loading of CDN scripts / stylesheets
+const Lazy={done:{},
+ js(src,g){if(g&&window[g])return Promise.resolve();if(this.done[src])return this.done[src];return this.done[src]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{delete this.done[src];no(new Error("بارگیری کتابخانه ممکن نشد: "+src.split("/").pop()))};document.head.append(s)})},
+ css(href){if(this.done[href])return;this.done[href]=1;const l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.append(l)}
+};
+
+// Bridge: optional storage in the Chrome extension (chrome.storage.local), which survives closing Gemini Canvas.
+// Protocol: window.postMessage({__sabaBridge:1,dir:"req",app:"saba-comic",id,op,...}) answered by the extension's content script with dir:"res".
+// The bridge is the source of truth on load; every IndexedDB write is mirrored to it (debounced, batched).
+const Bridge=(()=>{const NS="__sabaBridge",APP="saba-comic",SS=Store.SS,SKIP=["meta"],CH=8e6,P=new Map(),dirty=new Map();
+ let tm=0,busy=null,mute=0,seq=0,raw=null,lastToast=0,retry=0;
+ const st={on:false,checked:false,ver:"",last:0,pending:0,err:"",restored:0,synced:0};
+ window.addEventListener("message",e=>{const d=e.data;if(e.source!==window||!d||typeof d!="object"||d[NS]!==1||d.dir!=="res"||d.app!==APP)return;const p=P.get(d.id);if(!p)return;P.delete(d.id);clearTimeout(p.t);
+  d.ok?p.ok(d):p.no(Object.assign(new Error(d.error||"bridge error"),{quota:!!d.quota,invalidated:!!d.invalidated}))});
+ const call=(op,o={},ms=60000)=>new Promise((ok,no)=>{const id="b"+(++seq)+"-"+Date.now().toString(36);P.set(id,{ok,no,t:setTimeout(()=>{P.delete(id);no(Object.assign(new Error("timeout"),{timeout:true}))},ms)});
+  window.postMessage({[NS]:1,dir:"req",app:APP,id,op,...o},"*")});
+ const b64ToAB=d=>{const s=atob(d||""),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
+ // JSON-safe encoding: Blob → {__sb:"blob"}, ArrayBuffer/TypedArray → {__sb:"ab"}; functions and class instances are dropped
+ async function enc(v){if(v==null||typeof v=="string"||typeof v=="boolean")return v;if(typeof v=="number")return isFinite(v)?v:null;if(typeof v!="object")return undefined;
+  if(v instanceof Blob)return{__sb:"blob",t:v.type||"",d:v.size?await blobToB64(v):""};
+  if(v instanceof ArrayBuffer||ArrayBuffer.isView(v)){const b=new Blob([v]);return{__sb:"ab",d:b.size?await blobToB64(b):""}}
+  if(Array.isArray(v)){const a=[];for(const x of v){const y=await enc(x);a.push(y===undefined?null:y)}return a}
+  const p=Object.getPrototypeOf(v);if(p!==Object.prototype&&p!==null)return undefined;
+  const o={};for(const k of Object.keys(v)){const y=await enc(v[k]);if(y!==undefined)o[k]=y}return o}
+ function dec(v){if(Array.isArray(v))return v.map(dec);if(!v||typeof v!="object")return v;if(v.__sb=="blob")return b64ToBlob(v.d||"",v.t||"");if(v.__sb=="ab")return b64ToAB(v.d);
+  const o={};for(const k of Object.keys(v))o[k]=dec(v[k]);return o}
+ function msg(e){return e.quota?"فضای ذخیره‌ی اکستنشن پر است؛ چند کار قدیمی را پاک کن و «همگام‌سازی کامل الان» را بزن، یا پشتیبان زیپ بگیر":
+  e.invalidated?"اکستنشن دوباره بارگذاری شده؛ این پنجره را ببند و برنامه را از آیکون اکستنشن دوباره باز کن":
+  e.timeout?"اکستنشن پاسخ نداد؛ تغییرات هنوز در اکستنشن ذخیره نشده‌اند":"خطا در ذخیره در اکستنشن: "+e.message}
+ function fail(e,silent){st.err=msg(e);if(!silent&&Date.now()-lastToast>20000){lastToast=Date.now();toast("⚠️ "+st.err,8000)}
+  if(!e.quota&&!e.invalidated&&dirty.size){clearTimeout(retry);retry=setTimeout(()=>flush(),15000)}refresh()}
+ const refresh=()=>{st.pending=dirty.size;try{UI.status()}catch{}};
+ function mark(s,k,op){if(!st.on||mute||k==null||(s=="kv"&&SKIP.includes(k)))return;dirty.set(JSON.stringify([s,k]),[s,k,op]);st.pending=dirty.size;clearTimeout(tm);tm=setTimeout(()=>flush(),500)}
+ async function sendAll(sets,dels,full){let a=[],size=0,n=0;const go=async()=>{if(!a.length)return;await call("batch",{sets:a,dels:[],full});n+=a.length;a=[];size=0};
+  for(const x of sets){a.push([x[0],x[1],x[2]]);size+=x[3];if(size>CH)await go()}await go();if(dels.length||full)await call("batch",{sets:[],dels,full});return n}
+ async function flush(){clearTimeout(tm);if(!st.on||!dirty.size)return;if(busy){await busy.catch(()=>{});return flush()}
+  busy=(async()=>{const items=[...dirty.values()];dirty.clear();const sets=[],dels=[];
+   try{for(const[s,k,op]of items){if(!op){dels.push([s,k]);continue}const v=await Store.get(s,k);if(v===undefined){dels.push([s,k]);continue}const e=await enc(v);if(e===undefined)continue;sets.push([s,k,e,JSON.stringify(e).length])}
+    await sendAll(sets,dels,false);st.last=Date.now();st.err=""}
+   catch(e){for(const[s,k,op]of items){const id=JSON.stringify([s,k]);dirty.has(id)||dirty.set(id,[s,k,op])}fail(e)}})();
+  try{await busy}finally{busy=null;refresh()}}
+ // the whole IndexedDB → extension (also removes extension entries that no longer exist here)
+ async function full(user){if(!st.on)return -1;clearTimeout(tm);if(busy)await busy.catch(()=>{});dirty.clear();
+  try{const sets=[],have=new Set();for(const s of SS)for(const r of await Store.list(s)){const k=s=="kv"?r.k:r.id;if(k==null||(s=="kv"&&SKIP.includes(k)))continue;const e=await enc(s=="kv"?r.v:r);if(e===undefined)continue;have.add(JSON.stringify([s,k]));sets.push([s,k,e,JSON.stringify(e).length])}
+   const ks=(await call("list",{},60000)).keys||[],dels=ks.filter(p=>!have.has(JSON.stringify(p)));
+   const n=await sendAll(sets,dels,true);st.last=st.synced=Date.now();st.err="";refresh();if(user)toast(`همگام‌سازی کامل شد: ${fa(n)} مورد در اکستنشن ذخیره شد`);return n}
+  catch(e){fail(e,!user);if(user)toast("⚠️ همگام‌سازی کامل ناموفق: "+st.err,8000);return -1}}
+ async function restore(){const r=await call("getAll",{},180000),items=(r.items||[]).filter(x=>Array.isArray(x)&&SS.includes(x[0]));if(!items.length)return 0;
+  mute++;
+  try{await raw.clear();for(const[s,k,v]of items){const x=dec(v);if(s=="kv")await raw.set("kv",x,k);else if(x&&typeof x=="object"&&x.id!=null)await raw.set(s,x)}}
+  finally{mute--}return items.length}
+ function patch(){if(raw)return;raw={set:Store.set,delete:Store.delete,clear:Store.clear};
+  Store.set=async(s,v,k)=>{await raw.set(s,v,k);mark(s,s=="kv"?k:v&&v.id,1)};
+  Store.delete=async(s,k)=>{await raw.delete(s,k);mark(s,k,0)};
+  Store.clear=async()=>{await raw.clear();if(!st.on||mute)return;clearTimeout(tm);dirty.clear();try{await call("clear");st.last=Date.now()}catch(e){fail(e)}}}
+ async function init(){for(let i=0;i<4&&!st.on;i++){try{const r=await call("ping",{},200);st.ver=r.version||"";st.on=true}catch{}}st.checked=true;if(!st.on)return false;patch();
+  try{st.restored=await restore();if(!st.restored)await full(false);st.last=Date.now()}
+  catch(e){st.on=false;st.err="بازیابی از اکستنشن ناموفق بود ("+msg(e)+")؛ داده‌های اکستنشن دست نخورده ماندند. صفحه را دوباره باز کن";toast("⚠️ "+st.err,9000)}
+  return st.on}
+ const save=()=>{if(dirty.size)flush()};window.addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")save()});
+ return{st,init,flush,full,call,enc,dec}})();
+
+// ---------- Gemini API (one model per job, no fallback chain) ----------
+async function callApi(model,body,sig,onStatus,tries=3){
+ for(let a=0;;a++){let r;
+  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${KeyCfg.key||apiKey}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:sig})}
+  catch(e){if(e.name=="AbortError")throw abortErr();throw new Error("خطای شبکه: "+e.message)}
+  if(r.ok)return r.json();
+  let m="";try{const j=await r.json();m=j.error&&j.error.message||JSON.stringify(j)}catch{m=r.statusText||""}
+  if((r.status==429||r.status>=500)&&a<tries){onStatus&&onStatus(`خطای ${fa(r.status)} — تلاش دوباره ${fa(a+1)} از ${fa(tries)} تا ۱۵ ثانیه‌ی دیگر…`);await sleep(15000,sig);continue}
+  throw Object.assign(new Error(`خطای API (کد ${fa(r.status)}): ${m}`),{status:r.status})}}
+const parts=(prompt,refs=[])=>[{text:prompt},...refs.map(r=>({inlineData:{mimeType:r.mimeType,data:r.data}}))];
+// Image models in order: when the first hits its limit (429) or is refused, switch automatically to the next.
+const IMAGE_MODELS=["gemini-3.1-flash-image","gemini-2.5-flash-image-preview"];
+const ImgPick={i:0,since:0,start(){if(this.i&&Date.now()-this.since>10*60*1000)this.i=0;return this.i}};
+async function genImage(prompt,refs,sig,onStatus,ar="16:9"){
+ const body={contents:[{role:"user",parts:parts(prompt,refs)}],generationConfig:{responseModalities:["IMAGE"],imageConfig:{aspectRatio:ar}}};let j;
+ for(let i=ImgPick.start();i<IMAGE_MODELS.length;i++){const last=i==IMAGE_MODELS.length-1;
+  try{j=await callApi(IMAGE_MODELS[i],body,sig,onStatus,last?3:0);if(i!=ImgPick.i){ImgPick.i=i;ImgPick.since=Date.now()}IMAGE_MODEL=IMAGE_MODELS[i];break}
+  catch(e){if(last||!e.status||!(e.status==429||e.status==403||e.status==404||e.status>=500))throw e;
+   onStatus&&onStatus(`مدل ${IMAGE_MODELS[i]} به محدودیت خورد — ادامه با ${IMAGE_MODELS[i+1]}…`)}}
+ const c=j.candidates&&j.candidates[0],ps=c&&c.content&&c.content.parts||[],p=ps.find(p=>p.inlineData);
+ if(!p){const t=ps.map(p=>p.text).filter(Boolean).join(" ");throw new Error("مدل تصویری تصویر برنگرداند"+(c&&c.finishReason?` (دلیل: ${c.finishReason})`:"")+(j.promptFeedback&&j.promptFeedback.blockReason?` (مسدود شد: ${j.promptFeedback.blockReason})`:"")+(t?" — "+t:""))}
+ return b64ToBlob(p.inlineData.data,p.inlineData.mimeType||"image/png")}
+async function genText(prompt,refs=[],o={},sig){const json=o.json!==false,body={contents:[{role:"user",parts:parts(prompt,refs)}]};
+ if(o.search)body.tools=[{google_search:{}}];else if(json)body.generationConfig={responseMimeType:"application/json"};
+ const j=await callApi(TEXT_MODEL,body,sig,o.onStatus,o.tries),c=j.candidates&&j.candidates[0],t=(c&&c.content&&c.content.parts||[]).map(p=>p.text||"").join("");
+ if(!t)throw new Error("پاسخ مدل متنی خالی بود"+(c&&c.finishReason?` (${c.finishReason})`:""));
+ if(o.raw)return{text:t,meta:c.groundingMetadata||null};return json?parseJ(t):t}
+// Persian text-to-speech → WAV blob
+async function genSpeech(text,voice,style,sig,onStatus){
+ const j=await callApi(TTS_MODEL,{contents:[{role:"user",parts:[{text:`${style}:\n${text}`}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}},sig,onStatus);
+ const c=j.candidates&&j.candidates[0],p=(c&&c.content&&c.content.parts||[]).find(p=>p.inlineData);
+ if(!p)throw new Error("مدل گویندگی صدا برنگرداند"+(c&&c.finishReason?` (${c.finishReason})`:""));
+ const mt=p.inlineData.mimeType||"",raw=b64ToBlob(p.inlineData.data,mt);
+ if(/wav/i.test(mt))return raw;const rate=Audio16.rate(mt);return Audio16.wav(new Uint8Array(await blobAB(raw)),rate)}
+// speech-to-text with the text model (audio in, Persian transcript out)
+async function transcribe(blob,sig){let b=blob;if(!/wav|mp3|mpeg|aiff|aac|ogg|flac/i.test(blob.type||"")){const w=await Audio16.toWav16(blob);if(w)b=w}
+ if(b.size>19e6)throw new Error("فایل صوتی خیلی بزرگ است (حداکثر حدود ۱۰ دقیقه)");
+ const mt=(b.type||"audio/wav").split(";")[0].replace("audio/x-wav","audio/wav").replace("audio/mp3","audio/mpeg");
+ const t=await genText(`Transcribe this audio exactly as spoken. The speaker talks in Persian (Farsi) and may use some English words or brand names. Write the Persian in standard modern Persian script with correct spelling, half-spaces (ZWNJ) and punctuation; keep English terms in Latin letters. Return ONLY the transcript text, with no comments, no quotes and no timestamps. If nothing is said, return an empty line.`,[{mimeType:mt,data:await blobToB64(b)}],{json:false},sig);
+ return String(t).trim()}
+
+// =================== Comic motion video maker (کمیک‌ساز متحرک صبا) ===================
+const APP_VER="1.0.0";
+const VOICES=[["Kore","کوره · زن، محکم"],["Aoede","آئوده · زن، روشن"],["Leda","لدا · زن، جوان"],["Sulafat","سولافات · زن، گرم"],["Achernar","آخرنار · زن، نرم"],["Zephyr","زفیر · زن، روشن"],["Puck","پاک · مرد، شاد"],["Charon","کارون · مرد، آگاه"],["Orus","اوروس · مرد، محکم"],["Fenrir","فنریر · مرد، پرشور"],["Iapetus","یاپتوس · مرد، شفاف"],["Algieba","الجیبا · مرد، صاف"]];
+const VPOOL={female:["Leda","Aoede","Zephyr","Achernar","Kore"],male:["Puck","Fenrir","Iapetus","Orus","Algieba"]};
+const AUDS={kid:["کودک ۶ تا ۹ سال","young children aged 6-9: very simple words, short sentences, playful"],school:["دبستانی ۹ تا ۱۲","primary school students aged 9-12: clear, curious, educational"],teen:["نوجوان","teenagers aged 13-17: engaging, a bit witty, accurate"],all:["عمومی","a general audience: engaging and informative"]};
+const NSTYLES=[["story","قصه‌گوی گرم","Narrate in Persian like a warm, expressive storyteller reading a comic book to children"],["teacher","معلم مهربان","Narrate in Persian like a kind, clear teacher explaining a lesson with a story"],["epic","هیجانی و حماسی","Narrate in Persian like an exciting movie trailer voice, dramatic but clear"],["calm","آرام","Narrate in Persian in a calm, gentle and natural voice"]];
+const STYLES=[
+ {id:"classic",name_fa:"کمیک آمریکایی کلاسیک",group:"کمیک",en:"modern American comic book art, bold black ink outlines, halftone dot shading, vivid saturated colors, dynamic camera angles"},
+ {id:"kids",name_fa:"کمیک کودکانه کارتونی",group:"کمیک",en:"bright cheerful children's cartoon comic, cute rounded characters with big eyes, thick clean outlines, flat vivid colors, light halftone texture"},
+ {id:"manga",name_fa:"مانگا",group:"کمیک",en:"Japanese manga style, black and white ink with screentone shading, expressive faces, speed lines and dramatic framing"},
+ {id:"popart",name_fa:"پاپ‌آرت رترو",group:"کمیک",en:"1960s retro pop-art comic, Ben-Day dots, limited CMYK palette, thick outlines, vintage printed paper look"},
+ {id:"bd",name_fa:"رمان مصور اروپایی",group:"کمیک",en:"European graphic novel (bande dessinee) ligne claire style, clean uniform lines, soft flat colors, detailed backgrounds"},
+ {id:"noir",name_fa:"نوآر سیاه‌وسفید",group:"کمیک",en:"film noir comic, high-contrast black and white ink with a single red accent color, dramatic shadows"},
+ {id:"watercolor",name_fa:"آبرنگی",group:"کمیک",en:"hand-painted watercolor comic with ink outlines, soft washes, storybook warmth"},
+ {id:"pixar",name_fa:"سه‌بعدی انیمیشنی",group:"سبک‌های دیگر",en:"3D animated feature film look rendered as comic panels, soft cinematic lighting, cute stylized characters"},
+ {id:"blocky",name_fa:"بلاکی (شبیه بازی‌های بلاکی)",group:"سبک‌های دیگر",en:"blocky 3D game avatar style with plastic toy-like characters and blocky worlds, bright colors, rendered as comic panels"},
+ {id:"papercut",name_fa:"کاغذ برش‌خورده (پیپرکات)",group:"سبک‌های دیگر",en:"layered paper-cut craft art, real paper textures, soft shadows between paper layers, handmade diorama look, as comic panels"},
+ {id:"popup",name_fa:"کتاب پاپ‌آپ",group:"سبک‌های دیگر",en:"pop-up book style, folded cardboard and paper elements standing up from the page, craft textures, as comic panels"},
+ {id:"miniature",name_fa:"مینیاتور ایرانی",group:"سبک‌های دیگر",en:"Persian miniature painting style with gold details and ornate borders, rendered as comic panels with speech balloons"}];
+const EXAMPLES=["چرخه‌ی آب برای بچه‌ها","چرا شب و روز داریم؟","داستان کوروش و منشور حقوق بشر","فتوسنتز به زبان ساده","چطور از دندان‌هایمان مراقبت کنیم","ماجرای کشف جاذبه توسط نیوتن"];
+const KINDS={speech:"💬 گفتگو",thought:"💭 فکر",caption:"🟨 کپشن",sfx:"💥 صدا"};
+const SPOKEN={speech:1,thought:1};
+
+// ---------- styles (built-in + imported packs in kv "styles") ----------
+const Styles={user:[],
+ all(){return[...STYLES,...this.user]},get(id){return this.all().find(s=>s.id==id)||STYLES[0]},
+ async load(){this.user=(await Store.get("kv","styles"))||[]},
+ async imp(){const f=await pick(".json,application/json");if(!f)return;try{const j=JSON.parse(await f.text()),a=Array.isArray(j)?j:(j.styles||[]);let n=0;
+  for(const s of a){if(!s||!s.en||!(s.name_fa||s.name))continue;const id=s.id?("u-"+String(s.id)):uid("u");const o={id,name_fa:s.name_fa||s.name,group:s.group||"پک‌های من",en:String(s.en)};this.user=this.user.filter(x=>x.id!=id);this.user.push(o);n++}
+  if(!n)throw new Error("هیچ سبک معتبری در فایل نبود");await Store.set("kv",this.user,"styles");Make.render();toast(`${fa(n)} سبک از پک اضافه شد`)}catch(e){toast("فایل پک معتبر نیست: "+e.message)}},
+ async del(id){this.user=this.user.filter(s=>s.id!=id);await Store.set("kv",this.user,"styles");Make.render()}
+};
+
+// ---------- geometry helpers (all in image pixels) ----------
+const G={
+ bbox(poly){const xs=poly.map(p=>p[0]),ys=poly.map(p=>p[1]);return[Math.min(...xs),Math.min(...ys),Math.max(...xs),Math.max(...ys)]},
+ // view = {cx,cy,w} (height = w/AR)
+ fit(b,AR,m=.06,minW=0){const bw=b[2]-b[0],bh=b[3]-b[1];return{cx:(b[0]+b[2])/2,cy:(b[1]+b[3])/2,w:Math.max(minW,bw*(1+m),bh*(1+m)*AR)}},
+ union(a,b){return[Math.min(a[0],b[0]),Math.min(a[1],b[1]),Math.max(a[2],b[2]),Math.max(a[3],b[3])]},
+ inter(a,b){const r=[Math.max(a[0],b[0]),Math.max(a[1],b[1]),Math.min(a[2],b[2]),Math.min(a[3],b[3])];return r[2]>r[0]&&r[3]>r[1]?r:a},
+ grow(b,k){const w=b[2]-b[0],h=b[3]-b[1];return[b[0]-w*k,b[1]-h*k,b[2]+w*k,b[3]+h*k]},
+ shrink(b,k){const cx=(b[0]+b[2])/2,cy=(b[1]+b[3])/2,w=(b[2]-b[0])*k/2,h=(b[3]-b[1])*k/2;return[cx-w,cy-h,cx+w,cy+h]},
+ // Persian reading order: rows top→bottom, right→left inside a row
+ order(ps,rtl=true){const a=ps.map(p=>({p,b:G.bbox(p.poly)})).sort((x,y)=>x.b[1]-y.b[1]),rows=[];
+  for(const x of a){const r=rows.find(r=>x.b[1]<r.bot-(x.b[3]-x.b[1])*.35);if(r){r.items.push(x);r.bot=Math.max(r.bot,x.b[3])}else rows.push({items:[x],bot:x.b[3]})}
+  return rows.flatMap(r=>r.items.sort((x,y)=>rtl?y.b[0]-x.b[0]:x.b[0]-y.b[0]).map(x=>x.p))},
+ rectPoly(b){return[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]]}
+};
+
+// ---------- panel finding: Gemini vision first, gutter scan second, whole page last ----------
+const Panels={
+ async detect(img,w,h,sig){
+  try{const r=await this.ai(img,w,h,sig);if(r.length)return{list:r,how:"ai"}}catch(e){if(e.name=="AbortError")throw e;console.warn("ai panels",e)}
+  try{const r=await this.scan(img);if(r.length>1)return{list:r,how:"scan"}}catch(e){console.warn("scan",e)}
+  return{list:[{poly:G.rectPoly([0,0,w,h]),balloons:[]}],how:"page"}},
+ async ai(img,w,h,sig){
+  const j=await genText(`You are looking at one comic book page (${w}x${h} pixels). Find EVERY comic panel (framed picture area) and every speech balloon, thought balloon, caption box and sound-effect lettering inside each panel.
+Return JSON only: {"panels":[{"corners":[[x,y],[x,y],[x,y],[x,y]],"balloons":[{"box_2d":[ymin,xmin,ymax,xmax],"kind":"speech|thought|caption|sfx","text":"the text you read"}]}]}
+- All coordinates are normalized 0-1000 (x across the width, y down the height). box_2d order is [ymin,xmin,ymax,xmax].
+- corners are the 4 corners of the panel border in order top-left, top-right, bottom-right, bottom-left (panels may be slanted).
+- Do not include the white page margin or gutters. Do not merge panels. Order does not matter.`,[await toRef(img)],{onStatus:Jobs.status},sig);
+  const n=v=>Math.max(0,Math.min(1000,+v||0)),X=v=>n(v)*w/1000,Y=v=>n(v)*h/1000;
+  const out=[];for(const p of (j&&j.panels)||[]){let c=Array.isArray(p.corners)&&p.corners.length==4?p.corners.map(q=>[X(q[0]),Y(q[1])]):null;
+   if(!c&&Array.isArray(p.box_2d))c=G.rectPoly([X(p.box_2d[1]),Y(p.box_2d[0]),X(p.box_2d[3]),Y(p.box_2d[2])]);if(!c)continue;
+   const b=G.bbox(c);if((b[2]-b[0])<w*.08||(b[3]-b[1])<h*.05)continue;
+   const balloons=(p.balloons||[]).filter(x=>Array.isArray(x.box_2d)&&x.box_2d.length==4).map(x=>({box:[X(x.box_2d[1]),Y(x.box_2d[0]),X(x.box_2d[3]),Y(x.box_2d[2])],kind:x.kind||"speech",text:String(x.text||"")}));
+   out.push({poly:c,balloons})}
+  return out},
+ // straight layouts: recursive XY-cut on light gutters
+ async scan(blob){const d=await drawable(blob);if(!d)return[];const s=Math.min(1,600/Math.max(d.W,d.H)),cw=Math.round(d.W*s),ch=Math.round(d.H*s);
+  const c=document.createElement("canvas");c.width=cw;c.height=ch;const x=c.getContext("2d");if(!x)return[];x.drawImage(d.i,0,0,cw,ch);const px=x.getImageData(0,0,cw,ch).data;
+  const light=(i,j)=>{const k=(j*cw+i)*4;return px[k]>225&&px[k+1]>225&&px[k+2]>225};
+  const res=[];const cut=(x0,y0,x1,y1,depth)=>{if(depth>6||(x1-x0)<cw*.1||(y1-y0)<ch*.06)return;
+   const rowL=j=>{let n=0;for(let i=x0;i<x1;i++)if(light(i,j))n++;return n/(x1-x0)},colL=i=>{let n=0;for(let j=y0;j<y1;j++)if(light(i,j))n++;return n/(y1-y0)};
+   const runs=(a,b,f)=>{const r=[];let st=-1;for(let k=a;k<=b;k++){const q=k<b&&f(k)>.97;if(q&&st<0)st=k;if(!q&&st>=0){r.push([st,k]);st=-1}}return r};
+   const inner=(r,a,b)=>r.filter(([p,q])=>p>a&&q<b);
+   let hr=runs(y0,y1,rowL),vr=runs(x0,x1,colL);
+   // trim outer margins
+   const ty0=hr.length&&hr[0][0]==y0?hr[0][1]:y0,ty1=hr.length&&hr[hr.length-1][1]==y1?hr[hr.length-1][0]:y1,tx0=vr.length&&vr[0][0]==x0?vr[0][1]:x0,tx1=vr.length&&vr[vr.length-1][1]==x1?vr[vr.length-1][0]:x1;
+   if(ty0!=y0||ty1!=y1||tx0!=x0||tx1!=x1){if(ty1-ty0>4&&tx1-tx0>4)return cut(tx0,ty0,tx1,ty1,depth+1);return}
+   const H=inner(hr,y0,y1),V=inner(vr,x0,x1);
+   if(H.length){let a=y0;for(const[p,q]of H){cut(x0,a,x1,p,depth+1);a=q}cut(x0,a,x1,y1,depth+1);return}
+   if(V.length){let a=x0;for(const[p,q]of V){cut(a,y0,p,y1,depth+1);a=q}cut(a,y0,x1,y1,depth+1);return}
+   res.push([x0/s,y0/s,x1/s,y1/s])};
+  cut(0,0,cw,ch,0);return res.filter(b=>(b[2]-b[0])>d.W*.08&&(b[3]-b[1])>d.H*.05).map(b=>({poly:G.rectPoly(b),balloons:[]}))}
+};
+
+// ---------- comics store ----------
+const Comics={list:[],
+ async load(){this.list=(await Store.list("comics")).sort((a,b)=>b.updated-a.updated)},
+ get(id){return this.list.find(c=>c.id==id)},
+ async save(c){c.updated=Date.now();await Store.set("comics",c);if(!this.list.includes(c))this.list.unshift(c);this.list.sort((a,b)=>b.updated-a.updated)},
+ async del(id){if(!await ask("این کمیک پاک شود؟"))return;await Store.delete("comics",id);this.list=this.list.filter(c=>c.id!=id);if(Ed.c&&Ed.c.id==id)Ed.close();this.render()},
+ render(){const b=$("#clist");if(!b)return;if(!this.list.length){b.innerHTML=`<p class="mut">هنوز کمیکی نساخته‌ای. از تب «ساخت کمیک» شروع کن.</p>`;return}
+  b.innerHTML=this.list.map(c=>{const p=c.pages&&c.pages[0]&&c.pages[0].img;return`<div class="cc"><div class="th2" style="background-image:url('${p?url(p):""}')"></div><div class="b"><h4>${esc(c.title||c.topic||"کمیک")}</h4><div class="mut">${fa((c.pages||[]).length)} صفحه · ${esc(fdate(c.updated))}</div><div class="row" style="margin-top:8px"><button class="btn sm pri" data-a="openC" data-id="${c.id}">✏️ باز کردن</button><button class="btn sm" data-a="playC" data-id="${c.id}">▶️ پخش</button><button class="btn sm danger" data-a="delC" data-id="${c.id}">🗑️</button></div></div></div>`}).join("")}
+};
+
+// ---------- make form ----------
+const D={topic:"",aud:"school",ar:"9:16",pages:1,per:5,style:"kids",narr:"Sulafat",nst:"story",chars:"",refs:[],subs:true};
+const Make={
+ async init(){Object.assign(D,(await Store.get("kv","draft"))||{});D.refs=(await Store.get("kv","draftRefs"))||[];this.render()},
+ save(){const{refs,...o}=D;Store.set("kv",o,"draft")},
+ set(k,v){D[k]=v;this.save();this.render()},
+ render(){const b=$("#mk");if(!b)return;const grp={};for(const s of Styles.all())(grp[s.group]=grp[s.group]||[]).push(s);
+  b.innerHTML=`<div class="card"><h3><span class="step">۱</span>موضوع یا داستان</h3>
+  <textarea id="topic" placeholder="مثلاً: چرخه‌ی آب برای کلاس سوم، با یک قطره‌ی بامزه به اسم قطره">${esc(D.topic)}</textarea>
+  <div class="chips">${EXAMPLES.map(x=>`<button class="chip" data-a="ex" data-v="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+  <label>شخصیت‌ها (اختیاری)</label><input id="chars" value="${esc(D.chars)}" placeholder="مثلاً: آرین، پسر ۹ ساله با عینک گرد و تی‌شرت آبی؛ گربه‌اش پشمک">
+  <label>عکس مرجع شخصیت‌ها (اختیاری، تا ۴ عکس)</label><div class="refs">${D.refs.map((r,i)=>`<div class="rf"><img src="${url(r)}" alt=""><button data-a="rmRef" data-i="${i}" aria-label="حذف">✕</button></div>`).join("")}${D.refs.length<4?`<button class="btn sm" data-a="addRef">➕ افزودن عکس</button>`:""}</div></div>
+  <div class="card"><h3><span class="step">۲</span>تنظیمات ویدیو</h3><div class="g4">
+  <div><label>مخاطب</label><select id="aud">${Object.entries(AUDS).map(([k,v])=>`<option value="${k}" ${k==D.aud?"selected":""}>${v[0]}</option>`).join("")}</select></div>
+  <div><label>قاب ویدیو</label><select id="ar"><option value="9:16" ${D.ar=="9:16"?"selected":""}>عمودی ۹:۱۶ (ریلز، گوشی)</option><option value="16:9" ${D.ar=="16:9"?"selected":""}>افقی ۱۶:۹ (یوتیوب، کلاس)</option></select></div>
+  <div><label>تعداد صفحه</label><select id="pages">${[1,2,3].map(n=>`<option ${n==D.pages?"selected":""} value="${n}">${fa(n)} صفحه</option>`).join("")}</select></div>
+  <div><label>کادر در هر صفحه</label><select id="per">${[3,4,5,6].map(n=>`<option ${n==D.per?"selected":""} value="${n}">${fa(n)} کادر</option>`).join("")}</select></div>
+  <div><label>صدای راوی</label><select id="narr">${VOICES.map(([v,n])=>`<option value="${v}" ${v==D.narr?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
+  <div><label>لحن راوی</label><select id="nst">${NSTYLES.map(([k,n])=>`<option value="${k}" ${k==D.nst?"selected":""}>${n}</option>`).join("")}</select></div>
+  <div><label>زیرنویس فارسی</label><select id="subs"><option value="1" ${D.subs?"selected":""}>روشن</option><option value="0" ${!D.subs?"selected":""}>خاموش</option></select></div>
+  </div></div>
+  <div class="card"><h3><span class="step">۳</span>سبک تصویر</h3><div class="row"><span class="sp"></span><button class="btn sm" data-a="impStyles">📥 وارد کردن پک سبک (JSON)</button></div>
+  ${Object.entries(grp).map(([g,a])=>`<h4>${esc(g)}</h4><div class="sgrid">${a.map(s=>`<button class="sty ${s.id==D.style?"on":""}" data-a="sty" data-id="${esc(s.id)}"><b>${esc(s.name_fa)}</b>${s.id.startsWith("u")?`<small data-a="delSty" data-id="${esc(s.id)}">🗑️ حذف</small>`:""}</button>`).join("")}</div>`).join("")}</div>
+  <div class="card"><button class="btn pri big" data-a="make">✨ ساخت کامل کمیک متحرک</button><p class="mut">سناریو، صفحه‌های کمیک، تشخیص کادرها و صداگذاری همه با جمینای ساخته می‌شود. بعد می‌توانی متن‌ها را ویرایش کنی و ویدیو بگیری.</p></div>`;
+  const bind=(id,k,f=v=>v)=>{const e=$("#"+id);if(e)e.onchange=e.oninput=()=>{D[k]=f(e.value);this.save()}};
+  bind("topic","topic");bind("chars","chars");bind("aud","aud");bind("ar","ar");bind("pages","pages",Number);bind("per","per",Number);bind("narr","narr");bind("nst","nst");bind("subs","subs",v=>v=="1")},
+ async addRef(){const f=await pick("image/*");if(!f)return;const b=await convert(f,"image/jpeg",1400)||f;D.refs.push(b);await Store.set("kv",D.refs,"draftRefs");this.render()},
+ async rmRef(i){D.refs.splice(i,1);await Store.set("kv",D.refs,"draftRefs");this.render()},
+ async start(){const t=(($("#topic")||{}).value||D.topic||"").trim();if(!t)return toast("اول موضوع یا داستان را بنویس");D.topic=t;this.save();
+  const c={id:uid("comic"),title:"",topic:t,aud:D.aud,ar:D.ar,pagesN:D.pages,per:D.per,style:D.style,narr:D.narr,nst:D.nst,subs:D.subs,charsHint:D.chars,refs:[...D.refs],created:Date.now(),updated:Date.now(),chars:[],pages:[]};
+  await Comics.save(c);Ed.open(c.id);UI.tab("ed");Jobs.run(c,["script","images","panels","audio"])}
+};
+
+// ---------- Gemini jobs ----------
+const Jobs={ctl:null,busy:false,msgs:[],
+ status(m){Jobs.msgs.push(m);if(Jobs.msgs.length>60)Jobs.msgs.shift();const l=$("#jlog");if(l){l.insertAdjacentHTML("beforeend",`<div>${esc(m)}</div>`);l.scrollTop=l.scrollHeight}const s=$("#jst");if(s)s.textContent=m},
+ cancel(){this.ctl&&this.ctl.abort()},
+ async run(c,steps){if(this.busy)return toast("یک کار در حال انجام است؛ صبر کن یا لغوش کن");this.busy=true;this.ctl=new AbortController();const sig=this.ctl.signal;Ed.busy(true);this.msgs=[];$("#jlog")&&($("#jlog").innerHTML="");
+  try{for(const s of steps){if(s=="script")await this.script(c,sig);if(s=="images")await this.images(c,sig);if(s=="panels")await this.panels(c,sig);if(s=="audio")await this.audio(c,sig)}
+   this.status("✅ آماده است. ▶️ پخش را بزن یا ویدیو بگیر.");toast("✅ کمیک آماده شد")}
+  catch(e){this.status(e.name=="AbortError"?"⏹️ لغو شد":"⚠️ "+e.message);if(e.name!="AbortError")toast("⚠️ "+e.message,8000)}
+  finally{this.busy=false;this.ctl=null;Ed.busy(false);await Comics.save(c);Ed.render()}},
+ async script(c,sig){this.status("✍️ جمینای در حال نوشتن سناریو…");const A=AUDS[c.aud]||AUDS.all,N=c.pagesN*c.per;
+  const j=await genText(`You are a Persian children's comic writer and teacher. Write a short educational comic story in Persian (Farsi) about: «${c.topic}».
+Audience: ${A[1]}. ${c.charsHint?`Use these characters (keep names and looks): ${c.charsHint}.`:"Invent 1-3 lovable characters."}${c.refs.length?" Reference photos of the characters are attached; describe their looks in look_en so the artist can keep them consistent.":""}
+The comic has ${c.pagesN} page(s) with exactly ${c.per} panels per page (${N} panels total). The facts must be correct and the lesson clear; the story has a beginning, a middle and a fun ending.
+Return JSON only:
+{"title":"Persian title","intro":"one short Persian sentence the narrator says over the first page (include the title)","outro":"one short Persian closing sentence (a takeaway)",
+"characters":[{"name":"Persian name","gender":"female|male","age":"child|adult","look_en":"precise English visual description: body, face, hair, clothes, colors"}],
+"pages":[{"panels":[{"size":"wide|tall|big|small","scene_en":"English description of what the panel shows: characters, action, setting, camera angle","narration":"Persian narrator text for this panel, 1-2 short sentences, natural spoken Persian","balloons":[{"who":"character name, or empty for caption/sfx","kind":"speech|thought|caption|sfx","text":"very short Persian text, at most 7 words"}]}]}]}
+Rules: every panel has narration; give 1-2 balloons in most panels (speech or thought), a caption box only when helpful, and at most one sfx in the whole page; vary panel sizes like a real comic; use correct modern Persian spelling with half-spaces (ZWNJ).`,c.refs.length?await Promise.all(c.refs.map(toRef)):[],{onStatus:m=>this.status(m)},sig);
+  const pages=(j.pages||[]).slice(0,c.pagesN).map(p=>({img:null,w:0,h:0,how:"",scenes:(p.panels||[]).slice(0,8).map(x=>({size:x.size||"",scene_en:String(x.scene_en||""),narration:String(x.narration||"").trim(),balloons:(x.balloons||[]).slice(0,3).map(b=>({who:String(b.who||""),kind:KINDS[b.kind]?b.kind:"speech",text:String(b.text||"").trim()})).filter(b=>b.text)})),panels:[]}));
+  if(!pages.length||!pages[0].scenes.length)throw new Error("سناریو ناقص برگشت؛ دوباره امتحان کن");
+  c.title=String(j.title||c.topic).trim();c.intro={text:String(j.intro||c.title).trim()};c.outro={text:String(j.outro||"").trim()};
+  const used={female:0,male:0};c.chars=(j.characters||[]).slice(0,5).map(x=>{const g=x.gender=="female"?"female":"male";const v=VPOOL[g][used[g]++%VPOOL[g].length];return{name:String(x.name||"").trim(),gender:g,age:x.age=="adult"?"adult":"child",look_en:String(x.look_en||""),voice:v==c.narr?VPOOL[g][used[g]++%VPOOL[g].length]:v}}).filter(x=>x.name);
+  c.pages=pages;await Comics.save(c);Ed.render();this.status(`📝 سناریو آماده شد: «${c.title}» · ${fa(pages.reduce((a,p)=>a+p.scenes.length,0))} کادر`)},
+ pagePrompt(c,p,k){const st=Styles.get(c.style),land=c.ar=="16:9",n=p.scenes.length;
+  const ch=c.chars.map(x=>`${x.name}: ${x.look_en}`).join("; ");
+  const pan=p.scenes.map((s,i)=>{const bl=s.balloons.map(b=>b.kind=="caption"?`a rectangular yellow caption box with the Persian text «${b.text}»`:b.kind=="sfx"?`big bold sound-effect lettering in Persian «${b.text}»`:`a white ${b.kind=="thought"?"cloud-shaped thought balloon":"speech balloon with a tail"} from ${b.who||"the character"} with the Persian text «${b.text}»`).join("; ");
+   return`Panel ${i+1}${s.size?` (${s.size})`:""}: ${s.scene_en}${bl?`. Lettering: ${bl}.`:""}`}).join("\n");
+  return`Draw ONE complete ${land?"landscape":"portrait"} comic book page in this art style: ${st.en}.
+Layout: a dynamic, NON-uniform comic layout with exactly ${n} rectangular panels of different sizes (some wide, some tall), separated by clean white gutters, a thin black border around every panel and a white page margin. Persian comic: reading order is right-to-left and top-to-bottom, so panel 1 is at the top-right.
+${ch?`Characters (keep them exactly the same in every panel${k?" and identical to the attached previous page":""}): ${ch}.`:""}
+${pan}
+All Persian text must be spelled EXACTLY as given, written right-to-left with properly connected Persian letters, large, bold and legible inside its balloon or box. Do not add any other text, title, page number, signature or watermark.`},
+ async images(c,sig){for(let k=0;k<c.pages.length;k++){const p=c.pages[k];if(p.img&&!p.redo)continue;this.status(`🎨 کشیدن صفحه‌ی ${fa(k+1)} از ${fa(c.pages.length)}…`);
+  const refs=[...(c.refs||[])];if(k>0&&c.pages[0].img)refs.unshift(c.pages[0].img);
+  const b=await genImage(this.pagePrompt(c,p,k),await Promise.all(refs.slice(0,4).map(toRef)),sig,m=>this.status(m),c.ar=="16:9"?"3:2":"2:3");
+  const d=await drawable(b);p.img=b;p.w=d?d.W:1000;p.h=d?d.H:1500;p.redet=1;p.how="";delete p.redo;await Comics.save(c);Ed.render()}},
+ async panels(c,sig){for(let k=0;k<c.pages.length;k++){const p=c.pages[k];if(!p.img||(p.panels.length&&!p.redet))continue;this.status(`🔎 پیدا کردن کادرها و حباب‌های صفحه‌ی ${fa(k+1)}…`);
+  const keep=this.stash(p),r=await Panels.detect(p.img,p.w,p.h,sig);p.how=r.how;p.panels=G.order(r.list,true);this.bind(c,p);this.restore(p,keep);delete p.redet;await Comics.save(c);Ed.render();
+  this.status(`🔲 صفحه‌ی ${fa(k+1)}: ${fa(p.panels.length)} کادر پیدا شد${r.how=="ai"?"":r.how=="scan"?" (با بررسی فاصله‌ی کادرها)":" (کل صفحه)"}`)}},
+ // attach the script lines to the found panels, in order
+ bind(c,p){const P=p.panels,S=p.scenes;for(const x of P)x.lines=[];if(!P.length)return;
+  S.forEach((s,i)=>{const t=P[Math.min(i,P.length-1)],old=t.lines;
+   if(s.narration)old.push({who:"N",kind:"narr",text:s.narration});
+   for(const b of s.balloons){if(!SPOKEN[b.kind])continue;old.push({who:b.who||"",kind:b.kind,text:b.text})}});
+  // match balloon boxes to spoken lines by text, else by order
+  for(const x of P){const bs=(x.balloons||[]).filter(b=>b.kind!="sfx"&&b.kind!="caption"),used=new Set();
+   const sim=(a,b)=>{a=String(a).replace(/[\s«»"!؟?.،,]/g,"");b=String(b).replace(/[\s«»"!؟?.،,]/g,"");if(!a||!b)return 0;let n=0;for(const ch of new Set(a))if(b.includes(ch))n++;return n/Math.max(new Set(a).size,1)};
+   for(const l of x.lines){if(l.kind=="narr")continue;let best=-1,bv=.45;bs.forEach((b,i)=>{if(used.has(i))return;const v=sim(l.text,b.text);if(v>bv){bv=v;best=i}});
+    if(best<0)best=bs.findIndex((b,i)=>!used.has(i));if(best>=0){used.add(best);l.box=bs[best].box}}}},
+ stash(p){const m={};for(const x of p.panels||[])for(const l of x.lines||[])if(l.audio)m[l.kind+"|"+l.text]={audio:l.audio,dur:l.dur,voice:l.voice};return m},
+ restore(p,m){for(const x of p.panels)for(const l of x.lines||[]){const o=m[l.kind+"|"+l.text];if(o)Object.assign(l,o)}},
+ voiceOf(c,l){if(l.who=="N")return c.narr;const ch=c.chars.find(x=>x.name==l.who)||c.chars.find(x=>l.who&&(x.name.includes(l.who)||l.who.includes(x.name)));return ch?ch.voice:(c.chars[0]&&c.chars[0].voice)||"Puck"},
+ styleOf(c,l){if(l.who=="N"||l.who=="T")return(NSTYLES.find(x=>x[0]==c.nst)||NSTYLES[0])[2];const ch=c.chars.find(x=>x.name==l.who);
+  return`Say this ${l.kind=="thought"?"inner thought softly":"line"} in Persian as ${l.who||"the character"}${ch?`, a ${ch.age=="child"?"lively child":"friendly adult"}`:""}, expressive, natural and conversational, like a voice actor in a cartoon`},
+ allLines(c){const a=[];if(c.intro&&c.intro.text)a.push(Object.assign(c.intro,{who:"T",kind:"narr"}));for(const p of c.pages)for(const x of p.panels)for(const l of x.lines||[])a.push(l);if(c.outro&&c.outro.text)a.push(Object.assign(c.outro,{who:"T",kind:"narr"}));return a},
+ async audio(c,sig,only){const L=only||this.allLines(c).filter(l=>l.text&&!l.audio);let i=0;
+  for(const l of L){i++;this.status(`🔊 صداگذاری ${fa(i)} از ${fa(L.length)}: ${l.who=="N"||l.who=="T"?"راوی":l.who}`);
+   const v=l.who=="T"?c.narr:this.voiceOf(c,l);const b=await genSpeech(l.text,v,this.styleOf(c,l),sig,m=>this.status(m));l.audio=b;l.dur=Audio16.dur(b);l.voice=v;await Comics.save(c)}
+  Ed.render()}
+};
+
+// ---------- timeline: camera shots for the whole comic ----------
+const TL={
+ AR:c=>c.ar=="16:9"?16/9:9/16,
+ pageView(p,AR){return G.fit([0,0,p.w,p.h],AR,.04)},
+ build(c){const AR=this.AR(c),shots=[];let t=0;const MOVE=.9,PAD=.35;
+  const push=s=>{s.t0=t;t+=s.move+s.hold;s.t1=t;shots.push(s)};
+  c.pages.forEach((p,k)=>{if(!p.img)return;const pv=this.pageView(p,AR),minW=Math.max(p.w,p.h*AR)*.34;
+   const intro=k==0&&c.intro&&c.intro.text?c.intro:null;
+   push({page:k,view:pv,poly:null,move:k?.8:0,hold:intro?(intro.dur||2.5)+.6:1.2,line:intro,title:k==0?c.title:"",fade:k>0});
+   p.panels.forEach((x,i)=>{const pb=G.bbox(x.poly),panelV=G.fit(pb,AR,.07,minW);
+    const lines=(x.lines||[]).filter(l=>l.text);if(!lines.length){push({page:k,view:panelV,poly:x.poly,move:MOVE,hold:1.8,line:null});return}
+    lines.forEach((l,j)=>{let v=panelV;
+     if(l.box){const core=G.shrink(pb,.55),bx=G.inter(G.union(G.grow(l.box,.25),core),G.grow(pb,.02));v=G.fit(bx,AR,.08,minW);if(v.w>panelV.w)v=panelV}
+     push({page:k,view:v,poly:x.poly,move:j?.6:MOVE,hold:(l.dur||Math.max(1.6,l.text.length*.09))+PAD,line:l})})});
+   const last=k==c.pages.length-1;push({page:k,view:pv,poly:null,move:1.1,hold:last&&c.outro&&c.outro.text?(c.outro.dur||2.5)+.8:.8,line:last?c.outro:null})});
+  return{shots,dur:t}},
+ // camera state at time t
+ at(tl,t){const S=tl.shots;let i=S.findIndex(s=>t<s.t1);if(i<0)i=S.length-1;const s=S[i],pv=S[i-1]||s;
+  const u=s.move?Math.min(1,Math.max(0,(t-s.t0)/s.move)):1,e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
+  const hu=Math.max(0,Math.min(1,(t-s.t0-s.move)/Math.max(.01,s.hold))),drift=1-.035*hu;
+  const pageChange=pv.page!=s.page;
+  let v;if(pageChange)v={cx:s.view.cx,cy:s.view.cy,w:s.view.w*drift};
+  else{const a=pv.view,b=s.view,lw=Math.exp(Math.log(a.w)+(Math.log(b.w)-Math.log(a.w))*e);v={cx:a.cx+(b.cx-a.cx)*e,cy:a.cy+(b.cy-a.cy)*e,w:lw*(u>=1?drift:1)}}
+  return{s,prev:pv,e,u,v,pageChange,inLine:t>=s.t0+s.move}}
+};
+
+// ---------- renderer (canvas) ----------
+const Rend={imgs:new Map(),
+ async prep(c){try{await document.fonts.load("700 40px Vazirmatn");await document.fonts.load("900 40px Vazirmatn")}catch{}for(const p of c.pages){if(p.img&&!this.imgs.has(p.img)){const d=await drawable(p.img);if(d)this.imgs.set(p.img,d.i)}}},
+ poly(x,P,sc,ox,oy){x.moveTo((P[0][0]-ox)*sc,(P[0][1]-oy)*sc);for(let i=1;i<P.length;i++)x.lineTo((P[i][0]-ox)*sc,(P[i][1]-oy)*sc);x.closePath()},
+ dim(x,W,H,P,sc,ox,oy,a){if(a<=0)return;x.save();x.beginPath();x.rect(0,0,W,H);if(P)this.poly(x,P,sc,ox,oy);x.fillStyle=`rgba(5,4,12,${a})`;x.fill("evenodd");x.restore()},
+ page(x,c,k,v,W,H,alpha=1){const p=c.pages[k],im=p&&this.imgs.get(p.img);if(!im)return null;const sc=W/v.w,ox=v.cx-v.w/2,oy=v.cy-(v.w*H/W)/2;
+  x.save();x.globalAlpha=alpha;x.drawImage(im,(0-ox)*sc,(0-oy)*sc,p.w*sc,p.h*sc);x.restore();return{sc,ox,oy}},
+ draw(x,c,tl,t,W,H){const st=TL.at(tl,t),{s,prev,e,v}=st,DIM=.6;x.fillStyle="#0b0a14";x.fillRect(0,0,W,H);
+  if(st.pageChange&&!st.inLine){const a=prev.view;this.page(x,c,prev.page,a,W,H,1);const g=this.page(x,c,s.page,v,W,H,e);if(!g)return st}
+  else{const g=this.page(x,c,s.page,v,W,H,1);if(!g)return st;const{sc,ox,oy}=g;
+   if(st.pageChange){/* page overview: no dim */}else if(prev.poly!==s.poly&&!st.inLine){this.dim(x,W,H,prev.poly,sc,ox,oy,prev.poly?DIM*(1-e):0);this.dim(x,W,H,s.poly,sc,ox,oy,s.poly?DIM*e:0)}
+   else this.dim(x,W,H,s.poly,sc,ox,oy,s.poly?DIM:0);
+   if(s.title&&st.inLine)this.title(x,s.title,W,H,Math.min(1,(t-s.t0-s.move)/.5))}
+  const l=st.inLine&&s.line;if(l&&Ed.subs(c))this.sub(x,l,W,H,c);return st},
+ font(sz,w=700){return`${w} ${sz}px Vazirmatn,Tahoma,sans-serif`},
+ wrap(x,txt,maxW){const words=String(txt).split(/\s+/),lines=[];let cur="";for(const w of words){const t=cur?cur+" "+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines},
+ title(x,txt,W,H,a){x.save();x.globalAlpha=Math.max(0,a);x.direction="rtl";const sz=Math.round(Math.min(W,H)*.075);x.font=this.font(sz,900);x.textAlign="center";x.textBaseline="middle";
+  const L=this.wrap(x,txt,W*.8),lh=sz*1.5,bh=L.length*lh+sz*.8,bw=Math.min(W*.9,Math.max(...L.map(l=>x.measureText(l).width))+sz*1.4),y=H*.16;
+  x.translate(W/2,y);x.rotate(-.025);x.fillStyle="#111";x.fillRect(-bw/2+10,-bh/2+10,bw,bh);x.fillStyle="#ffd43b";x.strokeStyle="#111";x.lineWidth=Math.max(4,sz*.09);x.fillRect(-bw/2,-bh/2,bw,bh);x.strokeRect(-bw/2,-bh/2,bw,bh);
+  x.fillStyle="#111";L.forEach((l,i)=>x.fillText(l,0,-bh/2+sz*.4+lh*(i+.5)));x.restore()},
+ sub(x,l,W,H,c){x.save();x.direction="rtl";const sz=Math.round(Math.min(W,H)*(W<H?.042:.038));x.font=this.font(sz,700);x.textAlign="center";x.textBaseline="middle";
+  const who=l.who&&l.who!="N"&&l.who!="T"?l.who:"",L=this.wrap(x,(who?who+": ":"")+l.text,W*.86).slice(0,4),lh=sz*1.55,bh=L.length*lh+sz*.6,y=H-bh/2-H*.05;
+  x.fillStyle="rgba(0,0,0,.62)";const bw=Math.min(W*.94,Math.max(...L.map(s=>x.measureText(s).width))+sz*1.2);x.beginPath();x.roundRect?x.roundRect(W/2-bw/2,y-bh/2,bw,bh,sz*.5):x.rect(W/2-bw/2,y-bh/2,bw,bh);x.fill();
+  x.fillStyle=who?"#ffe27a":"#ffffff";L.forEach((s,i)=>x.fillText(s,W/2,y-bh/2+sz*.3+lh*(i+.5)));x.restore()}
+};
+
+// ---------- audio mix (one buffer for the whole video) ----------
+const Mix={
+ async build(c,tl){const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!AC)return null;const R=24000,len=Math.ceil((tl.dur+.5)*R),oc=new AC(1,len,R);
+  for(const s of tl.shots){const l=s.line;if(!l||!l.audio)continue;try{const buf=await oc.decodeAudioData(await blobAB(l.audio));const n=oc.createBufferSource();n.buffer=buf;n.connect(oc.destination);n.start(s.t0+s.move+.1)}catch(e){console.warn("audio",e)}}
+  return oc.startRendering()},
+ wav(buf){const d=buf.getChannelData(0),o=new Int16Array(d.length);for(let i=0;i<d.length;i++){const x=Math.max(-1,Math.min(1,d[i]));o[i]=x<0?x*32768:x*32767}return Audio16.wav(new Uint8Array(o.buffer),buf.sampleRate)}
+};
+
+// ---------- player + video export ----------
+const Play={c:null,tl:null,buf:null,ac:null,src:null,t0:0,off:0,raf:0,playing:false,rec:null,
+ size(c,q){const big=q=="1080";return c.ar=="16:9"?(big?[1920,1080]:[1280,720]):(big?[1080,1920]:[720,1280])},
+ async open(id){const c=Comics.get(id);if(!c)return;if(!c.pages.some(p=>p.img&&p.panels.length))return toast("اول صفحه‌ها و کادرها باید ساخته شوند");
+  this.stop();this.c=c;await Rend.prep(c);this.tl=TL.build(c);const[W,H]=this.size(c,"720");
+  const m=modal(`<h3>▶️ ${esc(c.title||"کمیک")}</h3><div class="player"><canvas id="pc" width="${W}" height="${H}"></canvas><div class="pbar2" id="pb"><i></i></div>
+  <div class="row"><button class="btn pri" data-a="pPlay" id="pp">▶️ پخش</button><span class="mut" id="ptime"></span><span class="sp"></span>
+  <select id="vq" style="width:auto"><option value="720">۷۲۰p</option><option value="1080">۱۰۸۰p</option></select><button class="btn" data-a="pRec">🎬 گرفتن ویدیو</button><button class="btn" data-a="pWav">🔊 دانلود صدا</button></div>
+  <p class="mut" id="precm">ضبط ویدیو هم‌زمان با پخش انجام می‌شود (${fdur(this.tl.dur)})؛ تا پایان، این پنجره را باز نگه دار.</p></div>`,"pmod");
+  const close=m.querySelector('[data-a="close"]');close.onclick=()=>{this.stop();m.remove()};m.onclick=e=>{if(e.target===m){this.stop();m.remove()}};
+  $("#pb").onclick=e=>{const r=e.currentTarget.getBoundingClientRect(),f=Math.max(0,Math.min(1,(r.right-e.clientX)/r.width));this.seek(f*this.tl.dur)};
+  this.frame(0);this.buf=null;Mix.build(c,this.tl).then(b=>this.buf=b).catch(e=>console.warn(e))},
+ frame(t){const cv=$("#pc");if(!cv)return;const x=cv.getContext("2d");if(!x)return;Rend.draw(x,this.c,this.tl,t,cv.width,cv.height);
+  const b=$("#pb i");if(b)b.style.width=(100*t/this.tl.dur)+"%";const tt=$("#ptime");if(tt)tt.textContent=fdur(t)+" / "+fdur(this.tl.dur)},
+ async ensureBuf(){if(!this.buf){this.buf=await Mix.build(this.c,this.tl)}return this.buf},
+ async play(from){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;await this.ensureBuf();this.ac=this.ac||new AC();if(this.ac.state=="suspended")await this.ac.resume();
+  this.halt();const st=from!=null?from:this.off>=this.tl.dur-.05?0:this.off;
+  if(this.buf){this.src=this.ac.createBufferSource();this.src.buffer=this.buf;this.src.connect(this.ac.destination);if(this.dest)this.src.connect(this.dest);this.src.start(0,st)}
+  this.t0=this.ac.currentTime-st;this.playing=true;const pp=$("#pp");if(pp)pp.textContent="⏸️ توقف";
+  const loop=()=>{if(!this.playing)return;const t=this.ac.currentTime-this.t0;this.off=t;if(t>=this.tl.dur){this.frame(this.tl.dur);this.pause();this.onEnd&&this.onEnd();return}this.frame(t);this.raf=requestAnimationFrame(loop)};loop()},
+ halt(){cancelAnimationFrame(this.raf);try{this.src&&this.src.stop()}catch{}this.src=null},
+ pause(){this.halt();this.playing=false;const pp=$("#pp");if(pp)pp.textContent="▶️ پخش"},
+ toggle(){this.playing?this.pause():this.play()},
+ seek(t){this.off=t;if(this.playing)this.play(t);else this.frame(t)},
+ stop(){this.pause();if(this.rec&&this.rec.state!="inactive")try{this.rec.stop()}catch{}this.rec=null},
+ mime(){const M=window.MediaRecorder;if(!M)return"";for(const m of["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1.42E01E,opus","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"])if(M.isTypeSupported&&M.isTypeSupported(m))return m;return""},
+ async record(){const cv=$("#pc");if(!cv||!cv.captureStream||!window.MediaRecorder)return toast("این مرورگر ضبط ویدیو را پشتیبانی نمی‌کند (کروم یا اج امتحان کن)");
+  const q=$("#vq").value,[W,H]=this.size(this.c,q);cv.width=W;cv.height=H;const mt=this.mime();
+  const AC=window.AudioContext||window.webkitAudioContext;this.ac=this.ac||new AC();await this.ensureBuf();const dst=this.ac.createMediaStreamDestination();this.dest=dst;
+  const vs=cv.captureStream(30),ms=new MediaStream([...vs.getVideoTracks(),...dst.stream.getAudioTracks()]);
+  const ch=[];const r=new MediaRecorder(ms,mt?{mimeType:mt,videoBitsPerSecond:q=="1080"?8e6:5e6}:undefined);this.rec=r;r.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);
+  const done=new Promise(ok=>r.onstop=ok);const m=$("#precm");if(m)m.textContent="🔴 در حال ضبط… تا پایان صبر کن";
+  this.onEnd=()=>{setTimeout(()=>{try{r.state!="inactive"&&r.stop()}catch{}},300)};r.start(500);await this.play(0);await done;this.onEnd=null;this.dest=null;
+  const type=(mt||"video/webm").split(";")[0];const b=new Blob(ch,{type});if(m)m.textContent=`✅ ویدیو آماده شد (${fmtB(b.size)})`;
+  if(b.size)dl(b,(this.c.title||"comic").replace(/[\\/:*?"<>|]/g,"").slice(0,60)+(type.includes("mp4")?".mp4":".webm"));cv.width=this.size(this.c,"720")[0];cv.height=this.size(this.c,"720")[1];this.frame(0)},
+ async wav(){const b=await this.ensureBuf();if(!b)return toast("صدا ساخته نشده");dl(Mix.wav(b),(this.c.title||"comic")+".wav")}
+};
+
+// ---------- editor (one comic) ----------
+const Ed={c:null,
+ subs(c){return c.subs!==false},
+ open(id){this.c=Comics.get(id);this.render()},close(){this.c=null;this.render()},
+ busy(b){$$("#t-ed [data-busy]").forEach(e=>e.disabled=b);const x=$("#jcancel");if(x)x.classList.toggle("hide",!b)},
+ save(){if(this.c)Comics.save(this.c)},
+ render(){const b=$("#ed");if(!b)return;const c=this.c;if(!c){b.innerHTML=`<div class="card"><p class="mut">کمیکی باز نیست. از «ساخت کمیک» شروع کن یا از «کمیک‌های من» یکی را باز کن.</p></div>`;return}
+  const st=Styles.get(c.style),nLines=Jobs.allLines(c).filter(l=>l.text),nA=nLines.filter(l=>l.audio).length;
+  b.innerHTML=`<div class="card"><div class="row"><h3 style="margin:0">📖 ${esc(c.title||c.topic)}</h3><span class="sp"></span><button class="btn pri" data-a="playC" data-id="${c.id}">▶️ پخش و گرفتن ویدیو</button></div>
+  <div class="mut">${esc(st.name_fa)} · ${c.ar=="16:9"?"افقی ۱۶:۹":"عمودی ۹:۱۶"} · ${fa(c.pages.length)} صفحه · صدا: ${fa(nA)} از ${fa(nLines.length)} جمله</div>
+  <div class="steps"><button class="btn sm" data-busy data-a="run" data-v="script">✍️ سناریوی تازه</button><button class="btn sm" data-busy data-a="run" data-v="images">🎨 کشیدن صفحه‌های جاافتاده</button><button class="btn sm" data-busy data-a="run" data-v="panels">🔎 تشخیص کادرها</button><button class="btn sm" data-busy data-a="run" data-v="audio">🔊 صداگذاری جمله‌های بی‌صدا</button><button class="btn sm danger hide" id="jcancel" data-a="cancelJob">⏹️ لغو</button></div>
+  <div id="jst" class="mut">${esc(Jobs.msgs[Jobs.msgs.length-1]||"")}</div><div class="log" id="jlog">${Jobs.msgs.map(m=>`<div>${esc(m)}</div>`).join("")}</div></div>
+  <div class="card"><h3>🎭 شخصیت‌ها و صداها</h3><div class="row"><label style="margin:0">راوی</label><select style="width:auto" data-cf="narr">${VOICES.map(([v,n])=>`<option value="${v}" ${v==c.narr?"selected":""}>${esc(n)}</option>`).join("")}</select>
+  <select style="width:auto" data-cf="nst">${NSTYLES.map(([k,n])=>`<option value="${k}" ${k==c.nst?"selected":""}>${n}</option>`).join("")}</select>
+  <select style="width:auto" data-cf="subs"><option value="1" ${c.subs!==false?"selected":""}>زیرنویس روشن</option><option value="0" ${c.subs===false?"selected":""}>زیرنویس خاموش</option></select></div>
+  <div class="chars" style="margin-top:8px">${c.chars.map((x,i)=>`<div class="chr"><b>${esc(x.name)}</b><select data-chv="${i}">${VOICES.map(([v,n])=>`<option value="${v}" ${v==x.voice?"selected":""}>${esc(n)}</option>`).join("")}</select></div>`).join("")||`<span class="mut">بعد از ساخت سناریو اینجا می‌آیند</span>`}</div>
+  <p class="mut">با عوض کردن صدا، صدای جمله‌های همان گوینده پاک می‌شود؛ بعد «صداگذاری جمله‌های بی‌صدا» را بزن.</p></div>
+  ${c.intro&&c.intro.text!=null?`<div class="card"><h4>🎬 جمله‌ی شروع و پایان</h4>${this.lineHtml(c.intro,"intro")}${this.lineHtml(c.outro||{text:""},"outro")}</div>`:""}
+  ${c.pages.map((p,k)=>this.pageHtml(c,p,k)).join("")}`;
+  this.busy(Jobs.busy)},
+ lineHtml(l,path){const who=l.who=="N"||l.who=="T"||!l.who?"راوی":l.who;return`<div class="ln"><div><span class="tagk">${l.kind=="narr"||path=="intro"||path=="outro"?"🎙️ "+who:(KINDS[l.kind]||"")+" · "+esc(who)}</span></div><textarea data-lp="${path}">${esc(l.text)}</textarea>
+  <div class="au">${l.audio?`<button class="btn sm ic" data-a="pl" data-p="${path}" aria-label="پخش">▶️</button>`:""}<button class="btn sm ic" data-busy data-a="reTts" data-p="${path}" title="ساخت دوباره‌ی صدا" aria-label="صدای دوباره">🔄</button></div></div>`},
+ pageHtml(c,p,k){const vb=`0 0 ${p.w||1000} ${p.h||1500}`;
+  const svg=p.img&&p.panels.length?`<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${p.panels.map((x,i)=>{const b=G.bbox(x.poly);return`<polygon points="${x.poly.map(q=>q.join(",")).join(" ")}"/>${(x.balloons||[]).map(B=>`<rect x="${B.box[0]}" y="${B.box[1]}" width="${B.box[2]-B.box[0]}" height="${B.box[3]-B.box[1]}"/>`).join("")}<text x="${(b[0]+b[2])/2}" y="${(b[1]+b[3])/2}" text-anchor="middle">${fa(i+1)}</text>`}).join("")}</svg>`:"";
+  return`<div class="card"><div class="row"><h3 style="margin:0">📄 صفحه‌ی ${fa(k+1)}</h3><span class="sp"></span>
+  <button class="btn sm" data-busy data-a="rePage" data-k="${k}">🎨 کشیدن دوباره</button><button class="btn sm" data-busy data-a="reDet" data-k="${k}">🔎 تشخیص دوباره‌ی کادرها</button>${p.img?`<button class="btn sm" data-a="dlPage" data-k="${k}">⬇️ تصویر</button>`:""}</div>
+  <div class="pg"><div><div class="pimg" style="aspect-ratio:${p.w&&p.h?p.w+"/"+p.h:"2/3"}">${p.img?`<img src="${url(p.img)}" alt="صفحه ${fa(k+1)}">${svg}`:"⏳ هنوز کشیده نشده"}</div>
+  <p class="mut">${p.panels.length?`${fa(p.panels.length)} کادر${p.how=="scan"?" (تشخیص با فاصله‌ی کادرها)":p.how=="page"?" (کادری پیدا نشد؛ کل صفحه)":""}`:""}${p.panels.length&&p.panels.length!=p.scenes.length?` · سناریو ${fa(p.scenes.length)} کادر داشت`:""}</p>
+  <p class="mut">اگر متن یک حباب در تصویر غلط نوشته شده، متنش را در سناریو درست کن و «کشیدن دوباره» را بزن.</p></div>
+  <div>${p.scenes.map((s,i)=>`<div class="pnl"><h4><span class="step">${fa(i+1)}</span>${s.size?`<span class="tagk">${esc(s.size)}</span>`:""}</h4><div class="sc">${esc(s.scene_en)}</div>
+   <label>🎙️ راوی</label><textarea data-sp="${k}.${i}.narration">${esc(s.narration)}</textarea>
+   ${s.balloons.map((B,j)=>`<label>${KINDS[B.kind]||""} ${esc(B.who||"")}</label><input data-sp="${k}.${i}.balloons.${j}.text" value="${esc(B.text)}">`).join("")}</div>`).join("")}
+   ${p.panels.length?`<details><summary>🔊 جمله‌های صوتی این صفحه (به ترتیب پخش)</summary>${p.panels.map((x,i)=>(x.lines||[]).map((l,j)=>`<div class="mut" style="margin-top:6px">کادر ${fa(i+1)}</div>${this.lineHtml(l,`${k}.${i}.${j}`)}`).join("")).join("")}</details>`:""}</div></div></div>`},
+ line(path){const c=this.c;if(path=="intro")return c.intro;if(path=="outro")return c.outro=c.outro||{text:"",who:"T",kind:"narr"};const[k,i,j]=path.split(".").map(Number);return c.pages[k].panels[i].lines[j]}
+};
+
+// ---------- UI shell ----------
+const S={uitheme:"بنفش",persisted:false};
+function applyUI(n){const t=UITHEMES.find(t=>t[0]==n)||UITHEMES[1],r=document.documentElement.style;["--bg","--card","--neon","--neon2","--btxt"].forEach((k,i)=>r.setProperty(k,t[i+1]));S.uitheme=t[0]}
+const UI={
+ tab(v){$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));["make","ed","list"].forEach(t=>$("#t-"+t).classList.toggle("hide",t!=v));if(v=="list")Comics.render()},
+ status(){$("#tmpB").classList.toggle("hide",S.persisted||Bridge.st.on);const bb=$("#brB");if(bb){bb.className=(Bridge.st.checked?"":"hide ")+(Bridge.st.on&&!Bridge.st.err?"okb":"warn");bb.textContent=Bridge.st.on?(Bridge.st.err?"⚠️ ذخیره در اکستنشن ناموفق":"ذخیره‌ی دائمی با اکستنشن ✓"):"بدون اکستنشن: قبل از بستن پشتیبان زیپ بگیر";bb.title=Bridge.st.err||"وضعیت ذخیره‌ی دائمی"}UI.storage()},
+ about(){modal(`<h3>ℹ️ درباره‌ی سازنده</h3><p><b>سید صبا میری</b></p><p>🌐 وب‌سایت: <a href="https://viroai.ir" target="_blank" rel="noopener">viroai.ir</a></p><p>📸 اینستاگرام: <a href="https://instagram.com/viromedia404" target="_blank" rel="noopener" dir="ltr">viromedia404</a></p><p>💚 حمایت مالی: <a href="https://smiri.netlify.app/" target="_blank" rel="noopener" dir="ltr">smiri.netlify.app</a></p><p>📞 تلفن: <a href="tel:+989120349893" dir="ltr">۰۹۱۲۰۳۴۹۸۹۳</a></p><p>✈️ تلگرام: <a href="https://t.me/viroaihub" target="_blank" rel="noopener" dir="ltr">Telegram: viroaihub</a></p><p class="mut">کمیک‌ساز متحرک صبا · نسخه‌ی ${fa(APP_VER)}</p>`)},
+ settings(){modal(`<h3>⚙️ تنظیمات</h3><h4>رنگ برنامه</h4><div class="themes">${UITHEMES.map(t=>`<button class="th ${t[0]==S.uitheme?"on":""}" data-a="uitheme" data-v="${t[0]}" style="background:${t[1]};border-color:${t[3]}"><i style="background:linear-gradient(90deg,${t[3]},${t[4]})"></i>${t[0]}</button>`).join("")}</div>
+  ${KeyCfg.html()}<h4>ذخیره‌سازی</h4><div id="sto"></div><h4>پاک کردن</h4><button class="btn danger" data-a="wipe">🗑️ پاک کردن همه‌ی داده‌ها</button>
+  <p class="mut">نسخه‌ی ${fa(APP_VER)} · تصویر: ${IMAGE_MODEL} · متن: ${TEXT_MODEL} · گویندگی: ${TTS_MODEL} · ${fa(Styles.all().length)} سبک</p><p class="mut">ساخته‌ی سید صبا میری · viroai.ir · اینستاگرام viromedia404 · ۰۹۱۲۰۳۴۹۸۹۳ · تلگرام viroaihub</p>`);UI.storage()},
+ async storage(){const b=$("#sto");if(!b)return;const e=await Store.estimate(),B=Bridge.st,tf=t=>t?new Date(t).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}):"هنوز نه";
+  b.innerHTML=`<div class="sbox"><b>🧩 ذخیره‌ی دائمی با اکستنشن</b>${B.on?`<div class="mut">✅ وصل است (اکستنشن نسخه‌ی ${fa(B.ver||"؟")}) — هر تغییر خودکار در اکستنشن ذخیره می‌شود</div><div class="mut">آخرین ذخیره: ${tf(B.last)} · در صف: ${fa(B.pending)}</div>${B.err?`<div class="mut" style="color:#ff8a8a">⚠️ ${esc(B.err)}</div>`:""}<div class="row" style="margin-top:8px"><button class="btn sm pri" data-a="bsync">🔄 همگام‌سازی کامل الان</button></div>`:`<div class="mut">${B.err?"⚠️ "+esc(B.err):"اکستنشن پیدا نشد؛ داده‌ها فقط تا بستن Canvas می‌مانند. قبل از بستن «دانلود پشتیبان کامل» را بزن، یا برنامه را از اکستنشن یا جعبه‌ابزار باز کن."}</div>`}</div>
+  <div class="sbox"><b>🌐 مرورگر (IndexedDB)</b><div class="mut">${S.persisted?"✅ ذخیره‌ی دائمی فعال است":"⚠️ ذخیره‌ی موقت"}</div><div class="mut">فضا: ${e?fmtB(e.usage||0)+" از "+fmtB(e.quota||0):"نامشخص"}</div></div>
+  <div class="sbox"><b>🗂️ پشتیبان فایل</b><div class="row" style="margin-top:8px"><button class="btn sm" data-a="zipOut">⬇️ دانلود پشتیبان کامل</button><button class="btn sm" data-a="zipIn">♻️ بازگردانی از پشتیبان</button></div></div>`},
+ async wipe(){if(!await ask("همه‌ی کمیک‌ها، سبک‌های واردشده و تنظیمات پاک شود؟ برگشت‌پذیر نیست."))return;await Store.clear();Ed.close();await App.reload();$$(".modal").forEach(m=>m.remove());toast("همه‌ی داده‌ها پاک شد")}
+};
+
+const playLine=l=>{if(!l||!l.audio)return;const a=new Audio(url(l.audio));a.play().catch(()=>{})};
+const A={
+ tab:e=>UI.tab(e.dataset.v),settings:()=>UI.settings(),about:()=>UI.about(),close:e=>e.closest(".modal").remove(),
+ uitheme:e=>{applyUI(e.dataset.v);Store.set("kv",S.uitheme,"uitheme");$$(".th").forEach(b=>b.classList.toggle("on",b.dataset.v==S.uitheme))},
+ ex:e=>{D.topic=e.dataset.v;Make.save();Make.render()},sty:(e,ev)=>{if(ev&&ev.target.closest('[data-a="delSty"]'))return;Make.set("style",e.dataset.id)},
+ delSty:async e=>{if(await ask("این سبک حذف شود؟"))Styles.del(e.dataset.id)},impStyles:()=>Styles.imp(),
+ addRef:()=>Make.addRef(),rmRef:e=>Make.rmRef(+e.dataset.i),make:()=>Make.start(),
+ openC:e=>{Ed.open(e.dataset.id);UI.tab("ed")},playC:e=>Play.open(e.dataset.id),delC:e=>Comics.del(e.dataset.id),
+ run:e=>Ed.c&&Jobs.run(Ed.c,e.dataset.v=="script"?["script","images","panels","audio"]:e.dataset.v=="images"?["images","panels","audio"]:e.dataset.v=="panels"?["panels","audio"]:["audio"]),
+ cancelJob:()=>Jobs.cancel(),
+ rePage:e=>{Ed.c.pages[+e.dataset.k].redo=1;Jobs.run(Ed.c,["images","panels","audio"])},
+ reDet:e=>{Ed.c.pages[+e.dataset.k].redet=1;Jobs.run(Ed.c,["panels","audio"])},
+ dlPage:e=>{const p=Ed.c.pages[+e.dataset.k];dl(p.img,`comic-page-${+e.dataset.k+1}.${p.img.type.includes("jpeg")?"jpg":"png"}`)},
+ pl:e=>playLine(Ed.line(e.dataset.p)),
+ reTts:e=>{const l=Ed.line(e.dataset.p);if(!l||!l.text)return;delete l.audio;Jobs.run(Ed.c,["audio"])},
+ pPlay:()=>Play.toggle(),pRec:()=>Play.record(),pWav:()=>Play.wav(),
+ zipOut:()=>Backup.zipOut(),zipIn:()=>Backup.zipIn(),bsync:async e=>{e.disabled=true;e.textContent="در حال همگام‌سازی…";await Bridge.full(true);UI.storage()},
+ wipe:()=>UI.wipe(),banX:()=>$("#banner").classList.add("hide")
+};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el||el.disabled||!A[el.dataset.a])return;if(el.tagName!="A")e.preventDefault();e.stopPropagation();Promise.resolve(A[el.dataset.a](el,e)).catch(err=>toast("⚠️ "+err.message))});
+// editor field edits
+document.addEventListener("change",e=>{const el=e.target,c=Ed.c;if(!c||!el.dataset)return;
+ if(el.dataset.cf){const k=el.dataset.cf;if(k=="subs")c.subs=el.value=="1";else{c[k]=el.value;for(const l of Jobs.allLines(c))if(l.who=="N"||l.who=="T"){delete l.audio}}Ed.save();Ed.render();return}
+ if(el.dataset.chv!=null){const ch=c.chars[+el.dataset.chv];if(!ch)return;ch.voice=el.value;for(const l of Jobs.allLines(c))if(l.who==ch.name)delete l.audio;Ed.save();Ed.render();return}
+ if(el.dataset.lp){const l=Ed.line(el.dataset.lp);if(l&&l.text!=el.value.trim()){l.text=el.value.trim();delete l.audio;Ed.save();toast("متن عوض شد؛ برای صدای تازه 🔄 را بزن")}return}
+ if(el.dataset.sp){const[k,i,...rest]=el.dataset.sp.split("."),s=c.pages[+k].scenes[+i];let o=s;for(let n=0;n<rest.length-1;n++)o=o[rest[n]];o[rest[rest.length-1]]=el.value.trim();
+  const p=c.pages[+k];if(p.panels.length){const keep=Jobs.stash(p);Jobs.bind(c,p);Jobs.restore(p,keep)}
+  Ed.save();if(rest[0]=="balloons")toast("متن حباب عوض شد؛ برای دیدنش در تصویر «کشیدن دوباره» را بزن");return}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){const m=$(".modal:last-of-type");if(m){if(m.classList.contains("pmod"))Play.stop();m.remove()}}else if(e.key==" "&&$("#pc")&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();Play.toggle()}});
+
+// ---------- app ----------
+const App={
+ async reload(){const th=await Store.get("kv","uitheme");applyUI(th||Store.fastTheme()||"بنفش");await Styles.load();await Comics.load();await Make.init();Comics.render();if(Ed.c)Ed.c=Comics.get(Ed.c.id)||null;Ed.render()},
+ async init(){window.__booted=true;applyUI(Store.fastTheme()||"بنفش");try{await Bridge.init()}catch(e){console.warn(e)}
+  const lost=!Bridge.st.restored&&!(await Store.get("kv","meta"))&&Store.lastSaveLS();await App.reload();
+  S.persisted=await Store.persist();UI.status();if(lost)$("#banner").classList.remove("hide");window.__ready=true}
+};
+function boot(){App.init().catch(e=>toast("⚠️ خطا در شروع برنامه: "+e.message,9000))}
+document.readyState=="loading"?document.addEventListener("DOMContentLoaded",boot):boot();
+
+</script>
+</body>
+</html>
