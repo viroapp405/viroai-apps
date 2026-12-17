@@ -317,7 +317,9 @@ const ImgPick={bad:{},get ok(){try{return localStorage.getItem("sabaComic.imgMod
  order(){const now=Date.now(),a=[...IMAGE_MODELS].sort((x,y)=>(y==this.ok)-(x==this.ok));const live=a.filter(m=>!(this.bad[m]>now));return live.length?live:a}};
 async function genImage(prompt,refs,sig,onStatus,ar="16:9"){
  const mk=withAR=>({contents:[{role:"user",parts:parts(prompt,refs)}],generationConfig:withAR?{responseModalities:["IMAGE"],imageConfig:{aspectRatio:ar}}:{responseModalities:["TEXT","IMAGE"]}});
- const L=ImgPick.order(),errs=[];
+ let errs=[];
+ for(let round=0;round<3;round++){
+ const L=round?[...IMAGE_MODELS].sort((x,y)=>(y==ImgPick.ok)-(x==ImgPick.ok)):ImgPick.order();if(round){onStatus&&onStatus(`سرورهای تصویر گوگل شلوغ‌اند (۵۰۳) — ${fa(round*20)} ثانیه صبر و تلاش دوباره (${fa(round)} از ۲)…`);await sleep(round*20000,sig);errs=[]}
  for(let i=0;i<L.length;i++){const m=L[i];
   for(const withAR of[true,false]){
    try{const j=await callApi(m,mk(withAR),sig,onStatus,i==L.length-1?2:0);const c=j.candidates&&j.candidates[0],ps=c&&c.content&&c.content.parts||[],p=ps.find(p=>p.inlineData);
@@ -326,6 +328,7 @@ async function genImage(prompt,refs,sig,onStatus,ar="16:9"){
    catch(e){if(e.name=="AbortError")throw e;if(withAR&&e.status==400)continue; // retry once without imageConfig
     errs.push(`${m}: ${e.status?"خطای "+e.status:""} ${e.message||""}`.trim());if(!e.noimg)ImgPick.bad[m]=Date.now()+10*60*1000;break}}
   if(i<L.length-1)onStatus&&onStatus(`مدل ${m} جواب نداد — امتحان ${L[i+1]}…`)}
+ if(!errs.some(e=>/خطای (5|۵)|503|500|overload|UNAVAILABLE/i.test(e)))break}
  throw new Error("هیچ مدل تصویری جواب نداد:\n"+errs.join("\n"))}
 async function genText(prompt,refs=[],o={},sig){const json=o.json!==false,body={contents:[{role:"user",parts:parts(prompt,refs)}]};
  if(o.search)body.tools=[{google_search:{}}];else if(json)body.generationConfig={responseMimeType:"application/json"};
@@ -347,7 +350,7 @@ async function transcribe(blob,sig){let b=blob;if(!/wav|mp3|mpeg|aiff|aac|ogg|fl
  return String(t).trim()}
 
 // =================== Comic motion video maker (کمیک‌ساز متحرک صبا) ===================
-const APP_VER="1.0.1";
+const APP_VER="1.0.2";
 const VOICES=[["Kore","کوره · زن، محکم"],["Aoede","آئوده · زن، روشن"],["Leda","لدا · زن، جوان"],["Sulafat","سولافات · زن، گرم"],["Achernar","آخرنار · زن، نرم"],["Zephyr","زفیر · زن، روشن"],["Puck","پاک · مرد، شاد"],["Charon","کارون · مرد، آگاه"],["Orus","اوروس · مرد، محکم"],["Fenrir","فنریر · مرد، پرشور"],["Iapetus","یاپتوس · مرد، شفاف"],["Algieba","الجیبا · مرد، صاف"]];
 const VPOOL={female:["Leda","Aoede","Zephyr","Achernar","Kore"],male:["Puck","Fenrir","Iapetus","Orus","Algieba"]};
 const AUDS={kid:["کودک ۶ تا ۹ سال","young children aged 6-9: very simple words, short sentences, playful"],school:["دبستانی ۹ تا ۱۲","primary school students aged 9-12: clear, curious, educational"],teen:["نوجوان","teenagers aged 13-17: engaging, a bit witty, accurate"],all:["عمومی","a general audience: engaging and informative"]};
