@@ -357,7 +357,7 @@ async function transcribe(blob,sig){let b=blob;if(!/wav|mp3|mpeg|aiff|aac|ogg|fl
  return String(t).trim()}
 
 // =================== Comic motion video maker (کمیک‌ساز متحرک صبا) ===================
-const APP_VER="1.1.4";
+const APP_VER="1.2.0";
 const VOICES=[["Kore","کوره · زن، محکم"],["Aoede","آئوده · زن، روشن"],["Leda","لدا · زن، جوان"],["Sulafat","سولافات · زن، گرم"],["Achernar","آخرنار · زن، نرم"],["Zephyr","زفیر · زن، روشن"],["Puck","پاک · مرد، شاد"],["Charon","کارون · مرد، آگاه"],["Orus","اوروس · مرد، محکم"],["Fenrir","فنریر · مرد، پرشور"],["Iapetus","یاپتوس · مرد، شفاف"],["Algieba","الجیبا · مرد، صاف"]];
 const VPOOL={female:["Leda","Aoede","Zephyr","Achernar","Kore"],male:["Puck","Fenrir","Iapetus","Orus","Algieba"]};
 const AUDS={kid:["کودک ۶ تا ۹ سال","young children aged 6-9: very simple words, short sentences, playful"],school:["دبستانی ۹ تا ۱۲","primary school students aged 9-12: clear, curious, educational"],teen:["نوجوان","teenagers aged 13-17: engaging, a bit witty, accurate"],all:["عمومی","a general audience: engaging and informative"]};
@@ -469,7 +469,7 @@ const Comics={list:[],
 };
 
 // ---------- make form ----------
-const D={topic:"",aud:"school",ar:"9:16",pages:1,per:5,style:"kids",narr:"Sulafat",nst:"friend",chars:"",voiceMode:"one",refs:[],subs:true};
+const D={topic:"",aud:"school",ar:"9:16",pages:1,per:5,style:"kids",narr:"Sulafat",nst:"friend",chars:"",voiceMode:"solo",refs:[],subs:true};
 const Make={
  async init(){Object.assign(D,(await Store.get("kv","draft"))||{});D.refs=(await Store.get("kv","draftRefs"))||[];this.render()},
  save(){const{refs,...o}=D;Store.set("kv",o,"draft")},
@@ -497,7 +497,7 @@ const Make={
  async addRef(){const f=await pick("image/*");if(!f)return;const b=await convert(f,"image/jpeg",1400)||f;D.refs.push(b);await Store.set("kv",D.refs,"draftRefs");this.render()},
  async rmRef(i){D.refs.splice(i,1);await Store.set("kv",D.refs,"draftRefs");this.render()},
  async start(){const t=(($("#topic")||{}).value||D.topic||"").trim();if(!t)return toast("اول موضوع یا داستان را بنویس");D.topic=t;this.save();
-  const c={id:uid("comic"),title:"",topic:t,aud:D.aud,ar:D.ar,pagesN:D.pages,per:D.per,style:D.style,narr:D.narr,nst:D.nst,voiceMode:D.voiceMode||"one",subs:D.subs,charsHint:D.chars,refs:[...D.refs],created:Date.now(),updated:Date.now(),chars:[],pages:[]};
+  const c={id:uid("comic"),title:"",topic:t,aud:D.aud,ar:D.ar,pagesN:D.pages,per:D.per,style:D.style,narr:D.narr,nst:D.nst,voiceMode:D.voiceMode||"solo",subs:D.subs,charsHint:D.chars,refs:[...D.refs],created:Date.now(),updated:Date.now(),chars:[],pages:[]};
   await Comics.save(c);Ed.open(c.id);UI.tab("ed");Jobs.run(c,["script","images","panels","audio"])}
 };
 
@@ -559,33 +559,85 @@ All Persian text must be spelled EXACTLY as given, written right-to-left with pr
  styleOf(c,l){if(l.who=="N"||l.who=="T")return`${CASUAL}. Voice: ${this.nstyle(c)}`;const ch=c.chars.find(x=>x.name==l.who);
   return`${CASUAL}. Say this ${l.kind=="thought"?"inner thought softly":"line"} as ${l.who||"the character"}${ch?`, ${this.desc(ch)}`:""}, like a voice actor in a cartoon`},
  allLines(c){const a=[];if(c.intro&&c.intro.text)a.push(Object.assign(c.intro,{who:"T",kind:"narr"}));for(const p of c.pages)for(const x of p.panels)for(const l of x.lines||[])a.push(l);if(c.outro&&c.outro.text)a.push(Object.assign(c.outro,{who:"T",kind:"narr"}));return a},
- async audio(c,sig,only){const L=only||this.allLines(c).filter(l=>l.text&&!l.audio);if(!L.length)return;
-  if(c.voiceMode=="each"||L.length==1){let i=0;
+ act(c,l){const ch=c.chars.find(x=>x.name==l.who)||c.chars.find(x=>l.who&&(x.name.includes(l.who)||l.who.includes(x.name)));
+  const d=!ch?"a cartoon character":ch.age=="child"?(ch.gender=="female"?"a small girl: high-pitched, bright, childlike little-girl voice, playful and excited":"a small boy: high-pitched, childlike little-boy voice, playful and excited"):(ch.gender=="female"?"a grown woman, warm and expressive":"a grown man, deeper and expressive");
+  return{name:l.who||"the character",d,thought:l.kind=="thought"}},
+ // style for one line (sent as speech_metadata.style on 3.8 models, or as an inline cue on older ones)
+ lineStyle(c,l,mode){if(l.who=="N"||l.who=="T")return`${CASUAL}. Narrator: ${this.nstyle(c)}.`;const a=this.act(c,l);
+  return`${CASUAL}. ${mode=="solo"?"One voice actor performing a radio drama alone: now completely change your voice and act as":"Act as"} ${a.name}, ${a.d}${a.thought?", saying an inner thought softly":""}. Sound exactly like that character, not like the narrator.`},
+ lineTag(c,l){if(l.who=="N"||l.who=="T")return"";const a=this.act(c,l);return`${a.name}${a.thought?" (thinking)":""} — ${a.d.split(":")[0]}`},
+ mode(c){return c.voiceMode=="each"?"each":c.voiceMode=="duo"?"duo":"solo"},
+ async audio(c,sig,only){const L=only||this.allLines(c).filter(l=>l.text&&!l.audio);if(!L.length)return;const mode=this.mode(c);
+  if(mode=="each"||L.length==1){let i=0;
    for(const l of L){i++;this.status(`🔊 صداگذاری ${fa(i)} از ${fa(L.length)}: ${l.who=="N"||l.who=="T"?"راوی":l.who}`);
-    const v=l.who=="T"?c.narr:this.voiceOf(c,l);const b=await genSpeech(l.text,v,this.styleOf(c,l),sig,m=>this.status(m));l.audio=b;l.dur=Audio16.dur(b);l.voice=v;await Comics.save(c)}}
+    const v=mode=="each"?(l.who=="T"?c.narr:this.voiceOf(c,l)):c.narr;
+    const r=await Voice.say([{text:l.text,style:this.lineStyle(c,l,mode),tag:this.lineTag(c,l),speaker:"Narrator"}],{voice:v,head:this.head(c,mode)},sig,m=>this.status(m));
+    l.audio=r.blob;l.dur=Audio16.dur(r.blob,r.rate);l.voice=v;await Comics.save(c)}}
   else{const chunks=[];let cur=[],n=0;for(const l of L){if(cur.length&&(n+l.text.length>1800||cur.length>=24)){chunks.push(cur);cur=[];n=0}cur.push(l);n+=l.text.length}if(cur.length)chunks.push(cur);
-   let k=0;for(const ch of chunks){k++;this.status(`🔊 صداگذاری یکجا${chunks.length>1?` (بخش ${fa(k)} از ${fa(chunks.length)})`:""}: ${fa(ch.length)} جمله در یک درخواست…`);
-    const r=await this.dialog(c,ch,sig);this.status("✂️ بریدن صدا از روی مکث‌ها…");const segs=await Audio16.split(r.blob,ch.length,ch.map(l=>l.text.length),r.rate);
+   let k=0;for(const ch of chunks){k++;this.status(`🔊 صداگذاری یکجا${chunks.length>1?` (بخش ${fa(k)} از ${fa(chunks.length)})`:""}: ${fa(ch.length)} جمله در یک درخواست${mode=="solo"?" (نمایش رادیویی یک‌نفره)":" (دو گوینده)"}…`);
+    const r=await this.dialog(c,ch,mode,sig);this.status("✂️ بریدن صدا از روی مکث‌ها…");const segs=await Audio16.split(r.blob,ch.length,ch.map(l=>l.text.length),r.rate);
     ch.forEach((l,i)=>{l.audio=segs[i];l.dur=Audio16.dur(segs[i],r.rate);l.voice=r.voice(l)});await Comics.save(c)}}
   Ed.render()},
- // one TTS request: narrator + characters (Gemini allows 2 speakers: Narrator and Character)
- async dialog(c,lines,sig){const isN=l=>l.who=="N"||l.who=="T",main=c.chars[0],cv=(main&&main.voice)||"Puck";
-  const hasN=lines.some(isN),hasC=lines.some(l=>!isN(l)),cast=c.chars.map(x=>`${x.name} (${this.desc(x)})`).join("، ")||"the characters";
-  let prompt,sc;
-  if(hasN&&hasC){prompt=`TTS the following Persian comic-book script, a conversation between Narrator and Character. ${CASUAL}. Narrator is ${this.nstyle(c)}. Character plays the story's characters: ${cast}; change voice and mood naturally for each one, like a cartoon voice actor. Leave a clear pause of about one second between lines.
+ head(c,mode){const isDuo=mode=="duo";
+  return`${CASUAL}. ${isDuo?"This is a Persian comic-book script performed by two voice actors, Narrator and Character. Character plays every story character and changes voice for each one (children get a high-pitched childlike voice).":"You are ONE voice actor performing a Persian radio drama alone (نمایش رادیویی یک‌نفره). Narration is read as: "+this.nstyle(c)+". For a character's line you completely change your voice: children get a high-pitched, childlike voice, adults their own voice."} A cue in square brackets before a line says who speaks and how; never read the cue aloud. Leave a clear pause of about one second between lines.`},
+ // one TTS request for many lines: solo = one voice acting everyone; duo = Narrator + Character (Gemini allows 2 speakers)
+ async dialog(c,lines,mode,sig){const isN=l=>l.who=="N"||l.who=="T",main=c.chars[0],cv=(main&&main.voice)||"Puck";
+  const duo=mode=="duo"&&lines.some(isN)&&lines.some(l=>!isN(l));
+  const turns=lines.map(l=>({text:l.text,style:this.lineStyle(c,l,mode),tag:this.lineTag(c,l),speaker:duo?(isN(l)?"Narrator":"Character"):"Narrator"}));
+  const r=await Voice.say(turns,{duo,voice:duo?null:(mode=="duo"&&!lines.some(isN)?cv:c.narr),voices:{Narrator:c.narr,Character:cv},head:this.head(c,duo?"duo":"solo")},sig,m=>this.status(m));
+  return{blob:r.blob,rate:r.rate,voice:l=>duo?(isN(l)?c.narr:cv):(mode=="duo"&&!lines.some(isN)?cv:c.narr)}}
+};
 
-`+lines.map(l=>(isN(l)?"Narrator: ":"Character: ")+l.text).join("\n");
-   sc={multiSpeakerVoiceConfig:{speakerVoiceConfigs:[{speaker:"Narrator",voiceConfig:{prebuiltVoiceConfig:{voiceName:c.narr}}},{speaker:"Character",voiceConfig:{prebuiltVoiceConfig:{voiceName:cv}}}]}}}
-  else{prompt=`${CASUAL}. ${hasN?`Voice: ${this.nstyle(c)}`:`Voice the characters ${cast}, like a cartoon voice actor`}. Read each paragraph below in order, with a clear pause of about one second between paragraphs:
-
-`+lines.map(l=>l.text).join("\n\n");
-   sc={voiceConfig:{prebuiltVoiceConfig:{voiceName:hasN?c.narr:cv}}}}
-  const j=await callApi(TTS_MODEL,{contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:sc}},sig,m=>this.status(m));
-  const cd=j.candidates&&j.candidates[0],p=(cd&&cd.content&&cd.content.parts||[]).find(p=>p.inlineData);
-  if(!p)throw new Error("مدل گویندگی صدا برنگرداند"+(cd&&cd.finishReason?` (${cd.finishReason})`:""));
-  const mt=p.inlineData.mimeType||"",raw=b64ToBlob(p.inlineData.data,mt);let blob=raw,rate=Audio16.rate(mt);
-  if(/wav/i.test(mt)){const ab=await blobAB(raw);rate=new DataView(ab).getUint32(24,true)||24000}else blob=Audio16.wav(new Uint8Array(await blobAB(raw)),rate);
-  return{blob,rate,voice:l=>isN(l)?c.narr:cv}}
+// ---------- voice engine: your Gemini keys in turn → Gemini in Canvas → OpenRouter (Google models) ----------
+const Voice={bad:{},
+ LS(k,v){try{if(v===undefined)return localStorage.getItem("sabaComic.v."+k)||"";v?localStorage.setItem("sabaComic.v."+k,v):localStorage.removeItem("sabaComic.v."+k)}catch(e){return""}},
+ get keys(){return[...new Set([KeyCfg.key,...this.LS("keys").split(/[\s,]+/)].map(x=>(x||"").trim()).filter(Boolean))]},
+ get orKey(){return this.LS("orKey").trim()},get orModel(){return this.LS("orModel")||"google/gemini-3.8-flash-tts"},get first(){return this.LS("first")||"gemini"},
+ is38:m=>/tts/.test(m)&&!/2\.5|3\.0|3\.1/.test(m),
+ body(model,turns,o){const duo=o.duo;
+  if(this.is38(model)){const parts=turns.map(t=>({text:t.text,speech_metadata:duo?{speaker:t.speaker,style:t.style}:{style:t.style}}));
+   const sc=duo?{multiSpeakerVoiceConfig:{speakerVoiceConfigs:["Narrator","Character"].map(s=>({speaker:s,voiceConfig:{prebuiltVoiceConfig:{voiceName:o.voices[s]}}}))}}:{voiceConfig:{prebuiltVoiceConfig:{voiceName:o.voice}}};
+   return{contents:[{role:"user",parts}],generationConfig:{responseModalities:["AUDIO"],speechConfig:sc}}}
+  const cue=t=>t.tag?`[${t.tag}] `:"";
+  const text=o.head+"\n\n"+(duo?turns.map(t=>`${t.speaker}: ${cue(t)}${t.text}`).join("\n"):turns.map(t=>cue(t)+t.text).join("\n\n"));
+  const sc=duo?{multiSpeakerVoiceConfig:{speakerVoiceConfigs:["Narrator","Character"].map(s=>({speaker:s,voiceConfig:{prebuiltVoiceConfig:{voiceName:o.voices[s]}}}))}}:{voiceConfig:{prebuiltVoiceConfig:{voiceName:o.voice}}};
+  return{contents:[{role:"user",parts:[{text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:sc}}},
+ async gemini(key,model,turns,o,sig){let r;
+  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(this.body(model,turns,o)),signal:sig})}
+  catch(e){if(e.name=="AbortError")throw abortErr();throw new Error("خطای شبکه: "+e.message)}
+  if(!r.ok){let m="";try{const j=await r.json();m=j.error&&j.error.message||""}catch{}throw Object.assign(new Error(`کد ${r.status}: ${m}`),{status:r.status})}
+  const j=await r.json(),cd=j.candidates&&j.candidates[0],p=(cd&&cd.content&&cd.content.parts||[]).find(p=>p.inlineData);
+  if(!p)throw new Error("صدا برنگشت"+(cd&&cd.finishReason?` (${cd.finishReason})`:""));
+  const mt=p.inlineData.mimeType||"",raw=b64ToBlob(p.inlineData.data,mt);
+  if(/wav/i.test(mt)){const ab=await blobAB(raw);return{blob:raw,rate:new DataView(ab).getUint32(24,true)||24000}}
+  const rate=Audio16.rate(mt);return{blob:Audio16.wav(new Uint8Array(await blobAB(raw)),rate),rate}},
+ async openrouter(turns,o,sig){const b={model:this.orModel,response_format:"pcm"};
+  if(turns.length==1){b.input=turns[0].text;b.voice=o.voice||o.voices.Narrator;b.instructions=turns[0].style}
+  else b.input=turns.map(t=>({text:t.text,voice:o.duo?o.voices[t.speaker]:o.voice,instructions:t.style}));
+  let r;try{r=await fetch("https://openrouter.ai/api/v1/audio/speech",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+this.orKey,"X-Title":"Saba Comic"},body:JSON.stringify(b),signal:sig})}
+  catch(e){if(e.name=="AbortError")throw abortErr();throw new Error("خطای شبکه: "+e.message)}
+  if(!r.ok){let m="";try{m=await r.text()}catch{}throw Object.assign(new Error(`کد ${r.status}: ${m.slice(0,300)}`),{status:r.status})}
+  const ct=r.headers.get("content-type")||"",ab=await r.arrayBuffer(),rate=+((ct.match(/rate=(\d+)/)||[])[1]||24000);
+  if(/wav/i.test(ct))return{blob:new Blob([ab],{type:"audio/wav"}),rate};return{blob:Audio16.wav(new Uint8Array(ab),rate),rate}},
+ plan(){const now=Date.now(),a=[];
+  this.keys.forEach((k,i)=>{if(!(this.bad[k]>now))a.push({name:`کلید ${fa(i+1)}`,run:(t,o,s)=>this.gemini(k,KeyCfg.tts||KEY_TTS_MODELS[0],t,o,s),id:k})});
+  if(!(this.bad.canvas>now))a.push({name:"جمینای Canvas",run:(t,o,s)=>this.gemini(apiKey,CANVAS_MODELS.tts,t,o,s),id:"canvas"});
+  if(this.orKey){const or={name:"OpenRouter",run:(t,o,s)=>this.openrouter(t,o,s),id:"or"};if(this.first=="or")a.unshift(or);else a.push(or)}
+  return a},
+ async say(turns,o,sig,onStatus){const P=this.plan(),errs=[];if(!P.length)throw new Error("همه‌ی منبع‌های صدا فعلاً سهمیه‌شان تمام شده؛ چند دقیقه بعد دوباره بزن یا کلید دیگری اضافه کن.");
+  for(let i=0;i<P.length;i++){const x=P[i];
+   for(let a=0;a<2;a++){try{const r=await x.run(turns,o,sig);this.LS("last",x.name);return r}
+    catch(e){if(e.name=="AbortError")throw e;const st=e.status||0;
+     if(st>=500&&a==0){onStatus&&onStatus(`🔁 ${x.name}: سرور شلوغ است، ۱۰ ثانیه صبر…`);await sleep(10000,sig);continue}
+     if(st==429||st==403)this.bad[x.id]=Date.now()+(/per day|day limit|limit: 0/i.test(e.message)?6*3600e3:2*60e3);
+     errs.push(`${x.name}: ${e.message}`);if(i<P.length-1)onStatus&&onStatus(`↪️ ${x.name} جواب نداد (${st==429?"سهمیه تمام":st||"خطا"}) — امتحان ${P[i+1].name}…`);break}}}
+  throw new Error("صداگذاری با هیچ منبعی نشد:\n"+errs.join("\n"))},
+ html(){const v=this.LS("keys");return`<h4>🔊 منبع صدا</h4><p class="mut">صدا اول با کلیدهای تو (به ترتیب؛ اگر سهمیه‌ی یکی تمام شد می‌رود سراغ بعدی)، بعد با جمینای خود Canvas، و اگر کلید OpenRouter بدهی، با مدل‌های صدای گوگل در OpenRouter.</p>
+<label class="mut">کلیدهای Gemini اضافه (هر خط یکی)</label><textarea dir="ltr" rows="3" style="width:100%;box-sizing:border-box" placeholder="AIza...\nAIza..." onchange="Voice.LS('keys',this.value.trim());Voice.bad={};toast('کلیدها ذخیره شد')">${esc(v)}</textarea>
+<label class="mut">کلید OpenRouter (اختیاری)</label><input type="password" dir="ltr" placeholder="sk-or-..." value="${esc(this.orKey)}" onchange="Voice.LS('orKey',this.value.trim());toast('ذخیره شد')" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px">
+<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><label class="mut">مدل OpenRouter <select dir="ltr" onchange="Voice.LS('orModel',this.value)">${["google/gemini-3.8-flash-tts","google/gemini-3.8-flash-lite-tts","google/gemini-2.5-pro-tts"].map(m=>`<option ${m==this.orModel?"selected":""}>${m}</option>`).join("")}</select></label>
+<label class="mut">اول از <select onchange="Voice.LS('first',this.value)"><option value="gemini" ${this.first!="or"?"selected":""}>جمینای</option><option value="or" ${this.first=="or"?"selected":""}>OpenRouter</option></select></label></div>
+<p class="mut">آخرین منبعی که جواب داد: ${esc(this.LS("last")||"—")}</p>`}
 };
 
 // ---------- timeline: camera shots for the whole comic ----------
@@ -714,7 +766,7 @@ const Ed={c:null,
   <div id="jst" class="mut">${esc(Jobs.msgs[Jobs.msgs.length-1]||"")}</div><div class="log" id="jlog">${Jobs.msgs.map(m=>`<div>${esc(m)}</div>`).join("")}</div></div>
   <div class="card"><h3>🎭 شخصیت‌ها و صداها</h3><div class="row"><label style="margin:0">راوی</label><select style="width:auto" data-cf="narr">${VOICES.map(([v,n])=>`<option value="${v}" ${v==c.narr?"selected":""}>${esc(n)}</option>`).join("")}</select>
   <select style="width:auto" data-cf="nst">${NSTYLES.map(([k,n])=>`<option value="${k}" ${k==c.nst?"selected":""}>${n}</option>`).join("")}</select>
-  <select style="width:auto" data-cf="voiceMode"><option value="one" ${c.voiceMode!="each"?"selected":""}>صدا یکجا: یک درخواست (راوی + شخصیت)</option><option value="each" ${c.voiceMode=="each"?"selected":""}>هر جمله جدا: هر شخصیت صدای خودش (درخواست بیشتر)</option></select>
+  <select style="width:auto" data-cf="voiceMode">${[["solo","🎙️ نمایش رادیویی یک‌نفره: راوی با لحن هر شخصیت (یک درخواست)"],["duo","👥 دو گوینده: راوی + شخصیت (یک درخواست)"],["each","🗣️ هر جمله جدا: هر شخصیت صدای خودش (درخواست بیشتر)"]].map(([k,n])=>`<option value="${k}" ${Jobs.mode(c)==k?"selected":""}>${n}</option>`).join("")}</select>
   <select style="width:auto" data-cf="subs"><option value="1" ${c.subs!==false?"selected":""}>زیرنویس روشن</option><option value="0" ${c.subs===false?"selected":""}>زیرنویس خاموش</option></select></div>
   <div class="chars" style="margin-top:8px">${c.chars.map((x,i)=>`<div class="chr"><b>${esc(x.name)}</b><select data-chv="${i}">${VOICES.map(([v,n])=>`<option value="${v}" ${v==x.voice?"selected":""}>${esc(n)}</option>`).join("")}</select></div>`).join("")||`<span class="mut">بعد از ساخت سناریو اینجا می‌آیند</span>`}</div>
   <p class="mut">در حالت «یکجا» همه‌ی شخصیت‌ها با صدای شخصیت اول و لحن متفاوت گفته می‌شوند (محدودیت ۲ گوینده در هر درخواست). با عوض کردن صدا، «صداگذاری دوباره‌ی همه» را بزن.</p></div>
@@ -777,7 +829,7 @@ const UI={
  status(){$("#tmpB").classList.toggle("hide",S.persisted||Bridge.st.on);const bb=$("#brB");if(bb){bb.className=(Bridge.st.checked?"":"hide ")+(Bridge.st.on&&!Bridge.st.err?"okb":"warn");bb.textContent=Bridge.st.on?(Bridge.st.err?"⚠️ ذخیره در اکستنشن ناموفق":"ذخیره‌ی دائمی با اکستنشن ✓"):"بدون اکستنشن: قبل از بستن پشتیبان زیپ بگیر";bb.title=Bridge.st.err||"وضعیت ذخیره‌ی دائمی"}UI.storage()},
  about(){modal(`<h3>ℹ️ درباره‌ی سازنده</h3><p><b>سید صبا میری</b></p><p>🌐 وب‌سایت: <a href="https://viroai.ir" target="_blank" rel="noopener">viroai.ir</a></p><p>📸 اینستاگرام: <a href="https://instagram.com/viromedia404" target="_blank" rel="noopener" dir="ltr">viromedia404</a></p><p>💚 حمایت مالی: <a href="https://smiri.netlify.app/" target="_blank" rel="noopener" dir="ltr">smiri.netlify.app</a></p><p>📞 تلفن: <a href="tel:+989120349893" dir="ltr">۰۹۱۲۰۳۴۹۸۹۳</a></p><p>✈️ تلگرام: <a href="https://t.me/viroaihub" target="_blank" rel="noopener" dir="ltr">Telegram: viroaihub</a></p><p class="mut">کمیک‌ساز متحرک صبا · نسخه‌ی ${fa(APP_VER)}</p>`)},
  settings(){modal(`<h3>⚙️ تنظیمات</h3><h4>رنگ برنامه</h4><div class="themes">${UITHEMES.map(t=>`<button class="th ${t[0]==S.uitheme?"on":""}" data-a="uitheme" data-v="${t[0]}" style="background:${t[1]};border-color:${t[3]}"><i style="background:linear-gradient(90deg,${t[3]},${t[4]})"></i>${t[0]}</button>`).join("")}</div>
-  ${ImgPick.html()}${KeyCfg.html()}<h4>ذخیره‌سازی</h4><div id="sto"></div><h4>پاک کردن</h4><button class="btn danger" data-a="wipe">🗑️ پاک کردن همه‌ی داده‌ها</button>
+  ${ImgPick.html()}${KeyCfg.html()}${Voice.html()}<h4>ذخیره‌سازی</h4><div id="sto"></div><h4>پاک کردن</h4><button class="btn danger" data-a="wipe">🗑️ پاک کردن همه‌ی داده‌ها</button>
   <p class="mut">نسخه‌ی ${fa(APP_VER)} · تصویر: ${IMAGE_MODEL} · متن: ${TEXT_MODEL} · گویندگی: ${TTS_MODEL} · ${fa(Styles.all().length)} سبک</p><p class="mut">ساخته‌ی سید صبا میری · viroai.ir · اینستاگرام viromedia404 · ۰۹۱۲۰۳۴۹۸۹۳ · تلگرام viroaihub</p>`);UI.storage()},
  async storage(){const b=$("#sto");if(!b)return;const e=await Store.estimate(),B=Bridge.st,tf=t=>t?new Date(t).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}):"هنوز نه";
   b.innerHTML=`<div class="sbox"><b>🧩 ذخیره‌ی دائمی با اکستنشن</b>${B.on?`<div class="mut">✅ وصل است (اکستنشن نسخه‌ی ${fa(B.ver||"؟")}) — هر تغییر خودکار در اکستنشن ذخیره می‌شود</div><div class="mut">آخرین ذخیره: ${tf(B.last)} · در صف: ${fa(B.pending)}</div>${B.err?`<div class="mut" style="color:#ff8a8a">⚠️ ${esc(B.err)}</div>`:""}<div class="row" style="margin-top:8px"><button class="btn sm pri" data-a="bsync">🔄 همگام‌سازی کامل الان</button></div>`:`<div class="mut">${B.err?"⚠️ "+esc(B.err):"اکستنشن پیدا نشد؛ داده‌ها فقط تا بستن Canvas می‌مانند. قبل از بستن «دانلود پشتیبان کامل» را بزن، یا برنامه را از اکستنشن یا جعبه‌ابزار باز کن."}</div>`}</div>
