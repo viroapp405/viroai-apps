@@ -97,6 +97,15 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
 .pe{position:relative;max-width:560px;margin:10px auto 0}.pe img{width:100%;display:block;border-radius:8px}.pe svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
 .pe polygon{fill:rgba(168,116,255,.15);stroke:#f6c94e;stroke-width:3;vector-effect:non-scaling-stroke}.pe polygon.sel{fill:rgba(46,229,157,.22);stroke:#2ee59d;stroke-width:4}
 .pe circle{fill:#fff;stroke:#2ee59d;stroke-width:3;vector-effect:non-scaling-stroke;cursor:grab}.pe text{fill:#fff;font:700 60px Vazirmatn,sans-serif;paint-order:stroke;stroke:#000;stroke-width:10px;pointer-events:none}
+.temod .card{max-width:1180px}
+.te{display:grid;grid-template-columns:minmax(280px,520px) 1fr;gap:14px;align-items:start}
+@media(max-width:900px){.te{grid-template-columns:1fr}}
+.tecam{position:sticky;top:0}.tecam canvas{width:100%;border-radius:10px;touch-action:none;cursor:move;background:#111}
+.tel{max-height:70vh;overflow:auto}
+.tep{border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:10px;background:rgba(0,0,0,.2)}.tep h4{margin:0 0 6px}
+.tew{width:100%;height:64px;display:block;direction:ltr;border-radius:8px;background:rgba(0,0,0,.35);cursor:pointer;touch-action:none}
+.ter{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;border-radius:10px;margin-top:4px;cursor:pointer;font-size:.82rem}
+.ter.on{background:var(--soft);box-shadow:0 0 0 1px var(--neon)}.ter .tt{flex:1 1 200px}.ter input{width:66px;min-height:30px;font-size:.8rem;padding:2px 6px}
 
 </style>
 </head>
@@ -357,7 +366,7 @@ async function transcribe(blob,sig){let b=blob;if(!/wav|mp3|mpeg|aiff|aac|ogg|fl
  return String(t).trim()}
 
 // =================== Comic motion video maker (کمیک‌ساز متحرک صبا) ===================
-const APP_VER="1.3.0";
+const APP_VER="1.4.0";
 const VOICES=[["Kore","کوره · زن، محکم"],["Aoede","آئوده · زن، روشن"],["Leda","لدا · زن، جوان"],["Sulafat","سولافات · زن، گرم"],["Achernar","آخرنار · زن، نرم"],["Zephyr","زفیر · زن، روشن"],["Puck","پاک · مرد، شاد"],["Charon","کارون · مرد، آگاه"],["Orus","اوروس · مرد، محکم"],["Fenrir","فنریر · مرد، پرشور"],["Iapetus","یاپتوس · مرد، شفاف"],["Algieba","الجیبا · مرد، صاف"]];
 const VPOOL={female:["Leda","Aoede","Zephyr","Achernar","Kore"],male:["Puck","Fenrir","Iapetus","Orus","Algieba"]};
 const AUDS={kid:["کودک ۶ تا ۹ سال","young children aged 6-9: very simple words, short sentences, playful"],school:["دبستانی ۹ تا ۱۲","primary school students aged 9-12: clear, curious, educational"],teen:["نوجوان","teenagers aged 13-17: engaging, a bit witty, accurate"],all:["عمومی","a general audience: engaging and informative"]};
@@ -567,7 +576,7 @@ All Persian text must be spelled EXACTLY as given, written right-to-left with pr
    const sim=(a,b)=>{a=String(a).replace(/[\s«»"!؟?.،,]/g,"");b=String(b).replace(/[\s«»"!؟?.،,]/g,"");if(!a||!b)return 0;let n=0;for(const ch of new Set(a))if(b.includes(ch))n++;return n/Math.max(new Set(a).size,1)};
    for(const l of x.lines){if(l.kind=="narr")continue;let best=-1,bv=.45;bs.forEach((b,i)=>{if(used.has(i))return;const v=sim(l.text,b.text);if(v>bv){bv=v;best=i}});
     if(best<0)best=bs.findIndex((b,i)=>!used.has(i));if(best>=0){used.add(best);l.box=bs[best].box}}}},
- stash(p){const m={};for(const x of p.panels||[])for(const l of x.lines||[]){const o={};for(const q of["audio","dur","voice","cam","zoom","hold"])if(l[q]!=null)o[q]=l[q];if(Object.keys(o).length)m[l.kind+"|"+l.text]=o}return m},
+ stash(p){const m={};for(const x of p.panels||[])for(const l of x.lines||[]){const o={};for(const q of["audio","dur","voice","cam","zoom","hold","move","camA","camB"])if(l[q]!=null)o[q]=l[q];if(Object.keys(o).length)m[l.kind+"|"+l.text]=o}return m},
  restore(p,m){for(const x of p.panels)for(const l of x.lines||[]){const o=m[l.kind+"|"+l.text];if(o)Object.assign(l,o)}},
  voiceOf(c,l){if(l.who=="N")return c.narr;const ch=c.chars.find(x=>x.name==l.who)||c.chars.find(x=>l.who&&(x.name.includes(l.who)||l.who.includes(x.name)));return ch?ch.voice:(c.chars[0]&&c.chars[0].voice)||"Puck"},
  desc(ch){return ch.age=="child"?(ch.gender=="female"?"a lively little girl with a childlike voice":"a lively little boy with a childlike voice"):(ch.gender=="female"?"a friendly woman":"a friendly man")},
@@ -683,7 +692,8 @@ const TL={
     const lines=(x.lines||[]).filter(l=>l.text);if(!lines.length){push({page:k,view:cv.a,end:cv.span>1?cv.b:push2(cv.a),poly:x.poly,move:MOVE,hold:2.2,line:null});return}
     const W=lines.map(l=>(l.dur||Math.max(1.6,l.text.length*.09))+PAD+Math.max(0,+l.hold||0)),T=W.reduce((a,b)=>a+b,0);let acc=0;
     lines.forEach((l,j)=>{const cam=l.cam||"auto",hold=W[j],u0=acc/T,u1=(acc+hold)/T;acc+=hold;let a,b;
-     if(cam=="page"){a=pv;b=push2(pv)}
+     let man=false;if(cam=="manual"&&l.camA){a=l.camA;b=l.camB||l.camA;man=true}
+     else if(cam=="page"){a=pv;b=push2(pv)}
      else if(cam=="panel"){a=fitV;b=push2(fitV)}
      else if(cam=="balloon"&&l.box){const core=G.shrink(pb,.55),bx=G.inter(G.union(G.grow(l.box,.25),core),G.grow(pb,.02));a=G.fit(bx,AR,.08,minW);if(a.w>fitV.w)a=fitV;b=push2(a)}
      else if(cv.span>1){ // travel along the panel
@@ -691,10 +701,11 @@ const TL={
       if(B0&&F&&l.kind!="narr"){const U=G.union(B0,F),X0=cv.axis=="x",need=X0?(U[2]-U[0])*1.08:(U[3]-U[1])*1.08*AR,have=cv.a.w;if(need<=have)B0=U}
       if(B0){const B=B0,X=cv.axis=="x";let w=Math.max(cv.a.w,X?(B[2]-B[0])*1.2:(B[3]-B[1])*1.2*AR,X?0:(B[2]-B[0])*1.15);
        const half=X?w/2:w/AR/2,lo=(X?pb[0]:pb[1])+half,hi=(X?pb[2]:pb[3])-half,bc=X?(B[0]+B[2])/2:(B[1]+B[3])/2,q=lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,bc));
-       a=X?{cx:q,cy:cv.a.cy,w}:{cx:cv.a.cx,cy:q,w};b=push2(a)}
+       a=X?{cx:q,cy:cv.a.cy,w}:{cx:cv.a.cx,cy:q,w};b=push2(a);
+       const nb=l.kind=="narr"&&lines.find(m=>m.kind!="narr"&&m.box);if(nb&&lo<=hi){const t2=X?(nb.box[0]+nb.box[2])/2:(nb.box[1]+nb.box[3])/2,q2=Math.max(lo,Math.min(hi,q+(t2-q)*.5));b=X?{cx:q2,cy:a.cy,w:a.w*.97}:{cx:a.cx,cy:q2,w:a.w*.97}}}
       else{a=this.lerpV(cv.a,cv.b,u0);b=this.lerpV(cv.a,cv.b,u1)}}
      else{a=cv.a;b=push2(cv.a)}
-     push({page:k,view:Z(a,l.zoom),end:Z(b,l.zoom),poly:cam=="page"?null:x.poly,move:j?.7:MOVE,hold,line:l})})});
+     push({page:k,view:man?a:Z(a,l.zoom),end:man?b:Z(b,l.zoom),poly:cam=="page"?null:x.poly,move:l.move!=null&&l.move!==""?Math.max(0,+l.move):j?.7:MOVE,hold,line:l})})});
    const last=k==c.pages.length-1;push({page:k,view:pv,poly:null,move:1.1,hold:last&&c.outro&&c.outro.text?(c.outro.dur||2.5)+.8:.8,line:last?c.outro:null})});
   return{shots,dur:t}},
  // camera state at time t
@@ -801,12 +812,12 @@ const Ed={c:null,
   this.busy(Jobs.busy)},
  lineHtml(l,path){const who=l.who=="N"||l.who=="T"||!l.who?"راوی":l.who;return`<div class="ln"><div><span class="tagk">${l.kind=="narr"||path=="intro"||path=="outro"?"🎙️ "+who:(KINDS[l.kind]||"")+" · "+esc(who)}</span></div><textarea data-lp="${path}">${esc(l.text)}</textarea>
   <div class="au">${l.audio?`<button class="btn sm ic" data-a="pl" data-p="${path}" aria-label="پخش">▶️</button>`:""}<button class="btn sm ic" data-busy data-a="reTts" data-p="${path}" title="ساخت دوباره‌ی صدا" aria-label="صدای دوباره">🔄</button><button class="btn sm ic" data-a="prevLine" data-p="${path}" title="پیش‌نمایش دوربین از همین جمله" aria-label="پیش‌نمایش">🎥</button></div></div>
-  ${path.includes(".")?`<div class="lcam"><span class="mut">🎥 دوربین:</span><select data-lc="${path}" data-q="cam">${[["auto","خودکار (پرکردن قاب و حرکت روی کادر)"],["balloon","نزدیک حباب"],["panel","کل کادر بدون حرکت"],["page","کل صفحه"]].map(([v,n])=>`<option value="${v}" ${(l.cam||"auto")==v?"selected":""}>${n}</option>`).join("")}</select>
+  ${path.includes(".")?`<div class="lcam"><span class="mut">🎥 دوربین:</span><select data-lc="${path}" data-q="cam">${[["auto","خودکار (پرکردن قاب و حرکت روی کادر)"],["balloon","نزدیک حباب"],["panel","کل کادر بدون حرکت"],["page","کل صفحه"],...(l.camA?[["manual","دستی (از ویرایشگر ⏱️)"]]:[])].map(([v,n])=>`<option value="${v}" ${(l.cam||"auto")==v?"selected":""}>${n}</option>`).join("")}</select>
   <span class="mut">زوم</span><input type="range" min="0.6" max="2.5" step="0.1" value="${l.zoom||1}" data-lc="${path}" data-q="zoom"><span class="mut">مکث اضافه</span><input type="number" min="0" max="10" step="0.5" value="${l.hold||0}" data-lc="${path}" data-q="hold" style="width:70px"></div>`:""}`},
  pageHtml(c,p,k){const vb=`0 0 ${p.w||1000} ${p.h||1500}`;
   const svg=p.img&&p.panels.length?`<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${p.panels.map((x,i)=>{const b=G.bbox(x.poly);return`<polygon points="${x.poly.map(q=>q.join(",")).join(" ")}"/>${(x.balloons||[]).map(B=>`<rect x="${B.box[0]}" y="${B.box[1]}" width="${B.box[2]-B.box[0]}" height="${B.box[3]-B.box[1]}"/>`).join("")}<text x="${(b[0]+b[2])/2}" y="${(b[1]+b[3])/2}" text-anchor="middle">${fa(i+1)}</text>`}).join("")}</svg>`:"";
   return`<div class="card"><div class="row"><h3 style="margin:0">📄 صفحه‌ی ${fa(k+1)}</h3><span class="sp"></span>
-  <button class="btn sm" data-busy data-a="rePage" data-k="${k}">🎨 کشیدن دوباره</button><button class="btn sm" data-busy data-a="reDet" data-k="${k}">🔎 تشخیص دوباره‌ی کادرها</button>${p.img?`<button class="btn sm" data-busy data-a="pe" data-k="${k}">✋ ویرایش دستی کادرها</button>`:""}${p.img?`<button class="btn sm" data-a="dlPage" data-k="${k}">⬇️ تصویر</button>`:""}</div>
+  <button class="btn sm" data-busy data-a="rePage" data-k="${k}">🎨 کشیدن دوباره</button><button class="btn sm" data-busy data-a="reDet" data-k="${k}">🔎 تشخیص دوباره‌ی کادرها</button>${p.img?`<button class="btn sm" data-busy data-a="pe" data-k="${k}">✋ ویرایش دستی کادرها</button><button class="btn sm" data-busy data-a="te" data-k="${k}">⏱️ زمان‌بندی و دوربین</button>`:""}${p.img?`<button class="btn sm" data-a="dlPage" data-k="${k}">⬇️ تصویر</button>`:""}</div>
   <div class="pg"><div><div class="pimg" style="aspect-ratio:${p.w&&p.h?p.w+"/"+p.h:"2/3"}">${p.img?`<img src="${url(p.img)}" alt="صفحه ${fa(k+1)}">${svg}`:"⏳ هنوز کشیده نشده"}</div>
   <p class="mut">${p.panels.length?`${fa(p.panels.length)} کادر${p.how=="scan"?" (تشخیص با فاصله‌ی کادرها)":p.how=="page"?" (کادری پیدا نشد؛ کل صفحه)":""}`:""}${p.panels.length&&p.panels.length!=p.scenes.length?` · سناریو ${fa(p.scenes.length)} کادر داشت`:""}</p>
   <p class="mut">اگر متن یک حباب در تصویر غلط نوشته شده، متنش را در سناریو درست کن و «کشیدن دوباره» را بزن.</p></div>
@@ -883,7 +894,7 @@ const A={
  reTts:e=>{const l=Ed.line(e.dataset.p);if(!l||!l.text)return;delete l.audio;Jobs.run(Ed.c,["audio"])},
  audioAll:async()=>{if(!Ed.c||!await ask("صدای همه‌ی جمله‌ها از نو ساخته شود؟"))return;for(const l of Jobs.allLines(Ed.c)){delete l.audio;delete l.dur}Jobs.run(Ed.c,["audio"])},
  prevLine:async e=>{const l=Ed.line(e.dataset.p);await Play.open(Ed.c.id);const sh=Play.tl&&Play.tl.shots.find(s=>s.line===l);if(sh)Play.seek(Math.max(0,sh.t0))},
- pe:e=>PE.open(+e.dataset.k),peAdd:()=>PE.add(),peDel:()=>PE.del(),peOrd:()=>PE.ord(),peAuto:()=>PE.auto(),peSave:()=>PE.save(),
+ pe:e=>PE.open(+e.dataset.k),te:e=>TE.open(+e.dataset.k),teMode:e=>TE.setMode(e.dataset.m),teSame:()=>TE.same(),teAuto:()=>TE.auto(),teSave:()=>TE.save(),tePrev:()=>TE.prev(),tePlay:e=>TE.play(e.dataset.t),teNudge:e=>TE.nudge(e.dataset.t,+e.dataset.v),peAdd:()=>PE.add(),peDel:()=>PE.del(),peOrd:()=>PE.ord(),peAuto:()=>PE.auto(),peSave:()=>PE.save(),
  pPlay:()=>Play.toggle(),pRec:()=>Play.record(),pWav:()=>Play.wav(),
  zipOut:()=>Backup.zipOut(),zipIn:()=>Backup.zipIn(),bsync:async e=>{e.disabled=true;e.textContent="در حال همگام‌سازی…";await Bridge.full(true);UI.storage()},
  wipe:()=>UI.wipe(),banX:()=>$("#banner").classList.add("hide")
@@ -893,6 +904,7 @@ document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!
 document.addEventListener("change",e=>{const el=e.target,c=Ed.c;if(!c||!el.dataset)return;
  if(el.dataset.cf){const k=el.dataset.cf;if(k=="subs")c.subs=el.value=="1";else if(k=="voiceMode")c.voiceMode=el.value;else{c[k]=el.value;for(const l of Jobs.allLines(c))if(l.who=="N"||l.who=="T"){delete l.audio}}Ed.save();Ed.render();return}
  if(el.dataset.chv!=null){const ch=c.chars[+el.dataset.chv];if(!ch)return;ch.voice=el.value;for(const l of Jobs.allLines(c))if(l.who==ch.name)delete l.audio;Ed.save();Ed.render();return}
+ if(el.dataset.th||el.dataset.tm){TE.input(el);return}
  if(el.dataset.lc){const l=Ed.line(el.dataset.lc);if(!l)return;const q=el.dataset.q;if(q=="cam")l.cam=el.value;else l[q]=+el.value;Ed.save();return}
  if(el.dataset.lp){const l=Ed.line(el.dataset.lp);if(l&&l.text!=el.value.trim()){l.text=el.value.trim();delete l.audio;Ed.save();toast("متن عوض شد؛ برای صدای تازه 🔄 را بزن")}return}
  if(el.dataset.sp){const[k,i,...rest]=el.dataset.sp.split("."),s=c.pages[+k].scenes[+i];let o=s;for(let n=0;n<rest.length-1;n++)o=o[rest[n]];o[rest[rest.length-1]]=el.value.trim();
@@ -936,6 +948,101 @@ Audio16.split=async function(blob,n,weights,rate=24000){const pcm=new Int16Array
   a=Math.max(bounds[k],a-pad);b=Math.min(bounds[k+1],b+pad);if(b<=a)b=Math.min(nf,a+5);
   out.push(Audio16.wav(new Uint8Array(pcm.slice(a*F,b*F).buffer),rate))}
  return out};
+
+// ---------- ⏱️ timing + camera editor (per page) ----------
+const TE={k:0,p:null,c:null,items:[],sel:null,mode:"a",drag:null,ac:null,src:null,
+ async pcm(b){if(!b)return{d:new Int16Array(0),rate:24000};const ab=await blobAB(b),v=new DataView(ab);let rate=24000,off=44;
+  try{if(v.getUint32(0,false)==0x52494646){rate=v.getUint32(24,true);let o=12;while(o+8<=ab.byteLength){const id=v.getUint32(o,false),sz=v.getUint32(o+4,true);if(id==0x64617461){off=o+8;break}o+=8+sz+(sz&1)}}}catch{}
+  return{d:new Int16Array(ab.slice(off,off+((ab.byteLength-off)>>1<<1))),rate}},
+ async open(k){const c=Ed.c,p=c&&c.pages[k];if(!p||!p.img||!p.panels.length)return toast("اول صفحه و کادرها باید ساخته شوند");
+  this.c=c;this.k=k;this.p=p;this.AR=TL.AR(c);const tl=TL.build(c);this.items=[];
+  for(const[i,x]of p.panels.entries()){const ls=(x.lines||[]).filter(l=>l.text);if(!ls.length)continue;const L=[];let rate=0,ok=true;
+   for(const l of ls){const r=await this.pcm(l.audio);if(l.audio){if(rate&&r.rate!=rate)ok=false;rate=rate||r.rate}const sh=tl.shots.find(s=>s.line===l);
+    L.push({l,n:r.d.length,d:r.d,hold:+l.hold||0,move:l.move!=null?+l.move:null,cam:{a:l.camA?{...l.camA}:sh?{...sh.view}:null,b:l.camB?{...l.camB}:sh?{...(sh.end||sh.view)}:null,manual:!!(l.camA&&l.cam=="manual")}})}
+   rate=rate||24000;const take=new Int16Array(L.reduce((a,q)=>a+q.n,0));let o=0;const cuts=[];L.forEach((q,j)=>{take.set(q.d,o);o+=q.n;if(j<L.length-1)cuts.push(o)});
+   this.items.push({i,x,L,take,rate,cuts,ok,dirty:false})}
+  if(!this.items.length)return toast("این صفحه هنوز جمله‌ای ندارد");this.sel={pi:0,li:0};this.mode="a";
+  const m=modal(`<h3>⏱️ زمان‌بندی و دوربین · صفحه‌ی ${fa(k+1)}</h3>
+  <p class="mut">روی هر جمله بزن تا انتخاب شود. خط‌های عمودی روی موج صدا مرز جمله‌ها هستند؛ بکششان تا صدای هر جمله درست جدا شود (یا با دکمه‌های ±). روی تصویر، قاب 🟢 جای دوربین اول جمله و قاب 🟠 آخر جمله است؛ وسطش را بکش تا جابه‌جا شود و گوشه‌اش را بکش تا بزرگ و کوچک شود.</p>
+  <div class="te"><div class="tecam"><canvas id="tecv"></canvas>
+   <div class="row"><button class="btn sm" data-a="teMode" data-m="a" id="teMa">🟢 قاب شروع</button><button class="btn sm" data-a="teMode" data-m="b" id="teMb">🟠 قاب پایان</button><button class="btn sm" data-a="teSame">پایان = شروع</button><button class="btn sm" data-a="teAuto">↺ دوربین خودکار</button></div>
+   <p class="mut" id="tecm"></p></div>
+   <div class="tel" id="tel"></div></div>
+  <div class="row" style="margin-top:10px"><button class="btn" data-a="tePrev">🎥 ذخیره و پیش‌نمایش از این جمله</button><span class="sp"></span><button class="btn pri" data-a="teSave">💾 ذخیره</button></div>`,"pemod temod");
+  m.onclick=null;m.querySelector('[data-a="close"]').onclick=()=>{this.stopA();m.remove()};
+  const d=await drawable(p.img);this.im=d&&d.i;this.list();this.bindCam();this.drawCam()},
+ cur(){const it=this.items[this.sel.pi];return{it,q:it&&it.L[this.sel.li]}},
+ // ----- list + waveforms
+ list(){const el=$("#tel");if(!el)return;el.innerHTML=this.items.map((it,pi)=>`<div class="tep"><h4>کادر ${fa(it.i+1)} <span class="mut">· ${fdur(this.len(it))}</span></h4>
+   ${it.ok?`<canvas class="tew" data-pi="${pi}" height="64"></canvas>`:`<p class="mut">صدای این کادر چند نرخ مختلف دارد؛ مرزها قابل جابه‌جایی نیست.</p>`}
+   ${it.L.map((q,li)=>{const s=this.sel.pi==pi&&this.sel.li==li;return`<div class="ter ${s?"on":""}" data-tsel="${pi}.${li}">
+    <span class="tagk">${q.l.kind=="narr"?"🎙️ راوی":esc(q.l.who||"")}</span><span class="tt">${esc(q.l.text.slice(0,70))}${q.l.text.length>70?"…":""}</span>
+    <span class="mut" dir="ltr">${(this.segLen(it,li)/it.rate).toFixed(1)}s</span>
+    <button class="btn sm ic" data-a="tePlay" data-t="${pi}.${li}" aria-label="پخش">▶️</button>
+    ${li<it.L.length-1&&it.ok?`<button class="btn sm ic" data-a="teNudge" data-t="${pi}.${li}" data-v="-0.1" title="مرز آخر این جمله ۰٫۱ ثانیه عقب">−</button><button class="btn sm ic" data-a="teNudge" data-t="${pi}.${li}" data-v="0.1" title="مرز آخر این جمله ۰٫۱ ثانیه جلو">+</button>`:""}
+    <label class="mut">مکث بعد</label><input type="number" step="0.1" min="0" max="10" value="${q.hold}" data-th="${pi}.${li}">
+    <label class="mut">زمان حرکت</label><input type="number" step="0.1" min="0" max="5" value="${q.move!=null?q.move:""}" placeholder="خودکار" data-tm="${pi}.${li}">${q.cam.manual?`<span class="tagk">🎥 دستی</span>`:""}</div>`}).join("")}</div>`).join("");
+  $$(".tew",el).forEach(cv=>this.wave(cv));this.bindWave();
+  const tc=$("#teMa"),tb=$("#teMb");if(tc)tc.classList.toggle("pri",this.mode=="a");if(tb)tb.classList.toggle("pri",this.mode=="b")},
+ len(it){return it.L.reduce((a,q,j)=>a+this.segLen(it,j)/it.rate+q.hold,0)},
+ segLen(it,j){const s=j?it.cuts[j-1]:0,e=j<it.cuts.length?it.cuts[j]:it.take.length;return Math.max(0,e-s)},
+ wave(cv){const it=this.items[+cv.dataset.pi];const W=cv.width=Math.max(200,cv.clientWidth||520),H=cv.height,x=cv.getContext("2d");if(!x)return;x.clearRect(0,0,W,H);
+  const N=it.take.length||1,seg=[0,...it.cuts,N];
+  for(let j=0;j<seg.length-1;j++){const on=this.sel.pi==+cv.dataset.pi&&this.sel.li==j;x.fillStyle=on?"rgba(46,229,157,.22)":j%2?"rgba(168,116,255,.12)":"rgba(255,255,255,.05)";x.fillRect(seg[j]/N*W,0,(seg[j+1]-seg[j])/N*W,H)}
+  x.fillStyle="#c9b6ff";const step=N/W;for(let i=0;i<W;i++){let mx=0;const a=Math.floor(i*step),b=Math.min(N,Math.floor((i+1)*step));for(let k=a;k<b;k+=4){const v=Math.abs(it.take[k]);if(v>mx)mx=v}const h=Math.max(1,mx/32768*H*.9);x.fillRect(i,(H-h)/2,1,h)}
+  x.fillStyle="#f6c94e";for(const c of it.cuts){const X=c/N*W;x.fillRect(X-1.5,0,3,H);x.beginPath();x.arc(X,6,6,0,7);x.fill()}
+  x.fillStyle="rgba(255,255,255,.75)";x.font="11px Vazirmatn";for(let j=0;j<seg.length-1;j++)x.fillText(fa(j+1),seg[j]/N*W+4,H-5)},
+ bindWave(){$$(".tew").forEach(cv=>{const it=this.items[+cv.dataset.pi],pi=+cv.dataset.pi;
+  const pos=e=>{const r=cv.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*it.take.length};
+  cv.onpointerdown=e=>{const s=pos(e),r=cv.getBoundingClientRect(),px=it.take.length/r.width;let hit=-1;it.cuts.forEach((c,j)=>{if(Math.abs(c-s)<8*px)hit=j});
+   if(hit>=0){cv.setPointerCapture(e.pointerId);this.drag={pi,j:hit};return}
+   const seg=[0,...it.cuts,it.take.length];let li=0;for(let j=0;j<seg.length-1;j++)if(s>=seg[j])li=j;this.select(pi,li);this.playRange(it,s,seg[li+1])};
+  cv.onpointermove=e=>{if(!this.drag||this.drag.pi!=pi)return;const j=this.drag.j,mn=Math.round(it.rate*.15),lo=(j?it.cuts[j-1]:0)+mn,hi=(j<it.cuts.length-1?it.cuts[j+1]:it.take.length)-mn;
+   it.cuts[j]=Math.round(Math.max(lo,Math.min(hi,pos(e))));it.dirty=true;this.wave(cv)};
+  cv.onpointerup=()=>{if(this.drag){const it2=this.items[this.drag.pi];this.drag=null;this.list();const j=this.sel.li;this.playRange(it2,j?it2.cuts[j-1]:0,j<it2.cuts.length?it2.cuts[j]:it2.take.length)}}})},
+ nudge(t,v){const[pi,li]=t.split(".").map(Number),it=this.items[pi],mn=Math.round(it.rate*.15),lo=(li?it.cuts[li-1]:0)+mn,hi=(li<it.cuts.length-1?it.cuts[li+1]:it.take.length)-mn;
+  it.cuts[li]=Math.round(Math.max(lo,Math.min(hi,it.cuts[li]+v*it.rate)));it.dirty=true;this.sel={pi,li};this.list();this.drawCam();this.playRange(it,Math.max(0,it.cuts[li]-it.rate*1.2),Math.min(it.take.length,it.cuts[li]+it.rate*1.2))},
+ select(pi,li){this.sel={pi,li};this.list();this.drawCam()},
+ // ----- audio preview
+ stopA(){try{this.src&&this.src.stop()}catch{}this.src=null},
+ playRange(it,s,e){const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!it.take.length)return;this.ac=this.ac||new AC();this.stopA();s=Math.max(0,Math.floor(s));e=Math.min(it.take.length,Math.floor(e));if(e-s<10)return;
+  const b=this.ac.createBuffer(1,e-s,it.rate),ch=b.getChannelData(0);for(let i=s;i<e;i++)ch[i-s]=it.take[i]/32768;const n=this.ac.createBufferSource();n.buffer=b;n.connect(this.ac.destination);n.start();this.src=n},
+ play(t){const[pi,li]=t.split(".").map(Number),it=this.items[pi];this.select(pi,li);this.playRange(it,li?it.cuts[li-1]:0,li<it.cuts.length?it.cuts[li]:it.take.length)},
+ // ----- camera boxes
+ geo(){const cv=$("#tecv");if(!cv||!this.p)return null;const W=cv.width,H=cv.height,s=Math.min(W/this.p.w,H/this.p.h);return{cv,W,H,s,ox:(W-this.p.w*s)/2,oy:(H-this.p.h*s)/2}},
+ rect(v,g){const h=v.w/this.AR;return[g.ox+(v.cx-v.w/2)*g.s,g.oy+(v.cy-h/2)*g.s,v.w*g.s,h*g.s]},
+ drawCam(){const cv=$("#tecv");if(!cv)return;const box=cv.parentElement.clientWidth||380;cv.width=Math.min(520,box);cv.height=Math.round(cv.width*Math.min(1.5,this.p.h/this.p.w));
+  const g=this.geo(),x=cv.getContext("2d");if(!x)return;x.fillStyle="#111";x.fillRect(0,0,g.W,g.H);if(this.im)x.drawImage(this.im,g.ox,g.oy,this.p.w*g.s,this.p.h*g.s);
+  const{it,q}=this.cur();if(!q)return;x.save();x.fillStyle="rgba(0,0,0,.45)";x.beginPath();x.rect(0,0,g.W,g.H);const P=it.x.poly;x.moveTo(g.ox+P[0][0]*g.s,g.oy+P[0][1]*g.s);for(const pt of P.slice(1))x.lineTo(g.ox+pt[0]*g.s,g.oy+pt[1]*g.s);x.closePath();x.fill("evenodd");x.restore();
+  for(const[key,col]of[["b","#ff9f43"],["a","#2ee59d"]]){const v=q.cam[key];if(!v)continue;const[rx,ry,rw,rh]=this.rect(v,g);x.lineWidth=key==this.mode?3.5:2;x.strokeStyle=col;x.setLineDash(key==this.mode?[]:[6,4]);x.strokeRect(rx,ry,rw,rh);x.setLineDash([]);
+   if(key==this.mode){x.fillStyle=col;for(const[cx,cy]of[[rx,ry],[rx+rw,ry],[rx,ry+rh],[rx+rw,ry+rh]])x.fillRect(cx-6,cy-6,12,12)}}
+  const m=$("#tecm");if(m)m.textContent=`جمله: «${q.l.text.slice(0,50)}» · دوربین ${q.cam.manual?"دستی":"خودکار (برای دستی کردن قاب‌ها را بکش)"}`},
+ bindCam(){const cv=$("#tecv");if(!cv)return;
+  const P=e=>{const r=cv.getBoundingClientRect(),g=this.geo();return{g,X:(e.clientX-r.left)*cv.width/r.width,Y:(e.clientY-r.top)*cv.height/r.height}};
+  cv.onpointerdown=e=>{const{q}=this.cur();if(!q)return;const{g,X,Y}=P(e);let key=this.mode,v=q.cam[key];if(!v)return;let[rx,ry,rw,rh]=this.rect(v,g);
+   const corner=[[rx,ry],[rx+rw,ry],[rx,ry+rh],[rx+rw,ry+rh]].some(([cx,cy])=>Math.abs(cx-X)<12&&Math.abs(cy-Y)<12);
+   if(!corner&&!(X>=rx&&X<=rx+rw&&Y>=ry&&Y<=ry+rh)){const o=key=="a"?"b":"a",w2=q.cam[o];if(w2){const r2=this.rect(w2,g);if(X>=r2[0]&&X<=r2[0]+r2[2]&&Y>=r2[1]&&Y<=r2[1]+r2[3]){this.mode=o;key=o;v=w2}}}
+   cv.setPointerCapture(e.pointerId);this.drag={cam:key,corner,X,Y,v0:{...v}};this.list();this.drawCam()};
+  cv.onpointermove=e=>{const d=this.drag;if(!d||!d.cam)return;const{q}=this.cur(),{g,X,Y}=P(e),v=q.cam[d.cam];
+   if(d.corner){const cx=g.ox+d.v0.cx*g.s,cy=g.oy+d.v0.cy*g.s,w=Math.max(Math.abs(X-cx)*2,Math.abs(Y-cy)*2*this.AR)/g.s;v.w=Math.max(this.p.w*.08,Math.min(this.p.w*1.3,w))}
+   else{v.cx=d.v0.cx+(X-d.X)/g.s;v.cy=d.v0.cy+(Y-d.Y)/g.s}
+   if(!q.cam.manual){q.cam.manual=true}this.drawCam()};
+  cv.onpointerup=()=>{if(this.drag&&this.drag.cam){this.drag=null;this.list()}}},
+ setMode(m){this.mode=m;this.list();this.drawCam()},
+ same(){const{q}=this.cur();if(!q||!q.cam.a)return;q.cam.b={...q.cam.a,w:q.cam.a.w*.97};q.cam.manual=true;this.list();this.drawCam()},
+ auto(){const{q}=this.cur();if(!q)return;q.cam.manual=false;const l=q.l,keep=[l.camA,l.camB,l.cam];delete l.camA;delete l.camB;if(l.cam=="manual")l.cam="auto";
+  const sh=TL.build(this.c).shots.find(s=>s.line===l);if(sh){q.cam.a={...sh.view};q.cam.b={...(sh.end||sh.view)}}[l.camA,l.camB,l.cam]=keep;this.list();this.drawCam()},
+ input(el){const t=el.dataset.th||el.dataset.tm;const[pi,li]=t.split(".").map(Number),q=this.items[pi].L[li];if(el.dataset.th)q.hold=Math.max(0,+el.value||0);else q.move=el.value===""?null:Math.max(0,+el.value||0)},
+ async save(){this.stopA();for(const it of this.items){
+   if(it.dirty&&it.ok)it.L.forEach((q,j)=>{const s=j?it.cuts[j-1]:0,e=j<it.cuts.length?it.cuts[j]:it.take.length;const seg=it.take.slice(s,e);q.l.audio=Audio16.wav(new Uint8Array(seg.buffer),it.rate);q.l.dur=seg.length/it.rate});
+   it.dirty=false;
+   for(const q of it.L){const l=q.l;l.hold=q.hold;if(q.move==null)delete l.move;else l.move=q.move;
+    if(q.cam.manual&&q.cam.a){l.camA={...q.cam.a};l.camB={...(q.cam.b||q.cam.a)};l.cam="manual"}else{delete l.camA;delete l.camB;if(l.cam=="manual")l.cam="auto"}}}
+  await Comics.save(this.c);Ed.render();toast("زمان‌بندی و دوربین ذخیره شد")},
+ async prev(){await this.save();const{q}=this.cur();$$(".temod").forEach(m=>m.remove());await Play.open(this.c.id);const sh=Play.tl&&Play.tl.shots.find(s=>s.line===(q&&q.l));if(sh)Play.seek(Math.max(0,sh.t0))}
+};
+
+document.addEventListener("click",e=>{const r=e.target.closest("[data-tsel]");if(!r||e.target.closest("input,button,label"))return;const[pi,li]=r.dataset.tsel.split(".").map(Number);TE.select(pi,li)});
 
 </script>
 </body>
