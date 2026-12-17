@@ -366,7 +366,7 @@ async function transcribe(blob,sig){let b=blob;if(!/wav|mp3|mpeg|aiff|aac|ogg|fl
  return String(t).trim()}
 
 // =================== Comic motion video maker (کمیک‌ساز متحرک صبا) ===================
-const APP_VER="1.4.0";
+const APP_VER="1.4.1";
 const VOICES=[["Kore","کوره · زن، محکم"],["Aoede","آئوده · زن، روشن"],["Leda","لدا · زن، جوان"],["Sulafat","سولافات · زن، گرم"],["Achernar","آخرنار · زن، نرم"],["Zephyr","زفیر · زن، روشن"],["Puck","پاک · مرد، شاد"],["Charon","کارون · مرد، آگاه"],["Orus","اوروس · مرد، محکم"],["Fenrir","فنریر · مرد، پرشور"],["Iapetus","یاپتوس · مرد، شفاف"],["Algieba","الجیبا · مرد، صاف"]];
 const VPOOL={female:["Leda","Aoede","Zephyr","Achernar","Kore"],male:["Puck","Fenrir","Iapetus","Orus","Algieba"]};
 const AUDS={kid:["کودک ۶ تا ۹ سال","young children aged 6-9: very simple words, short sentences, playful"],school:["دبستانی ۹ تا ۱۲","primary school students aged 9-12: clear, curious, educational"],teen:["نوجوان","teenagers aged 13-17: engaging, a bit witty, accurate"],all:["عمومی","a general audience: engaging and informative"]};
@@ -597,14 +597,14 @@ All Persian text must be spelled EXACTLY as given, written right-to-left with pr
    for(const l of L){i++;this.status(`🔊 صداگذاری ${fa(i)} از ${fa(L.length)}: ${l.who=="N"||l.who=="T"?"راوی":l.who}`);
     const v=mode=="each"?(l.who=="T"?c.narr:this.voiceOf(c,l)):c.narr;
     const r=await Voice.say([{text:l.text,style:this.lineStyle(c,l,mode),tag:this.lineTag(c,l),speaker:"Narrator"}],{voice:v,head:this.head(c,mode)},sig,m=>this.status(m));
-    l.audio=r.blob;l.dur=Audio16.dur(r.blob,r.rate);l.voice=v;await Comics.save(c)}}
+    l.audio=await cleanWav(r.blob);l.dur=Audio16.dur(l.audio,r.rate);l.voice=v;await Comics.save(c)}}
   else{// one request per panel: a panel's lines stay together, so voice and camera can never drift apart across panels
    const want=new Set(L),groups=[];const add=g=>{const x=g.filter(l=>want.has(l));if(x.length)groups.push(x)};
    if(c.intro)add([c.intro]);for(const p of c.pages)for(const x of p.panels)add(x.lines||[]);if(c.outro)add([c.outro]);
    const seen=new Set(groups.flat());for(const l of L)if(!seen.has(l))groups.push([l]);
    const chunks=[];for(const g of groups){let cur=[],n=0;for(const l of g){if(cur.length&&(n+l.text.length>1500||cur.length>=12)){chunks.push(cur);cur=[];n=0}cur.push(l);n+=l.text.length}if(cur.length)chunks.push(cur)}
    let k=0;for(const ch of chunks){k++;if(k>1)await sleep(2500,sig);this.status(`🔊 صداگذاری کادر به کادر: ${fa(k)} از ${fa(chunks.length)} (${fa(ch.length)} جمله${mode=="solo"?"، نمایش رادیویی یک‌نفره":"، دو گوینده"})…`);
-    const r=await this.dialog(c,ch,mode,sig);const segs=ch.length==1?[r.blob]:await Audio16.split(r.blob,ch.length,ch.map(l=>l.text.length),r.rate);
+    const r=await this.dialog(c,ch,mode,sig);let segs=ch.length==1?[r.blob]:await Audio16.split(r.blob,ch.length,ch.map(l=>l.text.length),r.rate);segs=await Promise.all(segs.map(b=>cleanWav(b)));
     ch.forEach((l,i)=>{l.audio=segs[i];l.dur=Audio16.dur(segs[i],r.rate);l.voice=r.voice(l)});await Comics.save(c)}}
   Ed.render()},
  head(c,mode){const isDuo=mode=="duo";
@@ -894,7 +894,7 @@ const A={
  reTts:e=>{const l=Ed.line(e.dataset.p);if(!l||!l.text)return;delete l.audio;Jobs.run(Ed.c,["audio"])},
  audioAll:async()=>{if(!Ed.c||!await ask("صدای همه‌ی جمله‌ها از نو ساخته شود؟"))return;for(const l of Jobs.allLines(Ed.c)){delete l.audio;delete l.dur}Jobs.run(Ed.c,["audio"])},
  prevLine:async e=>{const l=Ed.line(e.dataset.p);await Play.open(Ed.c.id);const sh=Play.tl&&Play.tl.shots.find(s=>s.line===l);if(sh)Play.seek(Math.max(0,sh.t0))},
- pe:e=>PE.open(+e.dataset.k),te:e=>TE.open(+e.dataset.k),teMode:e=>TE.setMode(e.dataset.m),teSame:()=>TE.same(),teAuto:()=>TE.auto(),teSave:()=>TE.save(),tePrev:()=>TE.prev(),tePlay:e=>TE.play(e.dataset.t),teNudge:e=>TE.nudge(e.dataset.t,+e.dataset.v),peAdd:()=>PE.add(),peDel:()=>PE.del(),peOrd:()=>PE.ord(),peAuto:()=>PE.auto(),peSave:()=>PE.save(),
+ pe:e=>PE.open(+e.dataset.k),te:e=>TE.open(+e.dataset.k),teMode:e=>TE.setMode(e.dataset.m),teSame:()=>TE.same(),teAuto:()=>TE.auto(),teSave:()=>TE.save(),tePrev:()=>TE.prev(),teClean:()=>TE.clean(),tePlay:e=>TE.play(e.dataset.t),teNudge:e=>TE.nudge(e.dataset.t,+e.dataset.v),peAdd:()=>PE.add(),peDel:()=>PE.del(),peOrd:()=>PE.ord(),peAuto:()=>PE.auto(),peSave:()=>PE.save(),
  pPlay:()=>Play.toggle(),pRec:()=>Play.record(),pWav:()=>Play.wav(),
  zipOut:()=>Backup.zipOut(),zipIn:()=>Backup.zipIn(),bsync:async e=>{e.disabled=true;e.textContent="در حال همگام‌سازی…";await Bridge.full(true);UI.storage()},
  wipe:()=>UI.wipe(),banX:()=>$("#banner").classList.add("hide")
@@ -968,7 +968,7 @@ const TE={k:0,p:null,c:null,items:[],sel:null,mode:"a",drag:null,ac:null,src:nul
    <div class="row"><button class="btn sm" data-a="teMode" data-m="a" id="teMa">🟢 قاب شروع</button><button class="btn sm" data-a="teMode" data-m="b" id="teMb">🟠 قاب پایان</button><button class="btn sm" data-a="teSame">پایان = شروع</button><button class="btn sm" data-a="teAuto">↺ دوربین خودکار</button></div>
    <p class="mut" id="tecm"></p></div>
    <div class="tel" id="tel"></div></div>
-  <div class="row" style="margin-top:10px"><button class="btn" data-a="tePrev">🎥 ذخیره و پیش‌نمایش از این جمله</button><span class="sp"></span><button class="btn pri" data-a="teSave">💾 ذخیره</button></div>`,"pemod temod");
+  <div class="row" style="margin-top:10px"><button class="btn" data-a="tePrev">🎥 ذخیره و پیش‌نمایش از این جمله</button><button class="btn" data-busy data-a="teClean">🧹 حذف نویز ته صداهای این صفحه</button><span class="sp"></span><button class="btn pri" data-a="teSave">💾 ذخیره</button></div>`,"pemod temod");
   m.onclick=null;m.querySelector('[data-a="close"]').onclick=()=>{this.stopA();m.remove()};
   const d=await drawable(p.img);this.im=d&&d.i;this.list();this.bindCam();this.drawCam()},
  cur(){const it=this.items[this.sel.pi];return{it,q:it&&it.L[this.sel.li]}},
@@ -1039,10 +1039,27 @@ const TE={k:0,p:null,c:null,items:[],sel:null,mode:"a",drag:null,ac:null,src:nul
    for(const q of it.L){const l=q.l;l.hold=q.hold;if(q.move==null)delete l.move;else l.move=q.move;
     if(q.cam.manual&&q.cam.a){l.camA={...q.cam.a};l.camB={...(q.cam.b||q.cam.a)};l.cam="manual"}else{delete l.camA;delete l.camB;if(l.cam=="manual")l.cam="auto"}}}
   await Comics.save(this.c);Ed.render();toast("زمان‌بندی و دوربین ذخیره شد")},
+ async clean(){await this.save();let n=0;for(const it of this.items)for(const q of it.L){const l=q.l;if(!l.audio)continue;const b=await cleanWav(l.audio);if(b!==l.audio){l.audio=b;l.dur=Audio16.dur(b,(await this.pcm(b)).rate);n++}}
+  await Comics.save(this.c);$$(".temod").forEach(m=>m.remove());await this.open(this.k);toast(n?`نویز ${fa(n)} صدا تمیز شد`:"صدایی نویز اضافه نداشت")},
  async prev(){await this.save();const{q}=this.cur();$$(".temod").forEach(m=>m.remove());await Play.open(this.c.id);const sh=Play.tl&&Play.tl.shots.find(s=>s.line===(q&&q.l));if(sh)Play.seek(Math.max(0,sh.t0))}
 };
 
 document.addEventListener("click",e=>{const r=e.target.closest("[data-tsel]");if(!r||e.target.closest("input,button,label"))return;const[pi,li]=r.dataset.tsel.split(".").map(Number);TE.select(pi,li)});
+
+// trim Gemini TTS tails: faint hiss / short glitch bursts after the last word (and before the first), then a short fade
+async function cleanWav(blob){try{const{d,rate}=await TE.pcm(blob);const n=d.length,F=Math.round(rate*.02),m=Math.floor(n/F);if(m<10)return blob;
+ const R=new Float32Array(m);for(let i=0;i<m;i++){let e=0;for(let k=i*F;k<(i+1)*F;k++)e+=d[k]*d[k];R[i]=Math.sqrt(e/F)}
+ const srt=[...R].sort((a,b)=>a-b),peak=srt[Math.floor(m*.95)]||1,thr=Math.max(peak*.08,250),on=R.map(v=>v>thr?1:0);
+ // speech regions (gaps under 0.25 s are bridged)
+ const reg=[];let i=0;while(i<m){if(!on[i]){i++;continue}let j=i;while(j<m&&(on[j]||(j+12<m&&on.slice(j,j+12).some(x=>x))))j++;reg.push([i,j]);i=j}
+ if(!reg.length)return blob;
+ // drop a tiny burst at the very end/start that sits apart from the speech (typical TTS glitch)
+ while(reg.length>1){const[a,b]=reg[reg.length-1],[,pb]=reg[reg.length-2];if(b-a<=8&&a-pb>=15)reg.pop();else break}
+ while(reg.length>1){const[a,b]=reg[0],[na]=reg[1];if(b-a<=8&&na-b>=15)reg.shift();else break}
+ const s0=Math.max(0,(reg[0][0]-3)*F),e0=Math.min(n,(reg[reg.length-1][1]+6)*F);if(s0==0&&e0>=n-F)return blob;
+ const out=d.slice(s0,e0),fi=Math.min(out.length,Math.round(rate*.012)),fo=Math.min(out.length,Math.round(rate*.04));
+ for(let k=0;k<fi;k++)out[k]=out[k]*k/fi;for(let k=0;k<fo;k++){const q=out.length-1-k;out[q]=out[q]*k/fo}
+ return Audio16.wav(new Uint8Array(out.buffer),rate)}catch(e){console.warn("clean",e);return blob}}
 
 </script>
 </body>
