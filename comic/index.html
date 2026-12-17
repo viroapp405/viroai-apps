@@ -93,6 +93,10 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
 .chr{border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:rgba(0,0,0,.2)}
 .chr b{display:block;margin-bottom:4px}
 .steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.lcam{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:4px 0 10px;font-size:.8rem}.lcam select{width:auto;min-height:32px;font-size:.8rem}.lcam input[type=range]{width:110px}.lcam input{min-height:32px}
+.pe{position:relative;max-width:560px;margin:10px auto 0}.pe img{width:100%;display:block;border-radius:8px}.pe svg{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer}
+.pe polygon{fill:rgba(168,116,255,.15);stroke:#f6c94e;stroke-width:3;vector-effect:non-scaling-stroke}.pe polygon.sel{fill:rgba(46,229,157,.22);stroke:#2ee59d;stroke-width:4}
+.pe circle{fill:#fff;stroke:#2ee59d;stroke-width:3;vector-effect:non-scaling-stroke;cursor:grab}.pe text{fill:#fff;font:700 60px Vazirmatn,sans-serif;paint-order:stroke;stroke:#000;stroke-width:10px;pointer-events:none}
 
 </style>
 </head>
@@ -350,11 +354,12 @@ async function transcribe(blob,sig){let b=blob;if(!/wav|mp3|mpeg|aiff|aac|ogg|fl
  return String(t).trim()}
 
 // =================== Comic motion video maker (کمیک‌ساز متحرک صبا) ===================
-const APP_VER="1.0.2";
+const APP_VER="1.1.1";
 const VOICES=[["Kore","کوره · زن، محکم"],["Aoede","آئوده · زن، روشن"],["Leda","لدا · زن، جوان"],["Sulafat","سولافات · زن، گرم"],["Achernar","آخرنار · زن، نرم"],["Zephyr","زفیر · زن، روشن"],["Puck","پاک · مرد، شاد"],["Charon","کارون · مرد، آگاه"],["Orus","اوروس · مرد، محکم"],["Fenrir","فنریر · مرد، پرشور"],["Iapetus","یاپتوس · مرد، شفاف"],["Algieba","الجیبا · مرد، صاف"]];
 const VPOOL={female:["Leda","Aoede","Zephyr","Achernar","Kore"],male:["Puck","Fenrir","Iapetus","Orus","Algieba"]};
 const AUDS={kid:["کودک ۶ تا ۹ سال","young children aged 6-9: very simple words, short sentences, playful"],school:["دبستانی ۹ تا ۱۲","primary school students aged 9-12: clear, curious, educational"],teen:["نوجوان","teenagers aged 13-17: engaging, a bit witty, accurate"],all:["عمومی","a general audience: engaging and informative"]};
-const NSTYLES=[["story","قصه‌گوی گرم","Narrate in Persian like a warm, expressive storyteller reading a comic book to children"],["teacher","معلم مهربان","Narrate in Persian like a kind, clear teacher explaining a lesson with a story"],["epic","هیجانی و حماسی","Narrate in Persian like an exciting movie trailer voice, dramatic but clear"],["calm","آرام","Narrate in Persian in a calm, gentle and natural voice"]];
+const CASUAL="Speak casual, everyday spoken Tehrani Persian, relaxed and flowing, exactly like talking to a friend or a kid face to face. Never sound like reading a book or giving a speech. Natural rhythm and intonation, no stiff pauses inside sentences";
+const NSTYLES=[["friend","خودمونی و گرم","a warm, friendly storyteller chatting with kids"],["teacher","معلم مهربون","a kind, cheerful teacher telling a story in class"],["fun","شاد و پرانرژی","an upbeat, playful kids' YouTuber"],["calm","آروم","a calm, gentle bedtime voice"]];
 const STYLES=[
  {id:"classic",name_fa:"کمیک آمریکایی کلاسیک",group:"کمیک",en:"modern American comic book art, bold black ink outlines, halftone dot shading, vivid saturated colors, dynamic camera angles"},
  {id:"kids",name_fa:"کمیک کودکانه کارتونی",group:"کمیک",en:"bright cheerful children's cartoon comic, cute rounded characters with big eyes, thick clean outlines, flat vivid colors, light halftone texture"},
@@ -406,17 +411,31 @@ const Panels={
   return{list:[{poly:G.rectPoly([0,0,w,h]),balloons:[]}],how:"page"}},
  async ai(img,w,h,sig){
   const j=await genText(`You are looking at one comic book page (${w}x${h} pixels). Find EVERY comic panel (framed picture area) and every speech balloon, thought balloon, caption box and sound-effect lettering inside each panel.
-Return JSON only: {"panels":[{"corners":[[x,y],[x,y],[x,y],[x,y]],"balloons":[{"box_2d":[ymin,xmin,ymax,xmax],"kind":"speech|thought|caption|sfx","text":"the text you read"}]}]}
+Return JSON only: {"panels":[{"box_2d":[ymin,xmin,ymax,xmax],"slanted":false,"corners":[[x,y],[x,y],[x,y],[x,y]],"balloons":[{"box_2d":[ymin,xmin,ymax,xmax],"kind":"speech|thought|caption|sfx","text":"the text you read"}]}]}
 - All coordinates are normalized 0-1000 (x across the width, y down the height). box_2d order is [ymin,xmin,ymax,xmax].
-- corners are the 4 corners of the panel border in order top-left, top-right, bottom-right, bottom-left (panels may be slanted).
+- box_2d is the tight box around the panel's black border. Set "slanted":true and give "corners" (top-left, top-right, bottom-right, bottom-left, as [x,y]) ONLY when the panel border is clearly tilted; otherwise omit corners.
+- A light beam, sky or white area INSIDE a picture is not a gutter; a panel ends only at its border line.
 - Do not include the white page margin or gutters. Do not merge panels. Order does not matter.`,[await toRef(img)],{onStatus:Jobs.status},sig);
   const n=v=>Math.max(0,Math.min(1000,+v||0)),X=v=>n(v)*w/1000,Y=v=>n(v)*h/1000;
-  const out=[];for(const p of (j&&j.panels)||[]){let c=Array.isArray(p.corners)&&p.corners.length==4?p.corners.map(q=>[X(q[0]),Y(q[1])]):null;
-   if(!c&&Array.isArray(p.box_2d))c=G.rectPoly([X(p.box_2d[1]),Y(p.box_2d[0]),X(p.box_2d[3]),Y(p.box_2d[2])]);if(!c)continue;
+  const out=[];for(const p of (j&&j.panels)||[]){let c=null,rect=false;if(Array.isArray(p.box_2d)&&p.box_2d.length==4&&!(p.slanted&&Array.isArray(p.corners)&&p.corners.length==4)){c=G.rectPoly([X(p.box_2d[1]),Y(p.box_2d[0]),X(p.box_2d[3]),Y(p.box_2d[2])]);rect=true}
+   else if(Array.isArray(p.corners)&&p.corners.length==4)c=p.corners.map(q=>[X(q[0]),Y(q[1])]);if(!c)continue;
    const b=G.bbox(c);if((b[2]-b[0])<w*.08||(b[3]-b[1])<h*.05)continue;
    const balloons=(p.balloons||[]).filter(x=>Array.isArray(x.box_2d)&&x.box_2d.length==4).map(x=>({box:[X(x.box_2d[1]),Y(x.box_2d[0]),X(x.box_2d[3]),Y(x.box_2d[2])],kind:x.kind||"speech",text:String(x.text||"")}));
-   out.push({poly:c,balloons})}
-  return out},
+   out.push({poly:c,balloons,rect})}
+  try{await this.snap(img,out)}catch(e){console.warn("snap",e)}
+  return out.map(({rect,...x})=>x)},
+ // pull straight panel edges onto the nearest white gutter (fixes boxes that are a bit off)
+ async snap(blob,list){const d=await drawable(blob);if(!d)return;const s=Math.min(1,800/Math.max(d.W,d.H)),cw=Math.round(d.W*s),ch=Math.round(d.H*s);
+  const cv=document.createElement("canvas");cv.width=cw;cv.height=ch;const x=cv.getContext("2d");if(!x)return;x.drawImage(d.i,0,0,cw,ch);const px=x.getImageData(0,0,cw,ch).data;
+  const L=(i,j)=>{if(i<0||j<0||i>=cw||j>=ch)return true;const k=(j*cw+i)*4;return px[k]>215&&px[k+1]>215&&px[k+2]>215};
+  const colL=(i,a,b)=>{let n=0,t=0;for(let j=a;j<b;j+=2){t++;if(L(i,j))n++}return t?n/t:0},rowL=(j,a,b)=>{let n=0,t=0;for(let i=a;i<b;i+=2){t++;if(L(i,j))n++}return t?n/t:0};
+  const edge=(pos,lo,hi,f,inward)=>{const r=Math.round((inward>0?1:1)*Math.max(6,(hi-lo)*.06));let best=null;
+   for(let q=pos-r;q<=pos+r;q++)if(f(q)>.9){if(best==null||Math.abs(q-pos)<Math.abs(best-pos))best=q}
+   if(best==null)return pos;let e=best;while(f(e+inward)>.9&&Math.abs(e-best)<r*2)e+=inward;return e+inward};
+  for(const p of list){if(!p.rect)continue;let[x0,y0,x1,y1]=G.bbox(p.poly).map(v=>Math.round(v*s));const mw=Math.round((x1-x0)*.15),mh=Math.round((y1-y0)*.15);
+   const nx0=edge(x0,x0,x1,i=>colL(i,y0+mh,y1-mh),1),nx1=edge(x1,x0,x1,i=>colL(i,y0+mh,y1-mh),-1),ny0=edge(y0,y0,y1,j=>rowL(j,x0+mw,x1-mw),1),ny1=edge(y1,y0,y1,j=>rowL(j,x0+mw,x1-mw),-1);
+   const ok=(a,b,A,B)=>(b-a)>(B-A)*.75&&(b-a)<(B-A)*1.15;if(ok(nx0,nx1,x0,x1)){x0=nx0;x1=nx1}if(ok(ny0,ny1,y0,y1)){y0=ny0;y1=ny1}
+   p.poly=G.rectPoly([x0/s,y0/s,x1/s,y1/s])}},
  // straight layouts: recursive XY-cut on light gutters
  async scan(blob){const d=await drawable(blob);if(!d)return[];const s=Math.min(1,600/Math.max(d.W,d.H)),cw=Math.round(d.W*s),ch=Math.round(d.H*s);
   const c=document.createElement("canvas");c.width=cw;c.height=ch;const x=c.getContext("2d");if(!x)return[];x.drawImage(d.i,0,0,cw,ch);const px=x.getImageData(0,0,cw,ch).data;
@@ -447,7 +466,7 @@ const Comics={list:[],
 };
 
 // ---------- make form ----------
-const D={topic:"",aud:"school",ar:"9:16",pages:1,per:5,style:"kids",narr:"Sulafat",nst:"story",chars:"",refs:[],subs:true};
+const D={topic:"",aud:"school",ar:"9:16",pages:1,per:5,style:"kids",narr:"Sulafat",nst:"friend",chars:"",voiceMode:"one",refs:[],subs:true};
 const Make={
  async init(){Object.assign(D,(await Store.get("kv","draft"))||{});D.refs=(await Store.get("kv","draftRefs"))||[];this.render()},
  save(){const{refs,...o}=D;Store.set("kv",o,"draft")},
@@ -475,7 +494,7 @@ const Make={
  async addRef(){const f=await pick("image/*");if(!f)return;const b=await convert(f,"image/jpeg",1400)||f;D.refs.push(b);await Store.set("kv",D.refs,"draftRefs");this.render()},
  async rmRef(i){D.refs.splice(i,1);await Store.set("kv",D.refs,"draftRefs");this.render()},
  async start(){const t=(($("#topic")||{}).value||D.topic||"").trim();if(!t)return toast("اول موضوع یا داستان را بنویس");D.topic=t;this.save();
-  const c={id:uid("comic"),title:"",topic:t,aud:D.aud,ar:D.ar,pagesN:D.pages,per:D.per,style:D.style,narr:D.narr,nst:D.nst,subs:D.subs,charsHint:D.chars,refs:[...D.refs],created:Date.now(),updated:Date.now(),chars:[],pages:[]};
+  const c={id:uid("comic"),title:"",topic:t,aud:D.aud,ar:D.ar,pagesN:D.pages,per:D.per,style:D.style,narr:D.narr,nst:D.nst,voiceMode:D.voiceMode||"one",subs:D.subs,charsHint:D.chars,refs:[...D.refs],created:Date.now(),updated:Date.now(),chars:[],pages:[]};
   await Comics.save(c);Ed.open(c.id);UI.tab("ed");Jobs.run(c,["script","images","panels","audio"])}
 };
 
@@ -492,10 +511,11 @@ const Jobs={ctl:null,busy:false,msgs:[],
   const j=await genText(`You are a Persian children's comic writer and teacher. Write a short educational comic story in Persian (Farsi) about: «${c.topic}».
 Audience: ${A[1]}. ${c.charsHint?`Use these characters (keep names and looks): ${c.charsHint}.`:"Invent 1-3 lovable characters."}${c.refs.length?" Reference photos of the characters are attached; describe their looks in look_en so the artist can keep them consistent.":""}
 The comic has ${c.pagesN} page(s) with exactly ${c.per} panels per page (${N} panels total). The facts must be correct and the lesson clear; the story has a beginning, a middle and a fun ending.
+LANGUAGE (most important): every Persian text (narration, balloons, intro, outro) must be casual everyday spoken Persian (محاوره‌ای تهرانی), written the way people really talk, NOT formal or bookish. Use spoken forms like «می‌خوایم، بریم ببینیم، اینجوری، چی‌کار می‌کنه، می‌شه، نمی‌دونستم، آره، وای!». Never use bookish words like «می‌باشد، گردید، نمود، سپس، اینک، جهت». Short flowing sentences, like a fun teacher or a friend telling the story.
 Return JSON only:
 {"title":"Persian title","intro":"one short Persian sentence the narrator says over the first page (include the title)","outro":"one short Persian closing sentence (a takeaway)",
 "characters":[{"name":"Persian name","gender":"female|male","age":"child|adult","look_en":"precise English visual description: body, face, hair, clothes, colors"}],
-"pages":[{"panels":[{"size":"wide|tall|big|small","scene_en":"English description of what the panel shows: characters, action, setting, camera angle","narration":"Persian narrator text for this panel, 1-2 short sentences, natural spoken Persian","balloons":[{"who":"character name, or empty for caption/sfx","kind":"speech|thought|caption|sfx","text":"very short Persian text, at most 7 words"}]}]}]}
+"pages":[{"panels":[{"size":"wide|tall|big|small","scene_en":"English description of what the panel shows: characters, action, setting, camera angle","narration":"Persian narrator text for this panel, 1-2 short sentences, casual spoken Persian (محاوره‌ای)","balloons":[{"who":"character name, or empty for caption/sfx","kind":"speech|thought|caption|sfx","text":"very short casual spoken Persian, at most 7 words"}]}]}]}
 Rules: every panel has narration; give 1-2 balloons in most panels (speech or thought), a caption box only when helpful, and at most one sfx in the whole page; vary panel sizes like a real comic; use correct modern Persian spelling with half-spaces (ZWNJ).`,c.refs.length?await Promise.all(c.refs.map(toRef)):[],{onStatus:m=>this.status(m)},sig);
   const pages=(j.pages||[]).slice(0,c.pagesN).map(p=>({img:null,w:0,h:0,how:"",scenes:(p.panels||[]).slice(0,8).map(x=>({size:x.size||"",scene_en:String(x.scene_en||""),narration:String(x.narration||"").trim(),balloons:(x.balloons||[]).slice(0,3).map(b=>({who:String(b.who||""),kind:KINDS[b.kind]?b.kind:"speech",text:String(b.text||"").trim()})).filter(b=>b.text)})),panels:[]}));
   if(!pages.length||!pages[0].scenes.length)throw new Error("سناریو ناقص برگشت؛ دوباره امتحان کن");
@@ -528,41 +548,80 @@ All Persian text must be spelled EXACTLY as given, written right-to-left with pr
    const sim=(a,b)=>{a=String(a).replace(/[\s«»"!؟?.،,]/g,"");b=String(b).replace(/[\s«»"!؟?.،,]/g,"");if(!a||!b)return 0;let n=0;for(const ch of new Set(a))if(b.includes(ch))n++;return n/Math.max(new Set(a).size,1)};
    for(const l of x.lines){if(l.kind=="narr")continue;let best=-1,bv=.45;bs.forEach((b,i)=>{if(used.has(i))return;const v=sim(l.text,b.text);if(v>bv){bv=v;best=i}});
     if(best<0)best=bs.findIndex((b,i)=>!used.has(i));if(best>=0){used.add(best);l.box=bs[best].box}}}},
- stash(p){const m={};for(const x of p.panels||[])for(const l of x.lines||[])if(l.audio)m[l.kind+"|"+l.text]={audio:l.audio,dur:l.dur,voice:l.voice};return m},
+ stash(p){const m={};for(const x of p.panels||[])for(const l of x.lines||[]){const o={};for(const q of["audio","dur","voice","cam","zoom","hold"])if(l[q]!=null)o[q]=l[q];if(Object.keys(o).length)m[l.kind+"|"+l.text]=o}return m},
  restore(p,m){for(const x of p.panels)for(const l of x.lines||[]){const o=m[l.kind+"|"+l.text];if(o)Object.assign(l,o)}},
  voiceOf(c,l){if(l.who=="N")return c.narr;const ch=c.chars.find(x=>x.name==l.who)||c.chars.find(x=>l.who&&(x.name.includes(l.who)||l.who.includes(x.name)));return ch?ch.voice:(c.chars[0]&&c.chars[0].voice)||"Puck"},
- styleOf(c,l){if(l.who=="N"||l.who=="T")return(NSTYLES.find(x=>x[0]==c.nst)||NSTYLES[0])[2];const ch=c.chars.find(x=>x.name==l.who);
-  return`Say this ${l.kind=="thought"?"inner thought softly":"line"} in Persian as ${l.who||"the character"}${ch?`, a ${ch.age=="child"?"lively child":"friendly adult"}`:""}, expressive, natural and conversational, like a voice actor in a cartoon`},
+ desc(ch){return ch.age=="child"?(ch.gender=="female"?"a lively little girl with a childlike voice":"a lively little boy with a childlike voice"):(ch.gender=="female"?"a friendly woman":"a friendly man")},
+ nstyle(c){return(NSTYLES.find(x=>x[0]==c.nst)||NSTYLES[0])[2]},
+ styleOf(c,l){if(l.who=="N"||l.who=="T")return`${CASUAL}. Voice: ${this.nstyle(c)}`;const ch=c.chars.find(x=>x.name==l.who);
+  return`${CASUAL}. Say this ${l.kind=="thought"?"inner thought softly":"line"} as ${l.who||"the character"}${ch?`, ${this.desc(ch)}`:""}, like a voice actor in a cartoon`},
  allLines(c){const a=[];if(c.intro&&c.intro.text)a.push(Object.assign(c.intro,{who:"T",kind:"narr"}));for(const p of c.pages)for(const x of p.panels)for(const l of x.lines||[])a.push(l);if(c.outro&&c.outro.text)a.push(Object.assign(c.outro,{who:"T",kind:"narr"}));return a},
- async audio(c,sig,only){const L=only||this.allLines(c).filter(l=>l.text&&!l.audio);let i=0;
-  for(const l of L){i++;this.status(`🔊 صداگذاری ${fa(i)} از ${fa(L.length)}: ${l.who=="N"||l.who=="T"?"راوی":l.who}`);
-   const v=l.who=="T"?c.narr:this.voiceOf(c,l);const b=await genSpeech(l.text,v,this.styleOf(c,l),sig,m=>this.status(m));l.audio=b;l.dur=Audio16.dur(b);l.voice=v;await Comics.save(c)}
-  Ed.render()}
+ async audio(c,sig,only){const L=only||this.allLines(c).filter(l=>l.text&&!l.audio);if(!L.length)return;
+  if(c.voiceMode=="each"||L.length==1){let i=0;
+   for(const l of L){i++;this.status(`🔊 صداگذاری ${fa(i)} از ${fa(L.length)}: ${l.who=="N"||l.who=="T"?"راوی":l.who}`);
+    const v=l.who=="T"?c.narr:this.voiceOf(c,l);const b=await genSpeech(l.text,v,this.styleOf(c,l),sig,m=>this.status(m));l.audio=b;l.dur=Audio16.dur(b);l.voice=v;await Comics.save(c)}}
+  else{const chunks=[];let cur=[],n=0;for(const l of L){if(cur.length&&(n+l.text.length>1800||cur.length>=24)){chunks.push(cur);cur=[];n=0}cur.push(l);n+=l.text.length}if(cur.length)chunks.push(cur);
+   let k=0;for(const ch of chunks){k++;this.status(`🔊 صداگذاری یکجا${chunks.length>1?` (بخش ${fa(k)} از ${fa(chunks.length)})`:""}: ${fa(ch.length)} جمله در یک درخواست…`);
+    const r=await this.dialog(c,ch,sig);this.status("✂️ بریدن صدا از روی مکث‌ها…");const segs=await Audio16.split(r.blob,ch.length,ch.map(l=>l.text.length),r.rate);
+    ch.forEach((l,i)=>{l.audio=segs[i];l.dur=Audio16.dur(segs[i],r.rate);l.voice=r.voice(l)});await Comics.save(c)}}
+  Ed.render()},
+ // one TTS request: narrator + characters (Gemini allows 2 speakers: Narrator and Character)
+ async dialog(c,lines,sig){const isN=l=>l.who=="N"||l.who=="T",main=c.chars[0],cv=(main&&main.voice)||"Puck";
+  const hasN=lines.some(isN),hasC=lines.some(l=>!isN(l)),cast=c.chars.map(x=>`${x.name} (${this.desc(x)})`).join("، ")||"the characters";
+  let prompt,sc;
+  if(hasN&&hasC){prompt=`TTS the following Persian comic-book script, a conversation between Narrator and Character. ${CASUAL}. Narrator is ${this.nstyle(c)}. Character plays the story's characters: ${cast}; change voice and mood naturally for each one, like a cartoon voice actor. Leave a clear pause of about one second between lines.
+
+`+lines.map(l=>(isN(l)?"Narrator: ":"Character: ")+l.text).join("\n");
+   sc={multiSpeakerVoiceConfig:{speakerVoiceConfigs:[{speaker:"Narrator",voiceConfig:{prebuiltVoiceConfig:{voiceName:c.narr}}},{speaker:"Character",voiceConfig:{prebuiltVoiceConfig:{voiceName:cv}}}]}}}
+  else{prompt=`${CASUAL}. ${hasN?`Voice: ${this.nstyle(c)}`:`Voice the characters ${cast}, like a cartoon voice actor`}. Read each paragraph below in order, with a clear pause of about one second between paragraphs:
+
+`+lines.map(l=>l.text).join("\n\n");
+   sc={voiceConfig:{prebuiltVoiceConfig:{voiceName:hasN?c.narr:cv}}}}
+  const j=await callApi(TTS_MODEL,{contents:[{role:"user",parts:[{text:prompt}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:sc}},sig,m=>this.status(m));
+  const cd=j.candidates&&j.candidates[0],p=(cd&&cd.content&&cd.content.parts||[]).find(p=>p.inlineData);
+  if(!p)throw new Error("مدل گویندگی صدا برنگرداند"+(cd&&cd.finishReason?` (${cd.finishReason})`:""));
+  const mt=p.inlineData.mimeType||"",raw=b64ToBlob(p.inlineData.data,mt);let blob=raw,rate=Audio16.rate(mt);
+  if(/wav/i.test(mt)){const ab=await blobAB(raw);rate=new DataView(ab).getUint32(24,true)||24000}else blob=Audio16.wav(new Uint8Array(await blobAB(raw)),rate);
+  return{blob,rate,voice:l=>isN(l)?c.narr:cv}}
 };
 
 // ---------- timeline: camera shots for the whole comic ----------
 const TL={
  AR:c=>c.ar=="16:9"?16/9:9/16,
  pageView(p,AR){return G.fit([0,0,p.w,p.h],AR,.04)},
+ // cover view of a panel: fills the frame; if the panel is longer than the frame, the camera travels along it (RTL: right→left, top→bottom)
+ cover(pb,AR,minW){const bw=pb[2]-pb[0],bh=pb[3]-pb[1],m=1.03,cx=(pb[0]+pb[2])/2,cy=(pb[1]+pb[3])/2;
+  if(bw/bh>AR){const w=Math.max(minW,bh*m*AR),h=w/AR,span=Math.max(0,bw*m-w)/2;return{axis:"x",a:{cx:cx+span,cy,w},b:{cx:cx-span,cy,w},span,lo:cx-span,hi:cx+span,h}}
+  const w=Math.max(minW,bw*m),h=w/AR,span=Math.max(0,bh*m-h)/2;return{axis:"y",a:{cx,cy:cy-span,w},b:{cx,cy:cy+span,w},span,lo:cy-span,hi:cy+span,h}},
+ lerpV(a,b,u){return{cx:a.cx+(b.cx-a.cx)*u,cy:a.cy+(b.cy-a.cy)*u,w:Math.exp(Math.log(a.w)+(Math.log(b.w)-Math.log(a.w))*u)}},
  build(c){const AR=this.AR(c),shots=[];let t=0;const MOVE=.9,PAD=.35;
-  const push=s=>{s.t0=t;t+=s.move+s.hold;s.t1=t;shots.push(s)};
-  c.pages.forEach((p,k)=>{if(!p.img)return;const pv=this.pageView(p,AR),minW=Math.max(p.w,p.h*AR)*.34;
+  const push=s=>{s.end=s.end||s.view;s.t0=t;t+=s.move+s.hold;s.t1=t;shots.push(s)};
+  const Z=(v,z)=>z&&+z!=1?{cx:v.cx,cy:v.cy,w:v.w/+z}:v,push2=(v)=>({cx:v.cx,cy:v.cy,w:v.w*.965});
+  c.pages.forEach((p,k)=>{if(!p.img)return;const pv=this.pageView(p,AR),minW=p.w*.16;
    const intro=k==0&&c.intro&&c.intro.text?c.intro:null;
-   push({page:k,view:pv,poly:null,move:k?.8:0,hold:intro?(intro.dur||2.5)+.6:1.2,line:intro,title:k==0?c.title:"",fade:k>0});
-   p.panels.forEach((x,i)=>{const pb=G.bbox(x.poly),panelV=G.fit(pb,AR,.07,minW);
-    const lines=(x.lines||[]).filter(l=>l.text);if(!lines.length){push({page:k,view:panelV,poly:x.poly,move:MOVE,hold:1.8,line:null});return}
-    lines.forEach((l,j)=>{let v=panelV;
-     if(l.box){const core=G.shrink(pb,.55),bx=G.inter(G.union(G.grow(l.box,.25),core),G.grow(pb,.02));v=G.fit(bx,AR,.08,minW);if(v.w>panelV.w)v=panelV}
-     push({page:k,view:v,poly:x.poly,move:j?.6:MOVE,hold:(l.dur||Math.max(1.6,l.text.length*.09))+PAD,line:l})})});
+   push({page:k,view:pv,end:push2(pv),poly:null,move:k?.8:0,hold:intro?(intro.dur||2.5)+.6:1.2,line:intro,title:k==0?c.title:"",fade:k>0});
+   p.panels.forEach((x,i)=>{const pb=G.bbox(x.poly),cv=this.cover(pb,AR,minW),fitV=G.fit(pb,AR,.05);
+    const lines=(x.lines||[]).filter(l=>l.text);if(!lines.length){push({page:k,view:cv.a,end:cv.span>1?cv.b:push2(cv.a),poly:x.poly,move:MOVE,hold:2.2,line:null});return}
+    const W=lines.map(l=>(l.dur||Math.max(1.6,l.text.length*.09))+PAD+Math.max(0,+l.hold||0)),T=W.reduce((a,b)=>a+b,0);let acc=0;
+    lines.forEach((l,j)=>{const cam=l.cam||"auto",hold=W[j],u0=acc/T,u1=(acc+hold)/T;acc+=hold;let a,b;
+     if(cam=="page"){a=pv;b=push2(pv)}
+     else if(cam=="panel"){a=fitV;b=push2(fitV)}
+     else if(cam=="balloon"&&l.box){const core=G.shrink(pb,.55),bx=G.inter(G.union(G.grow(l.box,.25),core),G.grow(pb,.02));a=G.fit(bx,AR,.08,minW);if(a.w>fitV.w)a=fitV;b=push2(a)}
+     else if(cv.span>1){ // travel along the panel
+      if(l.box&&l.kind!="narr"){const B=l.box,X=cv.axis=="x";let w=Math.max(cv.a.w,X?(B[2]-B[0])*1.2:(B[3]-B[1])*1.2*AR,X?0:(B[2]-B[0])*1.15);
+       const half=X?w/2:w/AR/2,lo=(X?pb[0]:pb[1])+half,hi=(X?pb[2]:pb[3])-half,bc=X?(B[0]+B[2])/2:(B[1]+B[3])/2,q=lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,bc));
+       a=X?{cx:q,cy:cv.a.cy,w}:{cx:cv.a.cx,cy:q,w};b=push2(a)}
+      else{a=this.lerpV(cv.a,cv.b,u0);b=this.lerpV(cv.a,cv.b,u1)}}
+     else{a=cv.a;b=push2(cv.a)}
+     push({page:k,view:Z(a,l.zoom),end:Z(b,l.zoom),poly:cam=="page"?null:x.poly,move:j?.7:MOVE,hold,line:l})})});
    const last=k==c.pages.length-1;push({page:k,view:pv,poly:null,move:1.1,hold:last&&c.outro&&c.outro.text?(c.outro.dur||2.5)+.8:.8,line:last?c.outro:null})});
   return{shots,dur:t}},
  // camera state at time t
  at(tl,t){const S=tl.shots;let i=S.findIndex(s=>t<s.t1);if(i<0)i=S.length-1;const s=S[i],pv=S[i-1]||s;
   const u=s.move?Math.min(1,Math.max(0,(t-s.t0)/s.move)):1,e=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
-  const hu=Math.max(0,Math.min(1,(t-s.t0-s.move)/Math.max(.01,s.hold))),drift=1-.035*hu;
-  const pageChange=pv.page!=s.page;
-  let v;if(pageChange)v={cx:s.view.cx,cy:s.view.cy,w:s.view.w*drift};
-  else{const a=pv.view,b=s.view,lw=Math.exp(Math.log(a.w)+(Math.log(b.w)-Math.log(a.w))*e);v={cx:a.cx+(b.cx-a.cx)*e,cy:a.cy+(b.cy-a.cy)*e,w:lw*(u>=1?drift:1)}}
+  const hu=Math.max(0,Math.min(1,(t-s.t0-s.move)/Math.max(.01,s.hold))),he=.5-.5*Math.cos(Math.PI*hu);
+  const pageChange=pv.page!=s.page,inMove=t<s.t0+s.move;
+  let v;if(inMove&&!pageChange)v=this.lerpV(pv.end||pv.view,s.view,e);else if(inMove)v=s.view;else v=this.lerpV(s.view,s.end||s.view,he);
   return{s,prev:pv,e,u,v,pageChange,inLine:t>=s.t0+s.move}}
 };
 
@@ -573,8 +632,8 @@ const Rend={imgs:new Map(),
  dim(x,W,H,P,sc,ox,oy,a){if(a<=0)return;x.save();x.beginPath();x.rect(0,0,W,H);if(P)this.poly(x,P,sc,ox,oy);x.fillStyle=`rgba(5,4,12,${a})`;x.fill("evenodd");x.restore()},
  page(x,c,k,v,W,H,alpha=1){const p=c.pages[k],im=p&&this.imgs.get(p.img);if(!im)return null;const sc=W/v.w,ox=v.cx-v.w/2,oy=v.cy-(v.w*H/W)/2;
   x.save();x.globalAlpha=alpha;x.drawImage(im,(0-ox)*sc,(0-oy)*sc,p.w*sc,p.h*sc);x.restore();return{sc,ox,oy}},
- draw(x,c,tl,t,W,H){const st=TL.at(tl,t),{s,prev,e,v}=st,DIM=.6;x.fillStyle="#0b0a14";x.fillRect(0,0,W,H);
-  if(st.pageChange&&!st.inLine){const a=prev.view;this.page(x,c,prev.page,a,W,H,1);const g=this.page(x,c,s.page,v,W,H,e);if(!g)return st}
+ draw(x,c,tl,t,W,H){const st=TL.at(tl,t),{s,prev,e,v}=st,DIM=.7;x.fillStyle="#0b0a14";x.fillRect(0,0,W,H);
+  if(st.pageChange&&!st.inLine){const a=prev.end||prev.view;this.page(x,c,prev.page,a,W,H,1);const g=this.page(x,c,s.page,v,W,H,e);if(!g)return st}
   else{const g=this.page(x,c,s.page,v,W,H,1);if(!g)return st;const{sc,ox,oy}=g;
    if(st.pageChange){/* page overview: no dim */}else if(prev.poly!==s.poly&&!st.inLine){this.dim(x,W,H,prev.poly,sc,ox,oy,prev.poly?DIM*(1-e):0);this.dim(x,W,H,s.poly,sc,ox,oy,s.poly?DIM*e:0)}
    else this.dim(x,W,H,s.poly,sc,ox,oy,s.poly?DIM:0);
@@ -648,22 +707,25 @@ const Ed={c:null,
   const st=Styles.get(c.style),nLines=Jobs.allLines(c).filter(l=>l.text),nA=nLines.filter(l=>l.audio).length;
   b.innerHTML=`<div class="card"><div class="row"><h3 style="margin:0">📖 ${esc(c.title||c.topic)}</h3><span class="sp"></span><button class="btn pri" data-a="playC" data-id="${c.id}">▶️ پخش و گرفتن ویدیو</button></div>
   <div class="mut">${esc(st.name_fa)} · ${c.ar=="16:9"?"افقی ۱۶:۹":"عمودی ۹:۱۶"} · ${fa(c.pages.length)} صفحه · صدا: ${fa(nA)} از ${fa(nLines.length)} جمله</div>
-  <div class="steps"><button class="btn sm" data-busy data-a="run" data-v="script">✍️ سناریوی تازه</button><button class="btn sm" data-busy data-a="run" data-v="images">🎨 کشیدن صفحه‌های جاافتاده</button><button class="btn sm" data-busy data-a="run" data-v="panels">🔎 تشخیص کادرها</button><button class="btn sm" data-busy data-a="run" data-v="audio">🔊 صداگذاری جمله‌های بی‌صدا</button><button class="btn sm danger hide" id="jcancel" data-a="cancelJob">⏹️ لغو</button></div>
+  <div class="steps"><button class="btn sm" data-busy data-a="run" data-v="script">✍️ سناریوی تازه</button><button class="btn sm" data-busy data-a="run" data-v="images">🎨 کشیدن صفحه‌های جاافتاده</button><button class="btn sm" data-busy data-a="run" data-v="panels">🔎 تشخیص کادرها</button><button class="btn sm" data-busy data-a="run" data-v="audio">🔊 صداگذاری جمله‌های بی‌صدا</button><button class="btn sm" data-busy data-a="audioAll">🔁 صداگذاری دوباره‌ی همه</button><button class="btn sm danger hide" id="jcancel" data-a="cancelJob">⏹️ لغو</button></div>
   <div id="jst" class="mut">${esc(Jobs.msgs[Jobs.msgs.length-1]||"")}</div><div class="log" id="jlog">${Jobs.msgs.map(m=>`<div>${esc(m)}</div>`).join("")}</div></div>
   <div class="card"><h3>🎭 شخصیت‌ها و صداها</h3><div class="row"><label style="margin:0">راوی</label><select style="width:auto" data-cf="narr">${VOICES.map(([v,n])=>`<option value="${v}" ${v==c.narr?"selected":""}>${esc(n)}</option>`).join("")}</select>
   <select style="width:auto" data-cf="nst">${NSTYLES.map(([k,n])=>`<option value="${k}" ${k==c.nst?"selected":""}>${n}</option>`).join("")}</select>
+  <select style="width:auto" data-cf="voiceMode"><option value="one" ${c.voiceMode!="each"?"selected":""}>صدا یکجا: یک درخواست (راوی + شخصیت)</option><option value="each" ${c.voiceMode=="each"?"selected":""}>هر جمله جدا: هر شخصیت صدای خودش (درخواست بیشتر)</option></select>
   <select style="width:auto" data-cf="subs"><option value="1" ${c.subs!==false?"selected":""}>زیرنویس روشن</option><option value="0" ${c.subs===false?"selected":""}>زیرنویس خاموش</option></select></div>
   <div class="chars" style="margin-top:8px">${c.chars.map((x,i)=>`<div class="chr"><b>${esc(x.name)}</b><select data-chv="${i}">${VOICES.map(([v,n])=>`<option value="${v}" ${v==x.voice?"selected":""}>${esc(n)}</option>`).join("")}</select></div>`).join("")||`<span class="mut">بعد از ساخت سناریو اینجا می‌آیند</span>`}</div>
-  <p class="mut">با عوض کردن صدا، صدای جمله‌های همان گوینده پاک می‌شود؛ بعد «صداگذاری جمله‌های بی‌صدا» را بزن.</p></div>
+  <p class="mut">در حالت «یکجا» همه‌ی شخصیت‌ها با صدای شخصیت اول و لحن متفاوت گفته می‌شوند (محدودیت ۲ گوینده در هر درخواست). با عوض کردن صدا، «صداگذاری دوباره‌ی همه» را بزن.</p></div>
   ${c.intro&&c.intro.text!=null?`<div class="card"><h4>🎬 جمله‌ی شروع و پایان</h4>${this.lineHtml(c.intro,"intro")}${this.lineHtml(c.outro||{text:""},"outro")}</div>`:""}
   ${c.pages.map((p,k)=>this.pageHtml(c,p,k)).join("")}`;
   this.busy(Jobs.busy)},
  lineHtml(l,path){const who=l.who=="N"||l.who=="T"||!l.who?"راوی":l.who;return`<div class="ln"><div><span class="tagk">${l.kind=="narr"||path=="intro"||path=="outro"?"🎙️ "+who:(KINDS[l.kind]||"")+" · "+esc(who)}</span></div><textarea data-lp="${path}">${esc(l.text)}</textarea>
-  <div class="au">${l.audio?`<button class="btn sm ic" data-a="pl" data-p="${path}" aria-label="پخش">▶️</button>`:""}<button class="btn sm ic" data-busy data-a="reTts" data-p="${path}" title="ساخت دوباره‌ی صدا" aria-label="صدای دوباره">🔄</button></div></div>`},
+  <div class="au">${l.audio?`<button class="btn sm ic" data-a="pl" data-p="${path}" aria-label="پخش">▶️</button>`:""}<button class="btn sm ic" data-busy data-a="reTts" data-p="${path}" title="ساخت دوباره‌ی صدا" aria-label="صدای دوباره">🔄</button><button class="btn sm ic" data-a="prevLine" data-p="${path}" title="پیش‌نمایش دوربین از همین جمله" aria-label="پیش‌نمایش">🎥</button></div></div>
+  ${path.includes(".")?`<div class="lcam"><span class="mut">🎥 دوربین:</span><select data-lc="${path}" data-q="cam">${[["auto","خودکار (پرکردن قاب و حرکت روی کادر)"],["balloon","نزدیک حباب"],["panel","کل کادر بدون حرکت"],["page","کل صفحه"]].map(([v,n])=>`<option value="${v}" ${(l.cam||"auto")==v?"selected":""}>${n}</option>`).join("")}</select>
+  <span class="mut">زوم</span><input type="range" min="0.6" max="2.5" step="0.1" value="${l.zoom||1}" data-lc="${path}" data-q="zoom"><span class="mut">مکث اضافه</span><input type="number" min="0" max="10" step="0.5" value="${l.hold||0}" data-lc="${path}" data-q="hold" style="width:70px"></div>`:""}`},
  pageHtml(c,p,k){const vb=`0 0 ${p.w||1000} ${p.h||1500}`;
   const svg=p.img&&p.panels.length?`<svg viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${p.panels.map((x,i)=>{const b=G.bbox(x.poly);return`<polygon points="${x.poly.map(q=>q.join(",")).join(" ")}"/>${(x.balloons||[]).map(B=>`<rect x="${B.box[0]}" y="${B.box[1]}" width="${B.box[2]-B.box[0]}" height="${B.box[3]-B.box[1]}"/>`).join("")}<text x="${(b[0]+b[2])/2}" y="${(b[1]+b[3])/2}" text-anchor="middle">${fa(i+1)}</text>`}).join("")}</svg>`:"";
   return`<div class="card"><div class="row"><h3 style="margin:0">📄 صفحه‌ی ${fa(k+1)}</h3><span class="sp"></span>
-  <button class="btn sm" data-busy data-a="rePage" data-k="${k}">🎨 کشیدن دوباره</button><button class="btn sm" data-busy data-a="reDet" data-k="${k}">🔎 تشخیص دوباره‌ی کادرها</button>${p.img?`<button class="btn sm" data-a="dlPage" data-k="${k}">⬇️ تصویر</button>`:""}</div>
+  <button class="btn sm" data-busy data-a="rePage" data-k="${k}">🎨 کشیدن دوباره</button><button class="btn sm" data-busy data-a="reDet" data-k="${k}">🔎 تشخیص دوباره‌ی کادرها</button>${p.img?`<button class="btn sm" data-busy data-a="pe" data-k="${k}">✋ ویرایش دستی کادرها</button>`:""}${p.img?`<button class="btn sm" data-a="dlPage" data-k="${k}">⬇️ تصویر</button>`:""}</div>
   <div class="pg"><div><div class="pimg" style="aspect-ratio:${p.w&&p.h?p.w+"/"+p.h:"2/3"}">${p.img?`<img src="${url(p.img)}" alt="صفحه ${fa(k+1)}">${svg}`:"⏳ هنوز کشیده نشده"}</div>
   <p class="mut">${p.panels.length?`${fa(p.panels.length)} کادر${p.how=="scan"?" (تشخیص با فاصله‌ی کادرها)":p.how=="page"?" (کادری پیدا نشد؛ کل صفحه)":""}`:""}${p.panels.length&&p.panels.length!=p.scenes.length?` · سناریو ${fa(p.scenes.length)} کادر داشت`:""}</p>
   <p class="mut">اگر متن یک حباب در تصویر غلط نوشته شده، متنش را در سناریو درست کن و «کشیدن دوباره» را بزن.</p></div>
@@ -672,6 +734,36 @@ const Ed={c:null,
    ${s.balloons.map((B,j)=>`<label>${KINDS[B.kind]||""} ${esc(B.who||"")}</label><input data-sp="${k}.${i}.balloons.${j}.text" value="${esc(B.text)}">`).join("")}</div>`).join("")}
    ${p.panels.length?`<details><summary>🔊 جمله‌های صوتی این صفحه (به ترتیب پخش)</summary>${p.panels.map((x,i)=>(x.lines||[]).map((l,j)=>`<div class="mut" style="margin-top:6px">کادر ${fa(i+1)}</div>${this.lineHtml(l,`${k}.${i}.${j}`)}`).join("")).join("")}</details>`:""}</div></div></div>`},
  line(path){const c=this.c;if(path=="intro")return c.intro;if(path=="outro")return c.outro=c.outro||{text:"",who:"T",kind:"narr"};const[k,i,j]=path.split(".").map(Number);return c.pages[k].panels[i].lines[j]}
+};
+
+// ---------- manual panel editor ----------
+const PE={k:0,ps:[],sel:-1,order:null,drag:null,
+ open(k){const p=Ed.c.pages[k];if(!p||!p.img)return;this.k=k;this.ps=p.panels.map(x=>({poly:x.poly.map(q=>[...q]),balloons:x.balloons||[]}));this.sel=-1;this.order=null;
+  modal(`<h3>✋ ویرایش دستی کادرهای صفحه‌ی ${fa(k+1)}</h3><p class="mut">روی کادر بزن تا انتخاب شود؛ گوشه‌ها را بکش یا کل کادر را جابه‌جا کن. برای عوض کردن ترتیب، «🔢 ترتیب تازه» را بزن و کادرها را به ترتیب پخش کلیک کن.</p>
+  <div class="row"><button class="btn sm" data-a="peAdd">➕ کادر تازه</button><button class="btn sm danger" data-a="peDel">🗑️ حذف کادر انتخاب‌شده</button><button class="btn sm" data-a="peOrd">🔢 ترتیب تازه</button><button class="btn sm" data-a="peAuto">↩️ تشخیص خودکار دوباره</button><span class="sp"></span><button class="btn sm pri" data-a="peSave">✅ ذخیره</button></div>
+  <p class="mut" id="pemsg"></p><div class="pe"><img src="${url(p.img)}" alt=""><svg id="pesvg" viewBox="0 0 ${p.w} ${p.h}"></svg></div>`,"pemod");this.p=p;this.draw();this.bind()},
+ draw(){const g=$("#pesvg");if(!g)return;const p=this.p,r=Math.max(p.w,p.h)*.012;
+  g.innerHTML=this.ps.map((x,i)=>{const b=G.bbox(x.poly),n=this.order?(this.order.indexOf(i)+1||""):i+1;return`<polygon data-i="${i}" class="${i==this.sel?"sel":""}" points="${x.poly.map(q=>q.join(",")).join(" ")}"/><text x="${(b[0]+b[2])/2}" y="${(b[1]+b[3])/2}" text-anchor="middle">${n?fa(n):"؟"}</text>`}).join("")+
+   (this.sel>=0&&!this.order?this.ps[this.sel].poly.map((q,j)=>`<circle data-h="${j}" cx="${q[0]}" cy="${q[1]}" r="${r}"/>`).join(""):"");
+  const m=$("#pemsg");if(m)m.textContent=this.order?`ترتیب: ${fa(this.order.length)} از ${fa(this.ps.length)} کادر انتخاب شد`:`${fa(this.ps.length)} کادر`},
+ pt(e){const g=$("#pesvg"),m=g.getScreenCTM();if(!m)return[0,0];const q=new DOMPoint(e.clientX,e.clientY).matrixTransform(m.inverse());return[q.x,q.y]},
+ bind(){const g=$("#pesvg");if(!g)return;
+  g.addEventListener("pointerdown",e=>{const t=e.target,P=this.pt(e);
+   if(t.dataset.h!=null){this.drag={h:+t.dataset.h,i:this.sel};g.setPointerCapture(e.pointerId);return}
+   if(t.dataset.i!=null){const i=+t.dataset.i;
+    if(this.order){if(!this.order.includes(i))this.order.push(i);if(this.order.length==this.ps.length){this.ps=this.order.map(j=>this.ps[j]);this.order=null;this.sel=-1;toast("ترتیب تازه ثبت شد")}this.draw();return}
+    this.sel=i;this.drag={i,from:P,orig:this.ps[i].poly.map(q=>[...q])};g.setPointerCapture(e.pointerId);this.draw();return}
+   this.sel=-1;this.draw()});
+  g.addEventListener("pointermove",e=>{const d=this.drag;if(!d)return;const P=this.pt(e),p=this.p,cl=(v,m)=>Math.max(0,Math.min(m,v));
+   if(d.h!=null)this.ps[d.i].poly[d.h]=[cl(P[0],p.w),cl(P[1],p.h)];else{const dx=P[0]-d.from[0],dy=P[1]-d.from[1];this.ps[d.i].poly=d.orig.map(q=>[cl(q[0]+dx,p.w),cl(q[1]+dy,p.h)])}this.draw()});
+  const up=()=>{this.drag=null};g.addEventListener("pointerup",up);g.addEventListener("pointercancel",up)},
+ add(){const p=this.p;this.ps.push({poly:G.rectPoly([p.w*.3,p.h*.35,p.w*.7,p.h*.65]),balloons:[]});this.sel=this.ps.length-1;this.order=null;this.draw()},
+ del(){if(this.sel<0)return toast("اول یک کادر را انتخاب کن");this.ps.splice(this.sel,1);this.sel=-1;this.draw()},
+ ord(){this.order=[];this.sel=-1;this.draw()},
+ auto(){const p=Ed.c.pages[this.k];p.redet=1;$$(".pemod").forEach(m=>m.remove());Jobs.run(Ed.c,["panels","audio"])},
+ save(){if(this.order)return toast("ترتیب را کامل کن (همه‌ی کادرها را کلیک کن)");const c=Ed.c,p=c.pages[this.k];const keep=Jobs.stash(p);
+  p.panels=this.ps.map(x=>({poly:x.poly.map(q=>q.map(v=>Math.round(v))),balloons:x.balloons}));p.how="manual";Jobs.bind(c,p);Jobs.restore(p,keep);
+  Comics.save(c);$$(".pemod").forEach(m=>m.remove());Ed.render();toast("کادرها ذخیره شد")}
 };
 
 // ---------- UI shell ----------
@@ -706,6 +798,9 @@ const A={
  dlPage:e=>{const p=Ed.c.pages[+e.dataset.k];dl(p.img,`comic-page-${+e.dataset.k+1}.${p.img.type.includes("jpeg")?"jpg":"png"}`)},
  pl:e=>playLine(Ed.line(e.dataset.p)),
  reTts:e=>{const l=Ed.line(e.dataset.p);if(!l||!l.text)return;delete l.audio;Jobs.run(Ed.c,["audio"])},
+ audioAll:async()=>{if(!Ed.c||!await ask("صدای همه‌ی جمله‌ها از نو ساخته شود؟"))return;for(const l of Jobs.allLines(Ed.c)){delete l.audio;delete l.dur}Jobs.run(Ed.c,["audio"])},
+ prevLine:async e=>{const l=Ed.line(e.dataset.p);await Play.open(Ed.c.id);const sh=Play.tl&&Play.tl.shots.find(s=>s.line===l);if(sh)Play.seek(Math.max(0,sh.t0))},
+ pe:e=>PE.open(+e.dataset.k),peAdd:()=>PE.add(),peDel:()=>PE.del(),peOrd:()=>PE.ord(),peAuto:()=>PE.auto(),peSave:()=>PE.save(),
  pPlay:()=>Play.toggle(),pRec:()=>Play.record(),pWav:()=>Play.wav(),
  zipOut:()=>Backup.zipOut(),zipIn:()=>Backup.zipIn(),bsync:async e=>{e.disabled=true;e.textContent="در حال همگام‌سازی…";await Bridge.full(true);UI.storage()},
  wipe:()=>UI.wipe(),banX:()=>$("#banner").classList.add("hide")
@@ -713,8 +808,9 @@ const A={
 document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el||el.disabled||!A[el.dataset.a])return;if(el.tagName!="A")e.preventDefault();e.stopPropagation();Promise.resolve(A[el.dataset.a](el,e)).catch(err=>toast("⚠️ "+err.message))});
 // editor field edits
 document.addEventListener("change",e=>{const el=e.target,c=Ed.c;if(!c||!el.dataset)return;
- if(el.dataset.cf){const k=el.dataset.cf;if(k=="subs")c.subs=el.value=="1";else{c[k]=el.value;for(const l of Jobs.allLines(c))if(l.who=="N"||l.who=="T"){delete l.audio}}Ed.save();Ed.render();return}
+ if(el.dataset.cf){const k=el.dataset.cf;if(k=="subs")c.subs=el.value=="1";else if(k=="voiceMode")c.voiceMode=el.value;else{c[k]=el.value;for(const l of Jobs.allLines(c))if(l.who=="N"||l.who=="T"){delete l.audio}}Ed.save();Ed.render();return}
  if(el.dataset.chv!=null){const ch=c.chars[+el.dataset.chv];if(!ch)return;ch.voice=el.value;for(const l of Jobs.allLines(c))if(l.who==ch.name)delete l.audio;Ed.save();Ed.render();return}
+ if(el.dataset.lc){const l=Ed.line(el.dataset.lc);if(!l)return;const q=el.dataset.q;if(q=="cam")l.cam=el.value;else l[q]=+el.value;Ed.save();return}
  if(el.dataset.lp){const l=Ed.line(el.dataset.lp);if(l&&l.text!=el.value.trim()){l.text=el.value.trim();delete l.audio;Ed.save();toast("متن عوض شد؛ برای صدای تازه 🔄 را بزن")}return}
  if(el.dataset.sp){const[k,i,...rest]=el.dataset.sp.split("."),s=c.pages[+k].scenes[+i];let o=s;for(let n=0;n<rest.length-1;n++)o=o[rest[n]];o[rest[rest.length-1]]=el.value.trim();
   const p=c.pages[+k];if(p.panels.length){const keep=Jobs.stash(p);Jobs.bind(c,p);Jobs.restore(p,keep)}
