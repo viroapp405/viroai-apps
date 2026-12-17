@@ -357,7 +357,7 @@ async function transcribe(blob,sig){let b=blob;if(!/wav|mp3|mpeg|aiff|aac|ogg|fl
  return String(t).trim()}
 
 // =================== Comic motion video maker (کمیک‌ساز متحرک صبا) ===================
-const APP_VER="1.2.0";
+const APP_VER="1.2.1";
 const VOICES=[["Kore","کوره · زن، محکم"],["Aoede","آئوده · زن، روشن"],["Leda","لدا · زن، جوان"],["Sulafat","سولافات · زن، گرم"],["Achernar","آخرنار · زن، نرم"],["Zephyr","زفیر · زن، روشن"],["Puck","پاک · مرد، شاد"],["Charon","کارون · مرد، آگاه"],["Orus","اوروس · مرد، محکم"],["Fenrir","فنریر · مرد، پرشور"],["Iapetus","یاپتوس · مرد، شفاف"],["Algieba","الجیبا · مرد، صاف"]];
 const VPOOL={female:["Leda","Aoede","Zephyr","Achernar","Kore"],male:["Puck","Fenrir","Iapetus","Orus","Algieba"]};
 const AUDS={kid:["کودک ۶ تا ۹ سال","young children aged 6-9: very simple words, short sentences, playful"],school:["دبستانی ۹ تا ۱۲","primary school students aged 9-12: clear, curious, educational"],teen:["نوجوان","teenagers aged 13-17: engaging, a bit witty, accurate"],all:["عمومی","a general audience: engaging and informative"]};
@@ -881,6 +881,33 @@ const App={
 };
 function boot(){App.init().catch(e=>toast("⚠️ خطا در شروع برنامه: "+e.message,9000))}
 document.readyState=="loading"?document.addEventListener("DOMContentLoaded",boot):boot();
+// ---------- smarter split of one long TTS take into lines (global best fit, not greedy) ----------
+function splitCuts(pcm,rate,n,weights){const F=Math.round(rate*.02),nf=Math.floor(pcm.length/F),rms=new Float32Array(nf);
+ for(let f=0;f<nf;f++){let q=0;for(let i=f*F;i<(f+1)*F;i++)q+=pcm[i]*pcm[i];rms[f]=Math.sqrt(q/F)}
+ const sorted=[...rms].sort((a,b)=>a-b),thr=Math.max(120,sorted[Math.floor(nf*.95)]*.06);
+ // speech region only (ignore leading/trailing silence)
+ let s0=0,s1=nf;while(s0<nf&&rms[s0]<thr)s0++;while(s1>s0&&rms[s1-1]<thr)s1--;
+ const sil=[];let st=-1;for(let f=s0;f<=s1;f++){const q=f<s1&&rms[f]<thr;if(q&&st<0)st=f;if(!q&&st>=0){if(f-st>=6)sil.push({a:st,b:f,len:f-st,c:Math.round((st+f)/2)});st=-1}}
+ const W=(weights&&weights.length==n?weights:Array(n).fill(1)).map(x=>Math.max(1,x)),tot=W.reduce((a,b)=>a+b,0),span=Math.max(1,s1-s0);
+ const exp=W.map(w=>span*w/tot),m=sil.length,K=n-1;
+ if(n<=1)return{cuts:[],rms,thr,nf};
+ if(m<K){const cuts=[];let acc=0;for(let k=0;k<K;k++){acc+=W[k];cuts.push(Math.round(s0+span*acc/tot))}return{cuts,rms,thr,nf}}
+ const S=x=>Math.min(x.len,75)*.12,P=(seg,e)=>Math.abs(Math.log(Math.max(seg,3)/Math.max(e,3)))*2;
+ // dp[k][j]: best score with cut k at silence j
+ const NEG=-1e18,dp=Array.from({length:K},()=>new Float64Array(m).fill(NEG)),bk=Array.from({length:K},()=>new Int32Array(m).fill(-1));
+ for(let j=0;j<m;j++)if(j>=0&&m-1-j>=K-1)dp[0][j]=S(sil[j])-P(sil[j].c-s0,exp[0]);
+ for(let k=1;k<K;k++)for(let j=k;j<m-(K-1-k);j++){let best=NEG,bi=-1;const x=sil[j];
+  for(let i=k-1;i<j;i++){if(dp[k-1][i]<=NEG/2)continue;const v=dp[k-1][i]-P(x.c-sil[i].c,exp[k]);if(v>best){best=v;bi=i}}
+  if(bi>=0){dp[k][j]=best+S(x);bk[k][j]=bi}}
+ let bj=-1,bv=NEG;for(let j=K-1;j<m;j++){if(dp[K-1][j]<=NEG/2)continue;const v=dp[K-1][j]-P(s1-sil[j].c,exp[K]);if(v>bv){bv=v;bj=j}}
+ const idx=[];for(let k=K-1,j=bj;k>=0;k--){idx.unshift(j);j=bk[k][j]}
+ return{cuts:idx.map(j=>sil[j].c),rms,thr,nf}}
+Audio16.split=async function(blob,n,weights,rate=24000){const pcm=new Int16Array((await blobAB(blob)).slice(44));if(n<=1)return[Audio16.wav(new Uint8Array(pcm.buffer),rate)];
+ const{cuts,rms,thr,nf}=splitCuts(pcm,rate,n,weights),F=Math.round(rate*.02),bounds=[0,...cuts,nf],out=[],pad=Math.round(.12*rate/F);
+ for(let k=0;k<n;k++){let a=bounds[k],b=bounds[k+1];while(a<b&&rms[a]<thr)a++;while(b>a&&rms[b-1]<thr)b--;
+  a=Math.max(bounds[k],a-pad);b=Math.min(bounds[k+1],b+pad);if(b<=a)b=Math.min(nf,a+5);
+  out.push(Audio16.wav(new Uint8Array(pcm.slice(a*F,b*F).buffer),rate))}
+ return out};
 
 </script>
 </body>
