@@ -357,7 +357,7 @@ async function transcribe(blob,sig){let b=blob;if(!/wav|mp3|mpeg|aiff|aac|ogg|fl
  return String(t).trim()}
 
 // =================== Comic motion video maker (کمیک‌ساز متحرک صبا) ===================
-const APP_VER="1.2.1";
+const APP_VER="1.3.0";
 const VOICES=[["Kore","کوره · زن، محکم"],["Aoede","آئوده · زن، روشن"],["Leda","لدا · زن، جوان"],["Sulafat","سولافات · زن، گرم"],["Achernar","آخرنار · زن، نرم"],["Zephyr","زفیر · زن، روشن"],["Puck","پاک · مرد، شاد"],["Charon","کارون · مرد، آگاه"],["Orus","اوروس · مرد، محکم"],["Fenrir","فنریر · مرد، پرشور"],["Iapetus","یاپتوس · مرد، شفاف"],["Algieba","الجیبا · مرد، صاف"]];
 const VPOOL={female:["Leda","Aoede","Zephyr","Achernar","Kore"],male:["Puck","Fenrir","Iapetus","Orus","Algieba"]};
 const AUDS={kid:["کودک ۶ تا ۹ سال","young children aged 6-9: very simple words, short sentences, playful"],school:["دبستانی ۹ تا ۱۲","primary school students aged 9-12: clear, curious, educational"],teen:["نوجوان","teenagers aged 13-17: engaging, a bit witty, accurate"],all:["عمومی","a general audience: engaging and informative"]};
@@ -414,17 +414,19 @@ const Panels={
   return{list:[{poly:G.rectPoly([0,0,w,h]),balloons:[]}],how:"page"}},
  async ai(img,w,h,sig){
   const j=await genText(`You are looking at one comic book page (${w}x${h} pixels). Find EVERY comic panel (framed picture area) and every speech balloon, thought balloon, caption box and sound-effect lettering inside each panel.
-Return JSON only: {"panels":[{"box_2d":[ymin,xmin,ymax,xmax],"slanted":false,"corners":[[x,y],[x,y],[x,y],[x,y]],"balloons":[{"box_2d":[ymin,xmin,ymax,xmax],"kind":"speech|thought|caption|sfx","text":"the text you read"}]}]}
+Return JSON only: {"panels":[{"box_2d":[ymin,xmin,ymax,xmax],"slanted":false,"corners":[[x,y],[x,y],[x,y],[x,y]],"subject":[ymin,xmin,ymax,xmax],"balloons":[{"box_2d":[ymin,xmin,ymax,xmax],"kind":"speech|thought|caption|sfx","text":"the text you read"}]}]}
 - All coordinates are normalized 0-1000 (x across the width, y down the height). box_2d order is [ymin,xmin,ymax,xmax].
 - box_2d is the tight box around the panel's black border. Set "slanted":true and give "corners" (top-left, top-right, bottom-right, bottom-left, as [x,y]) ONLY when the panel border is clearly tilted; otherwise omit corners.
 - A light beam, sky or white area INSIDE a picture is not a gutter; a panel ends only at its border line.
+- "subject" is the box around the main character(s) or the most important thing the panel shows (the face and body of who is acting), not the balloons.
 - Do not include the white page margin or gutters. Do not merge panels. Order does not matter.`,[await toRef(img)],{onStatus:Jobs.status},sig);
   const n=v=>Math.max(0,Math.min(1000,+v||0)),X=v=>n(v)*w/1000,Y=v=>n(v)*h/1000;
   const out=[];for(const p of (j&&j.panels)||[]){let c=null,rect=false;if(Array.isArray(p.box_2d)&&p.box_2d.length==4&&!(p.slanted&&Array.isArray(p.corners)&&p.corners.length==4)){c=G.rectPoly([X(p.box_2d[1]),Y(p.box_2d[0]),X(p.box_2d[3]),Y(p.box_2d[2])]);rect=true}
    else if(Array.isArray(p.corners)&&p.corners.length==4)c=p.corners.map(q=>[X(q[0]),Y(q[1])]);if(!c)continue;
    const b=G.bbox(c);if((b[2]-b[0])<w*.08||(b[3]-b[1])<h*.05)continue;
    const balloons=(p.balloons||[]).filter(x=>Array.isArray(x.box_2d)&&x.box_2d.length==4).map(x=>({box:[X(x.box_2d[1]),Y(x.box_2d[0]),X(x.box_2d[3]),Y(x.box_2d[2])],kind:x.kind||"speech",text:String(x.text||"")}));
-   out.push({poly:c,balloons,rect})}
+   const sj=Array.isArray(p.subject)&&p.subject.length==4?[X(p.subject[1]),Y(p.subject[0]),X(p.subject[3]),Y(p.subject[2])]:null;
+   out.push({poly:c,balloons,rect,focus:sj&&sj[2]-sj[0]>4&&sj[3]-sj[1]>4?sj:null})}
   try{await this.snap(img,out)}catch(e){console.warn("snap",e)}
   return out.map(({rect,...x})=>x)},
  // pull straight panel edges onto the nearest white gutter (fixes boxes that are a bit off)
@@ -542,8 +544,22 @@ All Persian text must be spelled EXACTLY as given, written right-to-left with pr
   const keep=this.stash(p),r=await Panels.detect(p.img,p.w,p.h,sig);p.how=r.how;p.panels=G.order(r.list,true);this.bind(c,p);this.restore(p,keep);delete p.redet;await Comics.save(c);Ed.render();
   this.status(`🔲 صفحه‌ی ${fa(k+1)}: ${fa(p.panels.length)} کادر پیدا شد${r.how=="ai"?"":r.how=="scan"?" (با بررسی فاصله‌ی کادرها)":" (کل صفحه)"}`)}},
  // attach the script lines to the found panels, in order
- bind(c,p){const P=p.panels,S=p.scenes;for(const x of P)x.lines=[];if(!P.length)return;
-  S.forEach((s,i)=>{const t=P[Math.min(i,P.length-1)],old=t.lines;
+ // scene → panel: follow the balloon text the picture really shows (the image model sometimes swaps balloons between panels); else reading order
+ txt(a){return String(a||"").replace(/[\s«»"'!؟?.،,:;…ـ\-]/g,"").replace(/[يى]/g,"ی").replace(/ك/g,"ک")},
+ sim(a,b){a=this.txt(a);b=this.txt(b);if(a.length<2||b.length<2)return 0;const g=x=>{const m=new Map();for(let i=0;i<x.length-1;i++){const k=x.substr(i,2);m.set(k,(m.get(k)||0)+1)}return m};
+  const A=g(a),B=g(b);let n=0;for(const[k,v]of A)n+=Math.min(v,B.get(k)||0);return 2*n/Math.max(1,a.length+b.length-2)},
+ assign(S,P){const n=S.length,m=P.length,map=new Array(n).fill(-1),used=new Set(),cand=[];
+  S.forEach((s,i)=>{const T=s.balloons.filter(b=>b.text).map(b=>b.text);if(s.narration)T.push(s.narration);
+   P.forEach((x,j)=>{let best=0;for(const t of T)for(const b of x.balloons||[])best=Math.max(best,this.sim(t,b.text));if(best>=.5)cand.push([best,i,j])})});
+  cand.sort((a,b)=>b[0]-a[0]);for(const[,i,j]of cand){if(map[i]>=0||used.has(j))continue;map[i]=j;used.add(j)}
+  const freeP=P.map((x,j)=>j).filter(j=>!used.has(j));
+  for(let i=0;i<n;i++){if(map[i]>=0)continue;
+   // keep reading order: the first free panel after the previous scene's panel, else any free one, else stay with the previous scene
+   const prev=i?map[i-1]:-1;let k=freeP.findIndex(j=>j>prev);if(k<0&&freeP.length)k=0;
+   if(k>=0){map[i]=freeP[k];freeP.splice(k,1)}else{const best=cand.find(c=>c[1]==i);map[i]=best?best[2]:Math.max(0,Math.min(m-1,prev>=0?prev:i))}}
+  return map},
+ bind(c,p){const P=p.panels,S=p.scenes;for(const x of P)x.lines=[];if(!P.length)return;const map=this.assign(S,P);
+  S.forEach((s,i)=>{const t=P[map[i]],old=t.lines;
    if(s.narration)old.push({who:"N",kind:"narr",text:s.narration});
    for(const b of s.balloons){if(!SPOKEN[b.kind])continue;old.push({who:b.who||"",kind:b.kind,text:b.text})}});
   // match balloon boxes to spoken lines by text, else by order
@@ -573,9 +589,13 @@ All Persian text must be spelled EXACTLY as given, written right-to-left with pr
     const v=mode=="each"?(l.who=="T"?c.narr:this.voiceOf(c,l)):c.narr;
     const r=await Voice.say([{text:l.text,style:this.lineStyle(c,l,mode),tag:this.lineTag(c,l),speaker:"Narrator"}],{voice:v,head:this.head(c,mode)},sig,m=>this.status(m));
     l.audio=r.blob;l.dur=Audio16.dur(r.blob,r.rate);l.voice=v;await Comics.save(c)}}
-  else{const chunks=[];let cur=[],n=0;for(const l of L){if(cur.length&&(n+l.text.length>1800||cur.length>=24)){chunks.push(cur);cur=[];n=0}cur.push(l);n+=l.text.length}if(cur.length)chunks.push(cur);
-   let k=0;for(const ch of chunks){k++;this.status(`🔊 صداگذاری یکجا${chunks.length>1?` (بخش ${fa(k)} از ${fa(chunks.length)})`:""}: ${fa(ch.length)} جمله در یک درخواست${mode=="solo"?" (نمایش رادیویی یک‌نفره)":" (دو گوینده)"}…`);
-    const r=await this.dialog(c,ch,mode,sig);this.status("✂️ بریدن صدا از روی مکث‌ها…");const segs=await Audio16.split(r.blob,ch.length,ch.map(l=>l.text.length),r.rate);
+  else{// one request per panel: a panel's lines stay together, so voice and camera can never drift apart across panels
+   const want=new Set(L),groups=[];const add=g=>{const x=g.filter(l=>want.has(l));if(x.length)groups.push(x)};
+   if(c.intro)add([c.intro]);for(const p of c.pages)for(const x of p.panels)add(x.lines||[]);if(c.outro)add([c.outro]);
+   const seen=new Set(groups.flat());for(const l of L)if(!seen.has(l))groups.push([l]);
+   const chunks=[];for(const g of groups){let cur=[],n=0;for(const l of g){if(cur.length&&(n+l.text.length>1500||cur.length>=12)){chunks.push(cur);cur=[];n=0}cur.push(l);n+=l.text.length}if(cur.length)chunks.push(cur)}
+   let k=0;for(const ch of chunks){k++;if(k>1)await sleep(2500,sig);this.status(`🔊 صداگذاری کادر به کادر: ${fa(k)} از ${fa(chunks.length)} (${fa(ch.length)} جمله${mode=="solo"?"، نمایش رادیویی یک‌نفره":"، دو گوینده"})…`);
+    const r=await this.dialog(c,ch,mode,sig);const segs=ch.length==1?[r.blob]:await Audio16.split(r.blob,ch.length,ch.map(l=>l.text.length),r.rate);
     ch.forEach((l,i)=>{l.audio=segs[i];l.dur=Audio16.dur(segs[i],r.rate);l.voice=r.voice(l)});await Comics.save(c)}}
   Ed.render()},
  head(c,mode){const isDuo=mode=="duo";
@@ -624,14 +644,18 @@ const Voice={bad:{},
   if(!(this.bad.canvas>now))a.push({name:"جمینای Canvas",run:(t,o,s)=>this.gemini(apiKey,CANVAS_MODELS.tts,t,o,s),id:"canvas"});
   if(this.orKey){const or={name:"OpenRouter",run:(t,o,s)=>this.openrouter(t,o,s),id:"or"};if(this.first=="or")a.unshift(or);else a.push(or)}
   return a},
- async say(turns,o,sig,onStatus){const P=this.plan(),errs=[];if(!P.length)throw new Error("همه‌ی منبع‌های صدا فعلاً سهمیه‌شان تمام شده؛ چند دقیقه بعد دوباره بزن یا کلید دیگری اضافه کن.");
+ async say(turns,o,sig,onStatus){let last;
+  for(let round=0;round<3;round++){if(round){const w=round==1?30:60;onStatus&&onStatus(`⏳ سهمیه‌ی دقیقه‌ای صدا پر شده؛ ${fa(w)} ثانیه صبر و دوباره…`);await sleep(w*1000,sig);for(const k in this.bad)if(this.bad[k]-Date.now()<3600e3)delete this.bad[k]}
+   try{return await this.say1(turns,o,sig,onStatus)}catch(e){if(e.name=="AbortError")throw e;last=e;if(!e.quota)throw e}}
+  throw last},
+ async say1(turns,o,sig,onStatus){const P=this.plan(),errs=[];if(!P.length)throw Object.assign(new Error("همه‌ی منبع‌های صدا فعلاً سهمیه‌شان تمام شده؛ کمی بعد دوباره بزن یا کلید دیگری اضافه کن."),{quota:true});let q=0;
   for(let i=0;i<P.length;i++){const x=P[i];
    for(let a=0;a<2;a++){try{const r=await x.run(turns,o,sig);this.LS("last",x.name);return r}
     catch(e){if(e.name=="AbortError")throw e;const st=e.status||0;
      if(st>=500&&a==0){onStatus&&onStatus(`🔁 ${x.name}: سرور شلوغ است، ۱۰ ثانیه صبر…`);await sleep(10000,sig);continue}
-     if(st==429||st==403)this.bad[x.id]=Date.now()+(/per day|day limit|limit: 0/i.test(e.message)?6*3600e3:2*60e3);
+     if(st==429)q++;if(st==429||st==403)this.bad[x.id]=Date.now()+(/per day|day limit|limit: 0/i.test(e.message)?6*3600e3:2*60e3);
      errs.push(`${x.name}: ${e.message}`);if(i<P.length-1)onStatus&&onStatus(`↪️ ${x.name} جواب نداد (${st==429?"سهمیه تمام":st||"خطا"}) — امتحان ${P[i+1].name}…`);break}}}
-  throw new Error("صداگذاری با هیچ منبعی نشد:\n"+errs.join("\n"))},
+  throw Object.assign(new Error("صداگذاری با هیچ منبعی نشد:\n"+errs.join("\n")),{quota:q>0})},
  html(){const v=this.LS("keys");return`<h4>🔊 منبع صدا</h4><p class="mut">صدا اول با کلیدهای تو (به ترتیب؛ اگر سهمیه‌ی یکی تمام شد می‌رود سراغ بعدی)، بعد با جمینای خود Canvas، و اگر کلید OpenRouter بدهی، با مدل‌های صدای گوگل در OpenRouter.</p>
 <label class="mut">کلیدهای Gemini اضافه (هر خط یکی)</label><textarea dir="ltr" rows="3" style="width:100%;box-sizing:border-box" placeholder="AIza...\nAIza..." onchange="Voice.LS('keys',this.value.trim());Voice.bad={};toast('کلیدها ذخیره شد')">${esc(v)}</textarea>
 <label class="mut">کلید OpenRouter (اختیاری)</label><input type="password" dir="ltr" placeholder="sk-or-..." value="${esc(this.orKey)}" onchange="Voice.LS('orKey',this.value.trim());toast('ذخیره شد')" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px">
@@ -663,7 +687,9 @@ const TL={
      else if(cam=="panel"){a=fitV;b=push2(fitV)}
      else if(cam=="balloon"&&l.box){const core=G.shrink(pb,.55),bx=G.inter(G.union(G.grow(l.box,.25),core),G.grow(pb,.02));a=G.fit(bx,AR,.08,minW);if(a.w>fitV.w)a=fitV;b=push2(a)}
      else if(cv.span>1){ // travel along the panel
-      if(l.box&&l.kind!="narr"){const B=l.box,X=cv.axis=="x";let w=Math.max(cv.a.w,X?(B[2]-B[0])*1.2:(B[3]-B[1])*1.2*AR,X?0:(B[2]-B[0])*1.15);
+      const F=x.focus;let B0=l.kind!="narr"?l.box:F;
+      if(B0&&F&&l.kind!="narr"){const U=G.union(B0,F),X0=cv.axis=="x",need=X0?(U[2]-U[0])*1.08:(U[3]-U[1])*1.08*AR,have=cv.a.w;if(need<=have)B0=U}
+      if(B0){const B=B0,X=cv.axis=="x";let w=Math.max(cv.a.w,X?(B[2]-B[0])*1.2:(B[3]-B[1])*1.2*AR,X?0:(B[2]-B[0])*1.15);
        const half=X?w/2:w/AR/2,lo=(X?pb[0]:pb[1])+half,hi=(X?pb[2]:pb[3])-half,bc=X?(B[0]+B[2])/2:(B[1]+B[3])/2,q=lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,bc));
        a=X?{cx:q,cy:cv.a.cy,w}:{cx:cv.a.cx,cy:q,w};b=push2(a)}
       else{a=this.lerpV(cv.a,cv.b,u0);b=this.lerpV(cv.a,cv.b,u1)}}
@@ -793,7 +819,7 @@ const Ed={c:null,
 
 // ---------- manual panel editor ----------
 const PE={k:0,ps:[],sel:-1,order:null,drag:null,
- open(k){const p=Ed.c.pages[k];if(!p||!p.img)return;this.k=k;this.ps=p.panels.map(x=>({poly:x.poly.map(q=>[...q]),balloons:x.balloons||[]}));this.sel=-1;this.order=null;
+ open(k){const p=Ed.c.pages[k];if(!p||!p.img)return;this.k=k;this.ps=p.panels.map(x=>({poly:x.poly.map(q=>[...q]),balloons:x.balloons||[],focus:x.focus||null}));this.sel=-1;this.order=null;
   modal(`<h3>✋ ویرایش دستی کادرهای صفحه‌ی ${fa(k+1)}</h3><p class="mut">روی کادر بزن تا انتخاب شود؛ گوشه‌ها را بکش یا کل کادر را جابه‌جا کن. برای عوض کردن ترتیب، «🔢 ترتیب تازه» را بزن و کادرها را به ترتیب پخش کلیک کن.</p>
   <div class="row"><button class="btn sm" data-a="peAdd">➕ کادر تازه</button><button class="btn sm danger" data-a="peDel">🗑️ حذف کادر انتخاب‌شده</button><button class="btn sm" data-a="peOrd">🔢 ترتیب تازه</button><button class="btn sm" data-a="peAuto">↩️ تشخیص خودکار دوباره</button><span class="sp"></span><button class="btn sm pri" data-a="peSave">✅ ذخیره</button></div>
   <p class="mut" id="pemsg"></p><div class="pe"><img src="${url(p.img)}" alt=""><svg id="pesvg" viewBox="0 0 ${p.w} ${p.h}"></svg></div>`,"pemod");this.p=p;this.draw();this.bind()},
@@ -817,7 +843,9 @@ const PE={k:0,ps:[],sel:-1,order:null,drag:null,
  ord(){this.order=[];this.sel=-1;this.draw()},
  auto(){const p=Ed.c.pages[this.k];p.redet=1;$$(".pemod").forEach(m=>m.remove());Jobs.run(Ed.c,["panels","audio"])},
  save(){if(this.order)return toast("ترتیب را کامل کن (همه‌ی کادرها را کلیک کن)");const c=Ed.c,p=c.pages[this.k];const keep=Jobs.stash(p);
-  p.panels=this.ps.map(x=>({poly:x.poly.map(q=>q.map(v=>Math.round(v))),balloons:x.balloons}));p.how="manual";Jobs.bind(c,p);Jobs.restore(p,keep);
+  const allB=[],allF=[];for(const x of this.ps){for(const b of x.balloons||[])allB.push(b);if(x.focus)allF.push(x.focus)}
+  const inP=(P,b)=>{const X=(b[0]+b[2])/2,Y=(b[1]+b[3])/2;let o=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const[xi,yi]=P[i],[xj,yj]=P[j];if((yi>Y)!=(yj>Y)&&X<(xj-xi)*(Y-yi)/(yj-yi)+xi)o=!o}return o};
+  p.panels=this.ps.map(x=>{const poly=x.poly.map(q=>q.map(v=>Math.round(v)));return{poly,balloons:allB.filter(b=>inP(poly,b.box)),focus:allF.find(f=>inP(poly,f))||null}});p.how="manual";Jobs.bind(c,p);Jobs.restore(p,keep);
   Comics.save(c);$$(".pemod").forEach(m=>m.remove());Ed.render();toast("کادرها ذخیره شد")}
 };
 
