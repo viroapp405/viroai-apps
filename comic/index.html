@@ -307,7 +307,7 @@ const Bridge=(()=>{const NS="__sabaBridge",APP="saba-comic",SS=Store.SS,SKIP=["m
 // ---------- Gemini API (one model per job, no fallback chain) ----------
 async function callApi(model,body,sig,onStatus,tries=3){
  for(let a=0;;a++){let r;
-  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${(ImgPick.noKey&&IMAGE_MODELS.includes(model))?apiKey:(KeyCfg.key||apiKey)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:sig})}
+  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${(IMAGE_MODELS.includes(model)&&!ImgPick.useKey)?apiKey:(KeyCfg.key||apiKey)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:sig})}
   catch(e){if(e.name=="AbortError")throw abortErr();throw new Error("خطای شبکه: "+e.message)}
   if(r.ok)return r.json();
   let m="";try{const j=await r.json();m=j.error&&j.error.message||JSON.stringify(j)}catch{m=r.statusText||""}
@@ -317,25 +317,26 @@ const parts=(prompt,refs=[])=>[{text:prompt},...refs.map(r=>({inlineData:{mimeTy
 // Image models in order: when the first hits its limit (429) or is refused, switch automatically to the next.
 const IMAGE_MODELS=["gemini-nano-banana-3","gemini-3.1-flash-image","gemini-nano-banana-2.1","gemini-2.5-flash-image"];
 // remembers the model that last worked in this Canvas; failing models are skipped for 10 min
-const ImgPick={bad:{},get noKey(){try{return localStorage.getItem("sabaComic.imgNoKey")=="1"}catch(e){return false}},set noKey(v){try{v?localStorage.setItem("sabaComic.imgNoKey","1"):localStorage.removeItem("sabaComic.imgNoKey")}catch(e){}},get ok(){try{return localStorage.getItem("sabaComic.imgModel")||""}catch(e){return""}},set ok(v){try{localStorage.setItem("sabaComic.imgModel",v)}catch(e){}},
- order(){const now=Date.now(),a=[...IMAGE_MODELS].sort((x,y)=>(y==this.ok)-(x==this.ok));const live=a.filter(m=>!(this.bad[m]>now));return live.length?live:a}};
+const ImgPick={bad:{},LS(k,v){try{if(v===undefined)return localStorage.getItem("sabaComic."+k)||"";v?localStorage.setItem("sabaComic."+k,v):localStorage.removeItem("sabaComic."+k)}catch(e){return""}},
+ get useKey(){return this.LS("imgUseKey")=="1"},set useKey(v){this.LS("imgUseKey",v?"1":"")},get fixed(){return this.LS("imgFixed")},set fixed(v){this.LS("imgFixed",v)},
+ html(){return`<h4>🎨 مدل ساخت تصویر</h4><p class="mut">تصویرها با سرویس خود جمینی (Canvas) ساخته می‌شوند. اگر مدلی خطا داد یا سهمیه‌اش تمام شد، مدل دیگری انتخاب کن.</p><select dir="ltr" onchange="ImgPick.fixed=this.value;ImgPick.bad={};toast('مدل تصویر: '+(this.value||'خودکار'))"><option value="" ${this.fixed?"":"selected"}>خودکار (به ترتیب امتحان می‌کند)</option>${IMAGE_MODELS.map(m=>`<option ${m==this.fixed?"selected":""}>${m}</option>`).join("")}</select><label class="mut" style="display:block;margin-top:6px"><input type="checkbox" ${this.useKey?"checked":""} onchange="ImgPick.useKey=this.checked"> برای تصویر هم از کلید API شخصی استفاده کن (فقط اگر کلیدت پولی است)</label>`},get ok(){try{return localStorage.getItem("sabaComic.imgModel")||""}catch(e){return""}},set ok(v){try{localStorage.setItem("sabaComic.imgModel",v)}catch(e){}},
+ order(){const now=Date.now(),f=this.fixed,a=[...IMAGE_MODELS].sort((x,y)=>(y==this.ok)-(x==this.ok)).sort((x,y)=>(y==f)-(x==f));const live=a.filter(m=>!(this.bad[m]>now));return live.length?live:a}};
 async function genImage(prompt,refs,sig,onStatus,ar="16:9"){
  const mk=withAR=>({contents:[{role:"user",parts:parts(prompt,refs)}],generationConfig:withAR?{responseModalities:["IMAGE"],imageConfig:{aspectRatio:ar}}:{responseModalities:["TEXT","IMAGE"]}});
  let errs=[];
  for(let round=0;round<3;round++){
- const L=round?[...IMAGE_MODELS].sort((x,y)=>(y==ImgPick.ok)-(x==ImgPick.ok)):ImgPick.order();if(round){const q=errs.some(e=>/429|RESOURCE_EXHAUSTED|quota/i.test(e)),w=q?round*45:round*20;onStatus&&onStatus(q?`سهمیه‌ی دقیقه‌ای ساخت تصویر پر شده (۴۲۹) — ${fa(w)} ثانیه صبر و تلاش دوباره (${fa(round)} از ۲)…`:`سرورهای تصویر گوگل شلوغ‌اند (۵۰۳) — ${fa(w)} ثانیه صبر و تلاش دوباره (${fa(round)} از ۲)…`);await sleep(w*1000,sig);errs=[]}
+ const L=round?[...IMAGE_MODELS].sort((x,y)=>(y==ImgPick.ok)-(x==ImgPick.ok)).sort((x,y)=>(y==ImgPick.fixed)-(x==ImgPick.fixed)):ImgPick.order();if(round){const q=errs.some(e=>/429|RESOURCE_EXHAUSTED|quota/i.test(e)),w=q?round*45:round*20;onStatus&&onStatus(q?`سهمیه‌ی دقیقه‌ای ساخت تصویر پر شده (۴۲۹) — ${fa(w)} ثانیه صبر و تلاش دوباره (${fa(round)} از ۲)…`:`سرورهای تصویر گوگل شلوغ‌اند (۵۰۳) — ${fa(w)} ثانیه صبر و تلاش دوباره (${fa(round)} از ۲)…`);await sleep(w*1000,sig);errs=[]}
  for(let i=0;i<L.length;i++){const m=L[i];
   for(const withAR of[true,false]){
    try{const j=await callApi(m,mk(withAR),sig,onStatus,i==L.length-1?2:0);const c=j.candidates&&j.candidates[0],ps=c&&c.content&&c.content.parts||[],p=ps.find(p=>p.inlineData);
     if(!p){const t=ps.map(p=>p.text).filter(Boolean).join(" ");throw Object.assign(new Error("تصویر برنگشت"+(c&&c.finishReason?` (${c.finishReason})`:"")+(j.promptFeedback&&j.promptFeedback.blockReason?` (مسدود: ${j.promptFeedback.blockReason})`:"")+(t?" — "+t.slice(0,120):"")),{noimg:1})}
     ImgPick.ok=m;IMAGE_MODEL=m;return b64ToBlob(p.inlineData.data,p.inlineData.mimeType||"image/png")}
    catch(e){if(e.name=="AbortError")throw e;if(withAR&&e.status==400)continue; // retry once without imageConfig
-    if(KeyCfg.key&&!ImgPick.noKey&&(e.status==429||e.status==403)&&/free_tier|limit: 0|quota/i.test(e.message||"")){ImgPick.noKey=true;ImgPick.bad={};onStatus&&onStatus("کلید شخصی‌ات (رایگان) اجازه‌ی ساخت تصویر ندارد — تصویر با سهمیه‌ی خود Canvas ساخته می‌شود…");return genImage(prompt,refs,sig,onStatus,ar)}
     errs.push(`${m}: ${e.status?"خطای "+e.status:""} ${e.message||""}`.trim());if(!e.noimg)ImgPick.bad[m]=Date.now()+10*60*1000;break}}
   if(i<L.length-1)onStatus&&onStatus(`مدل ${m} جواب نداد — امتحان ${L[i+1]}…`)}
  if(!errs.some(e=>/خطای (5|۵|429|۴۲۹)|503|500|429|overload|UNAVAILABLE|RESOURCE_EXHAUSTED/i.test(e)))break}
  const q=errs.some(e=>/429|۴۲۹|RESOURCE_EXHAUSTED|quota/i.test(e));
- throw new Error((q?"سهمیه‌ی ساخت تصویر گوگل فعلاً تمام شده (۴۲۹). چند دقیقه صبر کن و «کشیدن دوباره»ی همین صفحه را بزن؛ کارهای قبلی ذخیره‌اند. اگر باز تکرار شد، سهمیه‌ی روزانه پر شده و فردا یا با کلید API شخصی (⚙️) درست می‌شود.\n\n":"")+"هیچ مدل تصویری جواب نداد:\n"+errs.join("\n"))}
+ throw new Error((q?"سهمیه‌ی ساخت تصویر گوگل فعلاً تمام شده (۴۲۹). چند دقیقه صبر کن و «کشیدن دوباره»ی همین صفحه را بزن؛ کارهای قبلی ذخیره‌اند. اگر باز تکرار شد، سهمیه‌ی روزانه پر شده ؛ از ⚙️ مدل تصویر دیگری انتخاب کن یا فردا دوباره امتحان کن.\n\n":"")+"هیچ مدل تصویری جواب نداد:\n"+errs.join("\n"))}
 async function genText(prompt,refs=[],o={},sig){const json=o.json!==false,body={contents:[{role:"user",parts:parts(prompt,refs)}]};
  if(o.search)body.tools=[{google_search:{}}];else if(json)body.generationConfig={responseMimeType:"application/json"};
  const j=await callApi(TEXT_MODEL,body,sig,o.onStatus,o.tries),c=j.candidates&&j.candidates[0],t=(c&&c.content&&c.content.parts||[]).map(p=>p.text||"").join("");
@@ -356,7 +357,7 @@ async function transcribe(blob,sig){let b=blob;if(!/wav|mp3|mpeg|aiff|aac|ogg|fl
  return String(t).trim()}
 
 // =================== Comic motion video maker (کمیک‌ساز متحرک صبا) ===================
-const APP_VER="1.1.3";
+const APP_VER="1.1.4";
 const VOICES=[["Kore","کوره · زن، محکم"],["Aoede","آئوده · زن، روشن"],["Leda","لدا · زن، جوان"],["Sulafat","سولافات · زن، گرم"],["Achernar","آخرنار · زن، نرم"],["Zephyr","زفیر · زن، روشن"],["Puck","پاک · مرد، شاد"],["Charon","کارون · مرد، آگاه"],["Orus","اوروس · مرد، محکم"],["Fenrir","فنریر · مرد، پرشور"],["Iapetus","یاپتوس · مرد، شفاف"],["Algieba","الجیبا · مرد، صاف"]];
 const VPOOL={female:["Leda","Aoede","Zephyr","Achernar","Kore"],male:["Puck","Fenrir","Iapetus","Orus","Algieba"]};
 const AUDS={kid:["کودک ۶ تا ۹ سال","young children aged 6-9: very simple words, short sentences, playful"],school:["دبستانی ۹ تا ۱۲","primary school students aged 9-12: clear, curious, educational"],teen:["نوجوان","teenagers aged 13-17: engaging, a bit witty, accurate"],all:["عمومی","a general audience: engaging and informative"]};
@@ -776,7 +777,7 @@ const UI={
  status(){$("#tmpB").classList.toggle("hide",S.persisted||Bridge.st.on);const bb=$("#brB");if(bb){bb.className=(Bridge.st.checked?"":"hide ")+(Bridge.st.on&&!Bridge.st.err?"okb":"warn");bb.textContent=Bridge.st.on?(Bridge.st.err?"⚠️ ذخیره در اکستنشن ناموفق":"ذخیره‌ی دائمی با اکستنشن ✓"):"بدون اکستنشن: قبل از بستن پشتیبان زیپ بگیر";bb.title=Bridge.st.err||"وضعیت ذخیره‌ی دائمی"}UI.storage()},
  about(){modal(`<h3>ℹ️ درباره‌ی سازنده</h3><p><b>سید صبا میری</b></p><p>🌐 وب‌سایت: <a href="https://viroai.ir" target="_blank" rel="noopener">viroai.ir</a></p><p>📸 اینستاگرام: <a href="https://instagram.com/viromedia404" target="_blank" rel="noopener" dir="ltr">viromedia404</a></p><p>💚 حمایت مالی: <a href="https://smiri.netlify.app/" target="_blank" rel="noopener" dir="ltr">smiri.netlify.app</a></p><p>📞 تلفن: <a href="tel:+989120349893" dir="ltr">۰۹۱۲۰۳۴۹۸۹۳</a></p><p>✈️ تلگرام: <a href="https://t.me/viroaihub" target="_blank" rel="noopener" dir="ltr">Telegram: viroaihub</a></p><p class="mut">کمیک‌ساز متحرک صبا · نسخه‌ی ${fa(APP_VER)}</p>`)},
  settings(){modal(`<h3>⚙️ تنظیمات</h3><h4>رنگ برنامه</h4><div class="themes">${UITHEMES.map(t=>`<button class="th ${t[0]==S.uitheme?"on":""}" data-a="uitheme" data-v="${t[0]}" style="background:${t[1]};border-color:${t[3]}"><i style="background:linear-gradient(90deg,${t[3]},${t[4]})"></i>${t[0]}</button>`).join("")}</div>
-  ${KeyCfg.html()}<h4>ذخیره‌سازی</h4><div id="sto"></div><h4>پاک کردن</h4><button class="btn danger" data-a="wipe">🗑️ پاک کردن همه‌ی داده‌ها</button>
+  ${ImgPick.html()}${KeyCfg.html()}<h4>ذخیره‌سازی</h4><div id="sto"></div><h4>پاک کردن</h4><button class="btn danger" data-a="wipe">🗑️ پاک کردن همه‌ی داده‌ها</button>
   <p class="mut">نسخه‌ی ${fa(APP_VER)} · تصویر: ${IMAGE_MODEL} · متن: ${TEXT_MODEL} · گویندگی: ${TTS_MODEL} · ${fa(Styles.all().length)} سبک</p><p class="mut">ساخته‌ی سید صبا میری · viroai.ir · اینستاگرام viromedia404 · ۰۹۱۲۰۳۴۹۸۹۳ · تلگرام viroaihub</p>`);UI.storage()},
  async storage(){const b=$("#sto");if(!b)return;const e=await Store.estimate(),B=Bridge.st,tf=t=>t?new Date(t).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}):"هنوز نه";
   b.innerHTML=`<div class="sbox"><b>🧩 ذخیره‌ی دائمی با اکستنشن</b>${B.on?`<div class="mut">✅ وصل است (اکستنشن نسخه‌ی ${fa(B.ver||"؟")}) — هر تغییر خودکار در اکستنشن ذخیره می‌شود</div><div class="mut">آخرین ذخیره: ${tf(B.last)} · در صف: ${fa(B.pending)}</div>${B.err?`<div class="mut" style="color:#ff8a8a">⚠️ ${esc(B.err)}</div>`:""}<div class="row" style="margin-top:8px"><button class="btn sm pri" data-a="bsync">🔄 همگام‌سازی کامل الان</button></div>`:`<div class="mut">${B.err?"⚠️ "+esc(B.err):"اکستنشن پیدا نشد؛ داده‌ها فقط تا بستن Canvas می‌مانند. قبل از بستن «دانلود پشتیبان کامل» را بزن، یا برنامه را از اکستنشن یا جعبه‌ابزار باز کن."}</div>`}</div>
