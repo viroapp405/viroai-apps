@@ -1,0 +1,1063 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ویدسو موشن صبا</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&family=Lalezar&family=Noto+Naskh+Arabic:wght@400;700&family=Markazi+Text:wght@400;700&family=Mirza:wght@400;700&family=Harmattan:wght@400;700&display=swap">
+<style>
+:root{--bg:#07051a;--card:#110c27;--neon:#a874ff;--neon2:#7d6aff;--btxt:#100426;--line:color-mix(in srgb,var(--neon) 26%,transparent);--soft:color-mix(in srgb,var(--neon) 12%,transparent);--txt:color-mix(in srgb,var(--neon) 8%,#f4f2fb);--mut:color-mix(in srgb,var(--neon) 18%,#9a96ad)}
+*{box-sizing:border-box}
+body{margin:0;font-family:Vazirmatn,Tahoma,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;background-image:radial-gradient(900px 600px at 85% -10%,color-mix(in srgb,var(--neon) 22%,transparent),transparent 70%),radial-gradient(700px 500px at 0% 110%,color-mix(in srgb,var(--neon2) 14%,transparent),transparent 70%);background-attachment:fixed}
+button,input,select,textarea{font:inherit;color:inherit}
+h3{margin:0 0 8px}h4{margin:16px 0 8px}
+.card{background:color-mix(in srgb,var(--card) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;padding:18px;box-shadow:0 0 32px color-mix(in srgb,var(--neon) 10%,transparent);margin-bottom:16px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--soft);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;text-decoration:none}
+.btn:hover{border-color:var(--neon)}.btn:disabled{opacity:.5;cursor:wait}
+.pri{background:linear-gradient(135deg,var(--neon),var(--neon2));color:var(--btxt);border:0;font-weight:700;box-shadow:0 0 18px color-mix(in srgb,var(--neon) 40%,transparent)}
+.big{min-height:56px;font-size:1.1rem;width:100%}
+.sm{padding:0 12px;font-size:.82rem;min-height:38px}
+.ic{width:40px;padding:0;min-height:40px}
+.danger{border-color:#ff5a6c;color:#ff8a9a}
+input,select,textarea{width:100%;min-height:44px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:14px;padding:10px 14px;outline:0}
+select option{background:#15102b}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--neon)}
+input[type=checkbox],input[type=range]{width:auto;min-height:0;vertical-align:middle;accent-color:var(--neon)}
+label{display:block;margin:12px 0 6px;color:var(--mut);font-size:.9rem}
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:10px 16px;flex-wrap:wrap;background:color-mix(in srgb,var(--bg) 75%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.logo{font-weight:800;font-size:1.15rem;background:linear-gradient(90deg,var(--neon),var(--neon2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.3);flex-wrap:wrap}
+.seg button{min-height:40px;padding:0 14px;border-radius:999px;border:0;background:none;cursor:pointer}
+.seg .on{background:linear-gradient(135deg,var(--neon),var(--neon2));color:var(--btxt);font-weight:700}
+.sp{flex:1}
+main{max-width:1320px;margin:auto;padding:16px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:800px){.g2,.g3{grid-template-columns:1fr}.top{padding:8px}}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{min-height:38px;padding:4px 12px;border-radius:999px;border:1px solid var(--line);background:rgba(0,0,0,.25);cursor:pointer;font-size:.85rem}
+.chip.on{background:var(--neon);color:var(--btxt);font-weight:700}
+.mut{color:var(--mut);font-size:.85rem}
+.hide{display:none!important}
+.step{display:inline-flex;width:30px;height:30px;border-radius:50%;align-items:center;justify-content:center;background:linear-gradient(135deg,var(--neon),var(--neon2));color:var(--btxt);font-weight:800;margin-inline-end:6px}
+.modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:12px}
+.modal>.card{width:min(980px,100%);max-height:94vh;overflow:auto;margin:0;position:relative}
+.x{position:absolute;top:10px;left:10px;width:44px;padding:0}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:90;background:var(--card);border:1px solid var(--neon);border-radius:16px;padding:12px 18px;max-width:92vw;box-shadow:0 0 24px color-mix(in srgb,var(--neon) 40%,transparent)}
+.okb{background:#1f6f43;color:#eafff2;border-radius:999px;padding:0 14px;font-size:.82rem;font-weight:700;cursor:pointer;border:0;min-height:36px}
+.warn{background:#f6c94e;color:#231a02;border-radius:999px;padding:0 14px;font-size:.82rem;font-weight:700;cursor:pointer;border:0;min-height:36px}
+#brB{max-width:42vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.banner{background:#3a0d18;border:1px solid #ff5a6c;border-radius:18px;padding:12px;margin-bottom:14px}
+.sbox{border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0}
+.cre{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;align-items:center;padding:18px 14px 26px;margin-top:10px;border-top:1px solid var(--line);color:var(--mut);font-size:.85rem}.cre b{color:var(--txt)}.cre a{color:var(--neon);text-decoration:none}.cre a:hover{text-decoration:underline}
+pre{white-space:pre-wrap;direction:ltr;text-align:left;font-size:.78rem;background:rgba(0,0,0,.4);padding:12px;border-radius:14px;max-height:300px;overflow:auto}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var(--mut)}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.th{min-height:64px;border-radius:16px;border:2px solid;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff}
+.th i{width:36px;height:12px;border-radius:9px}.th.on{outline:3px solid #fff}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media(max-width:900px){.g4{grid-template-columns:1fr 1fr}}
+.g4s{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:700px){.g4s{grid-template-columns:1fr 1fr}}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px;margin-top:8px}
+.sty{border:1px solid var(--line);border-radius:16px;padding:10px 12px;cursor:pointer;background:rgba(0,0,0,.25);text-align:right;min-height:64px}
+.sty b{display:block}.sty small{color:var(--mut);font-size:.75rem;display:block}
+.sty.on{border-color:var(--neon);box-shadow:0 0 0 2px var(--neon);background:var(--soft)}
+.refs{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.refs .rf{position:relative;width:84px;height:84px;border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.refs .rf img{width:100%;height:100%;object-fit:cover}
+.refs .rf button{position:absolute;top:2px;left:2px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;cursor:pointer}
+.log{font-size:.82rem;color:var(--mut);max-height:160px;overflow:auto;margin-top:8px;line-height:1.9}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tagk{font-size:.72rem;border-radius:999px;padding:1px 8px;background:var(--soft);border:1px solid var(--line);font-weight:400}
+.scn{display:grid;grid-template-columns:minmax(220px,360px) 1fr;gap:14px;align-items:start;border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+@media(max-width:900px){.scn{grid-template-columns:1fr}}
+.simg{position:relative;border-radius:12px;overflow:hidden;background:#000;display:flex;align-items:center;justify-content:center;color:#fff;width:100%}
+.simg img{width:100%;height:100%;object-fit:cover;display:block}
+.fbox{position:absolute;border:2px dashed #2ee59d;border-radius:6px;box-shadow:0 0 0 2000px rgba(0,0,0,.12);pointer-events:none}
+.scn textarea{min-height:70px}
+.cp{display:flex;gap:8px;align-items:flex-start}.cp input,.cp textarea{flex:1}
+.sprev{width:100%;max-height:340px;object-fit:contain;border-radius:12px;background:#000;margin-top:10px;display:block}
+.thumb{max-width:100%;max-height:360px;border-radius:12px;margin-top:10px;display:block}
+.chars{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px}
+.chr{border:1px solid var(--line);border-radius:14px;padding:8px 10px;background:rgba(0,0,0,.2)}.chr textarea{min-height:56px;font-size:.8rem;margin:6px 0}
+.cref{width:54px;height:54px;border-radius:10px;object-fit:cover;border:1px solid var(--line)}
+.player{display:flex;flex-direction:column;align-items:center;gap:10px}
+.player canvas{max-width:100%;max-height:70vh;border-radius:14px;background:#111;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.pbar2{width:100%;max-width:820px;height:8px;border-radius:9px;background:rgba(255,255,255,.1);overflow:hidden;cursor:pointer}.pbar2 i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--neon),var(--neon2))}
+.pmod .card{max-width:1100px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.cc{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:rgba(0,0,0,.25)}
+.cc .th2{aspect-ratio:16/9;background:#000 center/cover no-repeat}.cc .b{padding:10px}.cc h4{margin:0 0 4px}
+input[type=color]{padding:2px 6px;min-height:40px;height:40px}
+.temod .card{max-width:1200px}
+.te{display:grid;grid-template-columns:minmax(280px,560px) 1fr;gap:14px;align-items:start}
+@media(max-width:900px){.te{grid-template-columns:1fr}}
+.tecam{position:sticky;top:0}.tecam canvas{width:100%;border-radius:10px;touch-action:none;cursor:move;background:#111}
+.tel{max-height:70vh;overflow:auto}
+.tep{border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:10px;background:rgba(0,0,0,.2)}
+.tew{width:100%;height:56px;display:block;direction:ltr;border-radius:8px;background:rgba(0,0,0,.35);cursor:pointer;touch-action:none}
+.ter{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px;border-radius:10px;margin-top:4px;cursor:pointer;font-size:.82rem}
+.ter.on{background:var(--soft);box-shadow:0 0 0 1px var(--neon)}.ter .tt{flex:1 1 200px}.ter input{width:66px;min-height:30px;font-size:.8rem;padding:2px 6px}
+
+</style>
+</head>
+<body>
+<div id="bootErr" style="display:none;position:fixed;z-index:99999;inset:auto 10px 10px 10px;background:#3a0b1e;color:#ffd7e3;border:1px solid #ff5c8a;border-radius:12px;padding:10px 14px;font:13px/1.8 Tahoma,sans-serif;direction:rtl;white-space:pre-wrap;max-height:40vh;overflow:auto"></div>
+<script>(function(){var n=0;function show(m){var b=document.getElementById("bootErr");if(!b||n>6)return;n++;b.style.display="block";b.textContent+=(b.textContent?"\n":"")+"⚠️ خطای برنامه (برای صبا/هارک بفرست): "+m}
+window.addEventListener("error",function(e){show((e.message||"error")+" | خط "+(e.lineno||"?")+":"+(e.colno||"?"))});
+window.addEventListener("unhandledrejection",function(e){var r=e.reason;show("Promise: "+(r&&(r.stack||r.message)||r))});
+window.addEventListener("load",function(){setTimeout(function(){if(!window.__ready&&!window.__booted)show("کد اصلی اجرا نشد؛ احتمالاً جمینی کد را ناقص نوشته یا تغییر داده. آخر کد باید با تگ پایان html تمام شود.")},8000)})})();</script>
+<header class="top">
+ <span class="logo">🎬 ویدسو موشن صبا</span>
+ <nav class="seg" id="tabs"><button class="on" data-a="tab" data-v="make">ساخت ویدیو</button><button data-a="tab" data-v="ed">ویرایش، صدا و زیرنویس</button><button data-a="tab" data-v="list">ویدیوهای من</button></nav>
+ <span class="sp"></span>
+ <button class="warn hide" id="brB" data-a="settings" title="وضعیت ذخیره‌ی دائمی"></button>
+ <button class="warn hide" id="tmpB" data-a="settings" title="داده‌ها ممکن است پاک شوند">ذخیره موقت</button>
+ <button class="btn" data-a="about" aria-label="درباره‌ی سازنده" title="درباره‌ی سازنده" style="width:44px;padding:0">ℹ️</button>
+ <a class="btn" href="https://smiri.netlify.app/" target="_blank" rel="noopener" title="حمایت مالی از اپ‌های رایگان" style="background:linear-gradient(135deg,#16a34a,#2ee59d);color:#04140c;border-color:transparent;font-weight:700;text-decoration:none;white-space:nowrap">💚 حمایت</a><button class="btn" data-a="settings" aria-label="تنظیمات" style="width:44px;padding:0">⚙️</button>
+</header>
+<main>
+<div class="banner hide" id="banner"><b>داده‌ها پاک شده‌اند؛ از پشتیبان زیپ بازگردانی کن</b><div class="row" style="margin-top:8px"><button class="btn sm" data-a="zipIn">♻️ بازگردانی از پشتیبان</button><button class="btn sm" data-a="banX">بستن</button></div></div>
+<section id="t-make"><div id="mk"></div></section>
+<section id="t-ed" class="hide"><div id="ed"></div></section>
+<section id="t-list" class="hide"><div class="card"><div class="row"><h3 style="margin:0">📚 ویدیوهای من</h3></div><div class="cgrid" id="plist" style="margin-top:12px"></div></div></section>
+<footer class="cre"><span>ساخته‌ی <b>سید صبا میری</b></span>·<a href="https://viroai.ir" target="_blank" rel="noopener">viroai.ir</a>·<a href="https://instagram.com/viromedia404" target="_blank" rel="noopener" dir="ltr">Instagram: viromedia404</a>·<a href="https://smiri.netlify.app/" target="_blank" rel="noopener">💚 حمایت مالی</a>·<a href="tel:+989120349893" dir="ltr">۰۹۱۲۰۳۴۹۸۹۳</a>·<span>تلگرام: <a href="https://t.me/viroaihub" target="_blank" rel="noopener" dir="ltr">Telegram: viroaihub</a></span></footer>
+</main>
+<script>
+// Canvas (free, no key) allows only these models. With the user's own API key, newer models unlock.
+const CANVAS_MODELS={image:"gemini-nano-banana-3",text:"gemini-2.5-flash",tts:"gemini-2.5-flash-preview-tts"};
+const KEY_TEXT_MODELS=["gemini-3.5-flash-lite","gemini-3.5-flash","gemini-3.8-flash"];
+const KEY_TTS_MODELS=["gemini-3.8-flash-tts","gemini-3.8-flash-lite-tts"];
+const KeyCfg=(()=>{const L=k=>{try{return localStorage.getItem("sabaKey."+k)||""}catch(e){return""}};
+ return{key:L("key"),text:L("text")||KEY_TEXT_MODELS[0],tts:L("tts")||KEY_TTS_MODELS[0],
+ save(k,v){try{localStorage.removeItem("sabaVidso.imgNoKey")}catch(e){}this[k]=String(v||"").trim();try{this[k]?localStorage.setItem("sabaKey."+k,this[k]):localStorage.removeItem("sabaKey."+k)}catch(e){}KeyCfg.apply();const n=document.getElementById("keyNote");if(n)n.textContent=KeyCfg.note()},
+ apply(){IMAGE_MODEL=CANVAS_MODELS.image;TEXT_MODEL=this.key?this.text:CANVAS_MODELS.text;TTS_MODEL=this.key?this.tts:CANVAS_MODELS.tts},
+ note(){return this.key?`✅ کلید شخصی فعال است · متن: ${TEXT_MODEL} · گویندگی: ${TTS_MODEL}`:"بدون کلید: مدل‌های رایگان Canvas استفاده می‌شوند"},
+ html(){const o=(a,v)=>a.map(m=>`<option ${m==v?"selected":""}>${m}</option>`).join("");return`<h4>🔑 کلید API شخصی (اختیاری)</h4><p class="mut">اگر کلید Gemini API خودت را بزنی، مدل‌های جدیدتر متن و صدای طبیعی‌تر 3.8 باز می‌شوند (هزینه‌اش با حساب خودت است). کلید فقط در همین مرورگر می‌ماند و جایی فرستاده نمی‌شود جز گوگل. خالی بگذاری، برنامه رایگان با Canvas کار می‌کند.</p><input type="password" dir="ltr" placeholder="AIza..." value="${this.key.replace(/"/g,"&quot;")}" oninput="KeyCfg.save('key',this.value)" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px"><div class="row" style="margin-top:8px;gap:8px;display:flex;flex-wrap:wrap"><label class="mut">متن <select dir="ltr" onchange="KeyCfg.save('text',this.value)">${o(KEY_TEXT_MODELS,this.text)}</select></label><label class="mut">گویندگی <select dir="ltr" onchange="KeyCfg.save('tts',this.value)">${o(KEY_TTS_MODELS,this.tts)}</select></label></div><p class="mut" id="keyNote">${this.note()}</p>`}}})();
+let IMAGE_MODEL,TEXT_MODEL,TTS_MODEL;KeyCfg.apply();
+const apiKey="";
+const UITHEMES=[["زمرد","#040c09","#0a1813","#2ee59d","#14c4b0","#02170f"],["بنفش","#07051a","#110c27","#a874ff","#7d6aff","#100426"],["فیروزه‌ای","#030c11","#091921","#25d9f2","#2fd6a8","#021c24"],["آبی","#050a18","#0c142e","#5592ff","#7d6cff","#030b22"],["صورتی","#0f0517","#1b0b24","#ff57da","#b763ff","#2a0422"],["نارنجی","#100a04","#1e140a","#ffa83d","#ff7040","#271302"],["قرمز","#110508","#200c11","#ff5a6c","#ff8a4f","#2a0409"],["طلایی","#0d0b05","#1b170b","#f6c94e","#e9a23b","#231a02"]];
+// utils
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const fa=s=>String(s??"").replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]);
+const faNum=s=>String(s??"").replace(/(\d)\.(\d)/g,"$1٫$2").replace(/\d/g,d=>"۰۱۲۳۴۵۶۷۸۹"[d]).replace(/%/g,"٪");
+const enNum=s=>String(s??"").replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/٫/g,".");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid=p=>p+"-"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const clone=o=>JSON.parse(JSON.stringify(o));
+// deep copy that keeps Blob objects (for undo + duplicate)
+const dcopy=v=>v instanceof Blob||v==null||typeof v!="object"?v:Array.isArray(v)?v.map(dcopy):Object.fromEntries(Object.entries(v).map(([k,x])=>[k,dcopy(x)]));
+const U=new WeakMap(),url=b=>{if(!b)return"";let u=U.get(b);if(!u){u=URL.createObjectURL(b);U.set(b,u)}return u};
+const fmtB=n=>n>=1073741824?fa((n/1073741824).toFixed(1)).replace(".","٫")+" گیگ":fa(Math.max(0,Math.round(n/1048576)))+" مگ";
+const fdate=t=>{try{return new Date(t).toLocaleDateString("fa-IR")+" · "+new Date(t).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit"})}catch{return fa(new Date(t).toISOString().slice(0,10))}};
+const txt=el=>String(el.innerText!=null?el.innerText:el.textContent||"");
+const fdur=s=>fa(Math.floor(s/60))+":"+fa(String(Math.round(s%60)).padStart(2,"0"));
+function toast(m,t=4000){const d=document.createElement("div");d.className="toast";d.textContent=m;document.body.append(d);setTimeout(()=>d.remove(),t)}
+function modal(html,cls=""){const m=document.createElement("div");m.className="modal "+cls;m.innerHTML=`<div class="card"><button class="btn x" data-a="close" aria-label="بستن">✕</button>${html}</div>`;m.onclick=e=>{if(e.target===m)m.remove()};document.body.append(m);return m}
+function ask(msg){return new Promise(ok=>{const m=modal(`<h3>تأیید</h3><p>${esc(msg)}</p><div class="row"><button class="btn pri" id="cy">بله</button><button class="btn" id="cn">انصراف</button></div>`);$("#cy",m).onclick=()=>{m.remove();ok(true)};$("#cn",m).onclick=()=>{m.remove();ok(false)}})}
+function dl(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+const blobToB64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]||"");r.onerror=()=>no(r.error);r.readAsDataURL(b)});
+const b64ToBlob=(d,t)=>{const s=atob(d),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return new Blob([a],{type:t})};
+const blobAB=b=>b.arrayBuffer?b.arrayBuffer():new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=()=>no(r.error);r.readAsArrayBuffer(b)});
+const loadImg=src=>new Promise((ok,no)=>{const i=new Image(),t=setTimeout(()=>no(new Error("timeout")),15000);i.onload=()=>{clearTimeout(t);ok(i)};i.onerror=()=>{clearTimeout(t);no(new Error("img"))};i.src=src});
+const abortErr=()=>{const e=new Error("لغو شد");e.name="AbortError";return e};
+const sleep=(ms,sig)=>new Promise((ok,no)=>{if(sig&&sig.aborted)return no(abortErr());const t=setTimeout(ok,ms);sig&&sig.addEventListener("abort",()=>{clearTimeout(t);no(abortErr())},{once:true})});
+const pick=accept=>new Promise(ok=>{const i=document.createElement("input");i.type="file";i.accept=accept;i.onchange=()=>ok(i.files[0]||null);i.click()});
+const cBlob=(c,type,q)=>new Promise(ok=>{try{c.toBlob(b=>ok(b),type,q)}catch{ok(null)}});
+async function drawable(b){const u=URL.createObjectURL(b);try{const i=await loadImg(u);const W=i.naturalWidth||i.width,H=i.naturalHeight||i.height;return W&&H?{i,W,H}:null}catch{return null}finally{setTimeout(()=>URL.revokeObjectURL(u),1000)}}
+async function convert(b,type,maxSide){const d=await drawable(b);if(!d)return null;const s=maxSide?Math.min(1,maxSide/Math.max(d.W,d.H)):1,c=document.createElement("canvas");c.width=Math.round(d.W*s);c.height=Math.round(d.H*s);const x=c.getContext&&c.getContext("2d");if(!x)return null;x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(d.i,0,0,c.width,c.height);return cBlob(c,type,.92)}
+async function toRef(b){try{const j=await convert(b,"image/jpeg",1600);if(j)return{mimeType:"image/jpeg",data:await blobToB64(j)}}catch{}return{mimeType:b.type||"image/png",data:await blobToB64(b)}}
+function parseJ(t){t=String(t).replace(/```(?:json)?/gi,"").trim();try{return JSON.parse(t)}catch{}const a=t.search(/[\[{]/),z=Math.max(t.lastIndexOf("]"),t.lastIndexOf("}"));if(a<0||z<a)throw new Error("پاسخ مدل JSON معتبر نبود");return JSON.parse(t.slice(a,z+1))}
+const hexRgb=h=>{h=String(h||"#000").replace("#","");if(h.length==3)h=h.split("").map(c=>c+c).join("");const n=parseInt(h.slice(0,6),16)||0;return[n>>16&255,n>>8&255,n&255]};
+const rgba=(h,a)=>{if(/^rgba?\(/.test(h))return h;const[r,g,b]=hexRgb(h);return`rgba(${r},${g},${b},${a})`};
+const lum=h=>{const[r,g,b]=hexRgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)});return .2126*r+.7152*g+.0722*b};
+const firstColor=css=>{const m=String(css).match(/#[0-9a-f]{6}\b|#[0-9a-f]{3}\b/gi);return m?m[m.length-1]:"#000000"};
+
+// ---------- audio helpers ----------
+const Audio16={
+ // raw 16-bit PCM (little endian) → WAV blob
+ wav(pcm,rate=24000,ch=1){const len=pcm.byteLength,b=new ArrayBuffer(44+len),v=new DataView(b),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
+  w(0,"RIFF");v.setUint32(4,36+len,true);w(8,"WAVE");w(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,rate,true);v.setUint32(28,rate*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);w(36,"data");v.setUint32(40,len,true);
+  new Uint8Array(b,44).set(new Uint8Array(pcm.buffer||pcm,pcm.byteOffset||0,len));return new Blob([b],{type:"audio/wav"})},
+ rate(mime){const m=String(mime||"").match(/rate=(\d+)/);return m?+m[1]:24000},
+ // seconds of a 16-bit mono WAV
+ dur(blob,rate=24000){return blob?Math.max(0,(blob.size-44)/(rate*2)):0},
+ // join several 16-bit mono WAVs (same rate) with a short pause
+ async join(blobs,rate=24000,gap=.6){const parts=[];for(const b of blobs){parts.push(new Uint8Array((await blobAB(b)).slice(44)));parts.push(new Uint8Array(Math.round(rate*gap)*2))}
+  const n=parts.reduce((a,p)=>a+p.length,0),all=new Uint8Array(n);let o=0;for(const p of parts){all.set(p,o);o+=p.length}return this.wav(all,rate)},
+ // split one long narration WAV into n parts at the pauses between sections.
+ // weights = expected share of each part (e.g. text length); cuts go to the longest silences near the expected spots.
+ async split(blob,n,weights,rate=24000){const pcm=new Int16Array((await blobAB(blob)).slice(44));if(n<=1)return[Audio16.wav(new Uint8Array(pcm.buffer),rate)];
+  const F=Math.round(rate*.02),nf=Math.floor(pcm.length/F),rms=new Float32Array(nf);
+  for(let f=0;f<nf;f++){let q=0;for(let i=f*F;i<(f+1)*F;i++)q+=pcm[i]*pcm[i];rms[f]=Math.sqrt(q/F)}
+  const sorted=[...rms].sort((a,b)=>a-b),thr=Math.max(120,sorted[Math.floor(nf*.95)]*.06);
+  const sil=[];let st=-1;for(let f=0;f<=nf;f++){const q=f<nf&&rms[f]<thr;if(q&&st<0)st=f;if(!q&&st>=0){if(f-st>=10)sil.push({a:st,b:f,len:f-st,c:(st+f)/2});st=-1}}
+  const W=(weights&&weights.length==n?weights:Array(n).fill(1)).map(x=>Math.max(1,x)),tot=W.reduce((a,b)=>a+b,0);
+  const cuts=[];let prev=0,acc=0;
+  for(let k=0;k<n-1;k++){acc+=W[k];const e=nf*acc/tot,left=n-1-k,maxPos=nf-left*10;let best=null,bs=-1e9;
+   for(const x of sil){if(x.c<=prev+10||x.c>maxPos)continue;const sc=x.len*2-Math.abs(x.c-e)*.12;if(sc>bs){bs=sc;best=x}}
+   const c=best?Math.round(best.c):Math.round(Math.min(Math.max(e,prev+10),maxPos));cuts.push(c);prev=c}
+  const bounds=[0,...cuts,nf],out=[],pad=Math.round(.25*rate/F);
+  for(let k=0;k<n;k++){let a=bounds[k],b=bounds[k+1];while(a<b&&rms[a]<thr)a++;while(b>a&&rms[b-1]<thr)b--;
+   a=Math.max(bounds[k],a-pad);b=Math.min(bounds[k+1],b+pad);if(b<=a){a=bounds[k];b=bounds[k+1]}
+   out.push(Audio16.wav(new Uint8Array(pcm.slice(a*F,b*F).buffer),rate))}
+  return out},
+ // any recorded audio → 16 kHz mono WAV (Gemini accepts WAV; MediaRecorder gives webm/opus)
+ async toWav16(blob){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;try{const ctx=new AC(),buf=await ctx.decodeAudioData(await blobAB(blob));ctx.close&&ctx.close();
+  const r=16000,n=Math.floor(buf.duration*r),src=buf.getChannelData(0),k=buf.sampleRate/r,out=new Int16Array(n);
+  for(let i=0;i<n;i++){let s=0,c=0;const a=Math.floor(i*k),z=Math.min(src.length,Math.floor((i+1)*k)||a+1);for(let j=a;j<z;j++){s+=src[j];c++}const x=Math.max(-1,Math.min(1,c?s/c:0));out[i]=x<0?x*32768:x*32767}
+  return this.wav(new Uint8Array(out.buffer),r)}catch{return null}}
+};
+
+// Store: the only module that touches IndexedDB / localStorage
+const Store=(()=>{const N="saba-vidso",SS=["kv","projects"],QUIET=["meta"];let db,subs=[],tm;
+ const ls=(k,v)=>{try{k="sabaVidso."+k;if(v===undefined)return localStorage.getItem(k);v===null?localStorage.removeItem(k):localStorage.setItem(k,v)}catch{return null}};
+ const open=()=>db?Promise.resolve(db):new Promise((ok,no)=>{const r=indexedDB.open(N,1);r.onupgradeneeded=()=>SS.forEach(s=>r.result.objectStoreNames.contains(s)||r.result.createObjectStore(s,{keyPath:s=="kv"?"k":"id"}));r.onsuccess=()=>{db=r.result;ok(db)};r.onerror=()=>no(r.error)});
+ const run=(s,m,f)=>open().then(d=>new Promise((ok,no)=>{const t=d.transaction(s,m),q=f(t.objectStore(s));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=()=>no(t.error)}));
+ const changed=(s,k)=>{if(s=="kv"&&QUIET.includes(k))return;clearTimeout(tm);tm=setTimeout(async()=>{const t=Date.now();await run("kv","readwrite",o=>o.put({k:"meta",v:{lastSave:t}}));ls("lastSave",t);subs.forEach(f=>f())},1000)};
+ return{SS,
+  get:async(s,k)=>{const r=await run(s,"readonly",o=>o.get(k));return s=="kv"?r&&r.v:r},
+  set:async(s,v,k)=>{if(s=="kv"&&k=="uitheme")ls("uitheme",v);await run(s,"readwrite",o=>o.put(s=="kv"?{k,v}:v));changed(s,k)},
+  list:s=>run(s,"readonly",o=>o.getAll()),
+  delete:async(s,k)=>{await run(s,"readwrite",o=>o.delete(k));changed(s,k)},
+  clear:async()=>{const d=await open();await new Promise(ok=>{const t=d.transaction(SS,"readwrite");SS.forEach(s=>t.objectStore(s).clear());t.oncomplete=ok});["uitheme","lastSave"].forEach(k=>ls(k,null))},
+  fastTheme:()=>ls("uitheme"),lastSaveLS:()=>ls("lastSave"),onChange:f=>subs.push(f),
+  persist:async()=>{try{const s=navigator.storage;if(!s||!s.persist)return false;return(s.persisted&&await s.persisted())||await s.persist()}catch{return false}},
+  estimate:async()=>{try{return await navigator.storage.estimate()}catch{return null}}
+ }})();
+
+// zip backup: one JSON per store, every Blob (at any depth) saved as a file under files/
+const EXT={"image/png":"png","image/jpeg":"jpg","image/webp":"webp","audio/wav":"wav","font/ttf":"ttf","font/otf":"otf","font/woff":"woff","font/woff2":"woff2"};
+const Backup={
+ async pack(v,f,st){if(v instanceof Blob){const p=`files/${++st.n}.${EXT[v.type]||"bin"}`;f[p]=v;return{__file:p,t:v.type||""}}
+  if(Array.isArray(v)){const a=[];for(const x of v)a.push(await this.pack(x,f,st));return a}
+  if(v&&typeof v=="object"){const o={};for(const k in v)o[k]=await this.pack(v[k],f,st);return o}return v},
+ async unpack(v,get){if(Array.isArray(v)){const a=[];for(const x of v)a.push(await this.unpack(x,get));return a}
+  if(v&&typeof v=="object"){if(typeof v.__file=="string"){const b=await get(v.__file);return b?new Blob([b],{type:v.t||""}):null}const o={};for(const k in v)o[k]=await this.unpack(v[k],get);return o}return v},
+ async dump(){const f={},st={n:0},kv={};for(const r of await Store.list("kv"))if(r.k!="meta")kv[r.k]=r.v;f["kv.json"]=JSON.stringify({format:"vidso-kv-v1",kv:await this.pack(kv,f,st)});
+  for(const s of["projects"])f[s+".json"]=JSON.stringify({format:`vidso-${s}-v1`,items:await this.pack(await Store.list(s),f,st)});return f},
+ async load(get){let n=0;const kt=await get("kv.json");if(kt){const j=JSON.parse(kt),kv=await this.unpack(j.kv||{},get);for(const k in kv){await Store.set("kv",kv[k],k);n++}}
+  for(const s of["projects"]){const t=await get(s+".json");if(!t)continue;const j=JSON.parse(t);for(const o of await this.unpack(j.items||[],get)){if(o&&o.id!=null){await Store.set(s,o);n++}}}return n},
+ async jz(){if(window.JSZip)return JSZip;await Lazy.js("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js","JSZip");if(!window.JSZip)throw new Error("بارگیری JSZip ممکن نشد");return JSZip},
+ async zipOut(){try{const Z=await this.jz(),z=new Z(),f=await this.dump();for(const n in f)z.file(n,f[n]);dl(await z.generateAsync({type:"blob"}),"saba-vidso-backup-"+new Date().toISOString().slice(0,10)+".zip");toast("پشتیبان کامل دانلود شد")}catch(e){toast("خطا در ساخت پشتیبان: "+e.message)}},
+ async zipIn(){const file=await pick(".zip");if(!file)return;try{const Z=await this.jz(),z=await Z.loadAsync(file);const n=await this.load(async p=>{const e=z.file(p);return e?e.async(p.endsWith(".json")?"string":"blob"):null});await App.reload();$("#banner").classList.add("hide");toast(`${fa(n)} مورد از پشتیبان بازگردانی شد`)}catch(e){toast("فایل پشتیبان معتبر نیست: "+e.message)}}
+};
+
+// lazy loading of CDN scripts / stylesheets
+const Lazy={done:{},
+ js(src,g){if(g&&window[g])return Promise.resolve();if(this.done[src])return this.done[src];return this.done[src]=new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.onload=ok;s.onerror=()=>{delete this.done[src];no(new Error("بارگیری کتابخانه ممکن نشد: "+src.split("/").pop()))};document.head.append(s)})},
+ css(href){if(this.done[href])return;this.done[href]=1;const l=document.createElement("link");l.rel="stylesheet";l.href=href;document.head.append(l)}
+};
+
+// Bridge: optional storage in the Chrome extension (chrome.storage.local), which survives closing Gemini Canvas.
+// Protocol: window.postMessage({__sabaBridge:1,dir:"req",app:"saba-vidso",id,op,...}) answered by the extension's content script with dir:"res".
+// The bridge is the source of truth on load; every IndexedDB write is mirrored to it (debounced, batched).
+const Bridge=(()=>{const NS="__sabaBridge",APP="saba-vidso",SS=Store.SS,SKIP=["meta"],CH=8e6,P=new Map(),dirty=new Map();
+ let tm=0,busy=null,mute=0,seq=0,raw=null,lastToast=0,retry=0;
+ const st={on:false,checked:false,ver:"",last:0,pending:0,err:"",restored:0,synced:0};
+ window.addEventListener("message",e=>{const d=e.data;if(e.source!==window||!d||typeof d!="object"||d[NS]!==1||d.dir!=="res"||d.app!==APP)return;const p=P.get(d.id);if(!p)return;P.delete(d.id);clearTimeout(p.t);
+  d.ok?p.ok(d):p.no(Object.assign(new Error(d.error||"bridge error"),{quota:!!d.quota,invalidated:!!d.invalidated}))});
+ const call=(op,o={},ms=60000)=>new Promise((ok,no)=>{const id="b"+(++seq)+"-"+Date.now().toString(36);P.set(id,{ok,no,t:setTimeout(()=>{P.delete(id);no(Object.assign(new Error("timeout"),{timeout:true}))},ms)});
+  window.postMessage({[NS]:1,dir:"req",app:APP,id,op,...o},"*")});
+ const b64ToAB=d=>{const s=atob(d||""),a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);return a.buffer};
+ // JSON-safe encoding: Blob → {__sb:"blob"}, ArrayBuffer/TypedArray → {__sb:"ab"}; functions and class instances are dropped
+ async function enc(v){if(v==null||typeof v=="string"||typeof v=="boolean")return v;if(typeof v=="number")return isFinite(v)?v:null;if(typeof v!="object")return undefined;
+  if(v instanceof Blob)return{__sb:"blob",t:v.type||"",d:v.size?await blobToB64(v):""};
+  if(v instanceof ArrayBuffer||ArrayBuffer.isView(v)){const b=new Blob([v]);return{__sb:"ab",d:b.size?await blobToB64(b):""}}
+  if(Array.isArray(v)){const a=[];for(const x of v){const y=await enc(x);a.push(y===undefined?null:y)}return a}
+  const p=Object.getPrototypeOf(v);if(p!==Object.prototype&&p!==null)return undefined;
+  const o={};for(const k of Object.keys(v)){const y=await enc(v[k]);if(y!==undefined)o[k]=y}return o}
+ function dec(v){if(Array.isArray(v))return v.map(dec);if(!v||typeof v!="object")return v;if(v.__sb=="blob")return b64ToBlob(v.d||"",v.t||"");if(v.__sb=="ab")return b64ToAB(v.d);
+  const o={};for(const k of Object.keys(v))o[k]=dec(v[k]);return o}
+ function msg(e){return e.quota?"فضای ذخیره‌ی اکستنشن پر است؛ چند کار قدیمی را پاک کن و «همگام‌سازی کامل الان» را بزن، یا پشتیبان زیپ بگیر":
+  e.invalidated?"اکستنشن دوباره بارگذاری شده؛ این پنجره را ببند و برنامه را از آیکون اکستنشن دوباره باز کن":
+  e.timeout?"اکستنشن پاسخ نداد؛ تغییرات هنوز در اکستنشن ذخیره نشده‌اند":"خطا در ذخیره در اکستنشن: "+e.message}
+ function fail(e,silent){st.err=msg(e);if(!silent&&Date.now()-lastToast>20000){lastToast=Date.now();toast("⚠️ "+st.err,8000)}
+  if(!e.quota&&!e.invalidated&&dirty.size){clearTimeout(retry);retry=setTimeout(()=>flush(),15000)}refresh()}
+ const refresh=()=>{st.pending=dirty.size;try{UI.status()}catch{}};
+ function mark(s,k,op){if(!st.on||mute||k==null||(s=="kv"&&SKIP.includes(k)))return;dirty.set(JSON.stringify([s,k]),[s,k,op]);st.pending=dirty.size;clearTimeout(tm);tm=setTimeout(()=>flush(),500)}
+ async function sendAll(sets,dels,full){let a=[],size=0,n=0;const go=async()=>{if(!a.length)return;await call("batch",{sets:a,dels:[],full});n+=a.length;a=[];size=0};
+  for(const x of sets){a.push([x[0],x[1],x[2]]);size+=x[3];if(size>CH)await go()}await go();if(dels.length||full)await call("batch",{sets:[],dels,full});return n}
+ async function flush(){clearTimeout(tm);if(!st.on||!dirty.size)return;if(busy){await busy.catch(()=>{});return flush()}
+  busy=(async()=>{const items=[...dirty.values()];dirty.clear();const sets=[],dels=[];
+   try{for(const[s,k,op]of items){if(!op){dels.push([s,k]);continue}const v=await Store.get(s,k);if(v===undefined){dels.push([s,k]);continue}const e=await enc(v);if(e===undefined)continue;sets.push([s,k,e,JSON.stringify(e).length])}
+    await sendAll(sets,dels,false);st.last=Date.now();st.err=""}
+   catch(e){for(const[s,k,op]of items){const id=JSON.stringify([s,k]);dirty.has(id)||dirty.set(id,[s,k,op])}fail(e)}})();
+  try{await busy}finally{busy=null;refresh()}}
+ // the whole IndexedDB → extension (also removes extension entries that no longer exist here)
+ async function full(user){if(!st.on)return -1;clearTimeout(tm);if(busy)await busy.catch(()=>{});dirty.clear();
+  try{const sets=[],have=new Set();for(const s of SS)for(const r of await Store.list(s)){const k=s=="kv"?r.k:r.id;if(k==null||(s=="kv"&&SKIP.includes(k)))continue;const e=await enc(s=="kv"?r.v:r);if(e===undefined)continue;have.add(JSON.stringify([s,k]));sets.push([s,k,e,JSON.stringify(e).length])}
+   const ks=(await call("list",{},60000)).keys||[],dels=ks.filter(p=>!have.has(JSON.stringify(p)));
+   const n=await sendAll(sets,dels,true);st.last=st.synced=Date.now();st.err="";refresh();if(user)toast(`همگام‌سازی کامل شد: ${fa(n)} مورد در اکستنشن ذخیره شد`);return n}
+  catch(e){fail(e,!user);if(user)toast("⚠️ همگام‌سازی کامل ناموفق: "+st.err,8000);return -1}}
+ async function restore(){const r=await call("getAll",{},180000),items=(r.items||[]).filter(x=>Array.isArray(x)&&SS.includes(x[0]));if(!items.length)return 0;
+  mute++;
+  try{await raw.clear();for(const[s,k,v]of items){const x=dec(v);if(s=="kv")await raw.set("kv",x,k);else if(x&&typeof x=="object"&&x.id!=null)await raw.set(s,x)}}
+  finally{mute--}return items.length}
+ function patch(){if(raw)return;raw={set:Store.set,delete:Store.delete,clear:Store.clear};
+  Store.set=async(s,v,k)=>{await raw.set(s,v,k);mark(s,s=="kv"?k:v&&v.id,1)};
+  Store.delete=async(s,k)=>{await raw.delete(s,k);mark(s,k,0)};
+  Store.clear=async()=>{await raw.clear();if(!st.on||mute)return;clearTimeout(tm);dirty.clear();try{await call("clear");st.last=Date.now()}catch(e){fail(e)}}}
+ async function init(){for(let i=0;i<4&&!st.on;i++){try{const r=await call("ping",{},200);st.ver=r.version||"";st.on=true}catch{}}st.checked=true;if(!st.on)return false;patch();
+  try{st.restored=await restore();if(!st.restored)await full(false);st.last=Date.now()}
+  catch(e){st.on=false;st.err="بازیابی از اکستنشن ناموفق بود ("+msg(e)+")؛ داده‌های اکستنشن دست نخورده ماندند. صفحه را دوباره باز کن";toast("⚠️ "+st.err,9000)}
+  return st.on}
+ const save=()=>{if(dirty.size)flush()};window.addEventListener("pagehide",save);document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")save()});
+ return{st,init,flush,full,call,enc,dec}})();
+
+// ---------- Gemini API (one model per job, no fallback chain) ----------
+async function callApi(model,body,sig,onStatus,tries=3){
+ for(let a=0;;a++){let r;
+  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${IMAGE_MODELS.includes(model)?apiKey:(KeyCfg.key||apiKey)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:sig})}
+  catch(e){if(e.name=="AbortError")throw abortErr();throw new Error("خطای شبکه: "+e.message)}
+  if(r.ok)return r.json();
+  let m="";try{const j=await r.json();m=j.error&&j.error.message||JSON.stringify(j)}catch{m=r.statusText||""}
+  if((r.status==429||r.status>=500)&&a<tries){onStatus&&onStatus(`خطای ${fa(r.status)} — تلاش دوباره ${fa(a+1)} از ${fa(tries)} تا ۱۵ ثانیه‌ی دیگر…`);await sleep(15000,sig);continue}
+  throw Object.assign(new Error(`خطای API (کد ${fa(r.status)}): ${m}`),{status:r.status})}}
+const parts=(prompt,refs=[])=>[{text:prompt},...refs.map(r=>({inlineData:{mimeType:r.mimeType,data:r.data}}))];
+// Image models in order: when the first hits its limit (429) or is refused, switch automatically to the next.
+const IMAGE_MODELS=["gemini-nano-banana-3","gemini-3.1-flash-image","gemini-nano-banana-2.1","gemini-2.5-flash-image"];
+// remembers the model that last worked in this Canvas; failing models are skipped for 10 min
+const ImgPick={bad:{},LS(k,v){try{if(v===undefined)return localStorage.getItem("sabaVidso."+k)||"";v?localStorage.setItem("sabaVidso."+k,v):localStorage.removeItem("sabaVidso."+k)}catch(e){return""}},
+ get useKey(){return this.LS("imgUseKey")=="1"},set useKey(v){this.LS("imgUseKey",v?"1":"")},get fixed(){return this.LS("imgFixed")},set fixed(v){this.LS("imgFixed",v)},
+ html(){return`<h4>🎨 مدل ساخت تصویر</h4><p class="mut">تصویرها با سرویس خود جمینی (Canvas) ساخته می‌شوند. اگر مدلی خطا داد یا سهمیه‌اش تمام شد، مدل دیگری انتخاب کن.</p><select dir="ltr" onchange="ImgPick.fixed=this.value;ImgPick.bad={};toast('مدل تصویر: '+(this.value||'خودکار'))"><option value="" ${this.fixed?"":"selected"}>خودکار (به ترتیب امتحان می‌کند)</option>${IMAGE_MODELS.map(m=>`<option ${m==this.fixed?"selected":""}>${m}</option>`).join("")}</select>`},get ok(){try{return localStorage.getItem("sabaVidso.imgModel")||""}catch(e){return""}},set ok(v){try{localStorage.setItem("sabaVidso.imgModel",v)}catch(e){}},
+ order(){const now=Date.now(),f=this.fixed,a=[...IMAGE_MODELS].sort((x,y)=>(y==this.ok)-(x==this.ok)).sort((x,y)=>(y==f)-(x==f));const live=a.filter(m=>!(this.bad[m]>now));return live.length?live:a}};
+async function genImage(prompt,refs,sig,onStatus,ar="16:9"){
+ const mk=withAR=>({contents:[{role:"user",parts:parts(prompt,refs)}],generationConfig:withAR?{responseModalities:["IMAGE"],imageConfig:{aspectRatio:ar}}:{responseModalities:["TEXT","IMAGE"]}});
+ let errs=[];
+ for(let round=0;round<3;round++){
+ const L=round?[...IMAGE_MODELS].sort((x,y)=>(y==ImgPick.ok)-(x==ImgPick.ok)).sort((x,y)=>(y==ImgPick.fixed)-(x==ImgPick.fixed)):ImgPick.order();if(round){const q=errs.some(e=>/429|RESOURCE_EXHAUSTED|quota/i.test(e)),w=q?round*45:round*20;onStatus&&onStatus(q?`سهمیه‌ی دقیقه‌ای ساخت تصویر پر شده (۴۲۹) — ${fa(w)} ثانیه صبر و تلاش دوباره (${fa(round)} از ۲)…`:`سرورهای تصویر گوگل شلوغ‌اند (۵۰۳) — ${fa(w)} ثانیه صبر و تلاش دوباره (${fa(round)} از ۲)…`);await sleep(w*1000,sig);errs=[]}
+ for(let i=0;i<L.length;i++){const m=L[i];
+  for(const withAR of[true,false]){
+   try{const j=await callApi(m,mk(withAR),sig,onStatus,i==L.length-1?2:0);const c=j.candidates&&j.candidates[0],ps=c&&c.content&&c.content.parts||[],p=ps.find(p=>p.inlineData);
+    if(!p){const t=ps.map(p=>p.text).filter(Boolean).join(" ");throw Object.assign(new Error("تصویر برنگشت"+(c&&c.finishReason?` (${c.finishReason})`:"")+(j.promptFeedback&&j.promptFeedback.blockReason?` (مسدود: ${j.promptFeedback.blockReason})`:"")+(t?" — "+t.slice(0,120):"")),{noimg:1})}
+    ImgPick.ok=m;IMAGE_MODEL=m;return b64ToBlob(p.inlineData.data,p.inlineData.mimeType||"image/png")}
+   catch(e){if(e.name=="AbortError")throw e;if(withAR&&e.status==400)continue; // retry once without imageConfig
+    errs.push(`${m}: ${e.status?"خطای "+e.status:""} ${e.message||""}`.trim());if(!e.noimg)ImgPick.bad[m]=Date.now()+10*60*1000;break}}
+  if(i<L.length-1)onStatus&&onStatus(`مدل ${m} جواب نداد — امتحان ${L[i+1]}…`)}
+ if(!errs.some(e=>/خطای (5|۵|429|۴۲۹)|503|500|429|overload|UNAVAILABLE|RESOURCE_EXHAUSTED/i.test(e)))break}
+ const q=errs.some(e=>/429|۴۲۹|RESOURCE_EXHAUSTED|quota/i.test(e));
+ throw new Error((q?"سهمیه‌ی ساخت تصویر گوگل فعلاً تمام شده (۴۲۹). چند دقیقه صبر کن و «کشیدن دوباره»ی همین صفحه را بزن؛ کارهای قبلی ذخیره‌اند. اگر باز تکرار شد، سهمیه‌ی روزانه پر شده ؛ از ⚙️ مدل تصویر دیگری انتخاب کن یا فردا دوباره امتحان کن.\n\n":"")+"هیچ مدل تصویری جواب نداد:\n"+errs.join("\n"))}
+async function genText(prompt,refs=[],o={},sig){const json=o.json!==false,body={contents:[{role:"user",parts:parts(prompt,refs)}]};
+ if(o.search)body.tools=[{google_search:{}}];else if(json)body.generationConfig={responseMimeType:"application/json"};
+ const j=await callApi(TEXT_MODEL,body,sig,o.onStatus,o.tries),c=j.candidates&&j.candidates[0],t=(c&&c.content&&c.content.parts||[]).map(p=>p.text||"").join("");
+ if(!t)throw new Error("پاسخ مدل متنی خالی بود"+(c&&c.finishReason?` (${c.finishReason})`:""));
+ if(o.raw)return{text:t,meta:c.groundingMetadata||null};return json?parseJ(t):t}
+// Persian text-to-speech → WAV blob
+async function genSpeech(text,voice,style,sig,onStatus){
+ const j=await callApi(TTS_MODEL,{contents:[{role:"user",parts:[{text:`${style}:\n${text}`}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}},sig,onStatus);
+ const c=j.candidates&&j.candidates[0],p=(c&&c.content&&c.content.parts||[]).find(p=>p.inlineData);
+ if(!p)throw new Error("مدل گویندگی صدا برنگرداند"+(c&&c.finishReason?` (${c.finishReason})`:""));
+ const mt=p.inlineData.mimeType||"",raw=b64ToBlob(p.inlineData.data,mt);
+ if(/wav/i.test(mt))return raw;const rate=Audio16.rate(mt);return Audio16.wav(new Uint8Array(await blobAB(raw)),rate)}
+// speech-to-text with the text model (audio in, Persian transcript out)
+async function transcribe(blob,sig){let b=blob;if(!/wav|mp3|mpeg|aiff|aac|ogg|flac/i.test(blob.type||"")){const w=await Audio16.toWav16(blob);if(w)b=w}
+ if(b.size>19e6)throw new Error("فایل صوتی خیلی بزرگ است (حداکثر حدود ۱۰ دقیقه)");
+ const mt=(b.type||"audio/wav").split(";")[0].replace("audio/x-wav","audio/wav").replace("audio/mp3","audio/mpeg");
+ const t=await genText(`Transcribe this audio exactly as spoken. The speaker talks in Persian (Farsi) and may use some English words or brand names. Write the Persian in standard modern Persian script with correct spelling, half-spaces (ZWNJ) and punctuation; keep English terms in Latin letters. Return ONLY the transcript text, with no comments, no quotes and no timestamps. If nothing is said, return an empty line.`,[{mimeType:mt,data:await blobToB64(b)}],{json:false},sig);
+ return String(t).trim()}
+
+// =================== ویدسو موشن صبا — any-type YouTube video maker (one image per scene) ===================
+const APP_VER="1.0.0";
+let IMG_GAP=6000,TTS_GAP=2500; // pauses between requests (per-minute quotas)
+const VOICES=[["Charon","کارون · مرد، آگاه و گرم"],["Orus","اوروس · مرد، محکم"],["Iapetus","یاپتوس · مرد، شفاف"],["Algieba","الجیبا · مرد، صاف"],["Fenrir","فنریر · مرد، پرشور"],["Puck","پاک · مرد، شاد"],["Sulafat","سولافات · زن، گرم"],["Kore","کوره · زن، محکم"],["Aoede","آئوده · زن، روشن"],["Leda","لدا · زن، جوان"],["Achernar","آخرنار · زن، نرم"],["Zephyr","زفیر · زن، روشن"]];
+const AUDS={kid:["کودک ۶ تا ۹ سال","young children aged 6-9: very simple words, short sentences, warm and playful, nothing scary"],school:["نوجوان و دبستانی","kids and teens aged 9-15: clear, curious, a bit witty"],adult:["بزرگسال","adults: engaging, intelligent, a little suspense"],all:["همه‌ی سنین","a general audience of all ages: engaging, clear, family friendly"]};
+const CASUAL="Speak casual, everyday spoken Tehrani Persian, relaxed and flowing, exactly like telling a story to a friend face to face. Never sound like reading a book or giving a speech. Natural rhythm and intonation, no stiff pauses inside sentences";
+const NSTYLES=[["story","قصه‌گوی گرم","a warm, captivating storyteller, like a popular Persian YouTube narrator"],["mystery","مرموز و آرام","a calm, low, mysterious narrator who builds suspense with soft pauses"],["doc","مستند جذاب","an enthusiastic documentary narrator who makes facts exciting"],["epic","حماسی","a deep, dramatic narrator for history and epic tales"],["kids","مهربان کودکانه","a kind, cheerful storyteller for small children"]];
+const GENRES=[
+ {id:"science",name:"🔬 علمی",style:"cinematic",nst:"doc",amb:"drone",ex:"سیاه‌چاله‌ها چطور به وجود میان؟",w:"an educational science video: accurate facts, simple explanations, surprising details, a clear takeaway at the end"},
+ {id:"history",name:"🏛️ تاریخی",style:"engraving",nst:"epic",amb:"wind",ex:"ماجرای ساخت تخت جمشید",w:"a history video: correct dates, names and events, told as a gripping story; say when historians disagree"},
+ {id:"mystery",name:"👁️ مرموز و ماورایی",style:"noir",nst:"mystery",amb:"drone",ex:"راز کشتی ارواح مری سلست",w:"a mystery / paranormal / unexplained-events video: tell the known facts accurately, build suspense, present the main theories fairly, and say clearly what is still unknown; never present a theory as proven"},
+ {id:"fiction",name:"📖 داستانی",style:"rembrandt",nst:"story",amb:"sea",ex:"ماهیگیر پیر و مروارید سیاه",w:"a short fiction story with a strong beginning, rising tension, a turning point and a satisfying ending"},
+ {id:"serial",name:"🎞️ سریالی",style:"rembrandt",nst:"story",amb:"sea",ex:"سفر آرش به شهر گمشده (قسمت ۱)",w:"one episode of a serial story: hook in the first line, consistent characters, end on a cliffhanger and say «ادامه دارد…»"},
+ {id:"kids",name:"🧸 کودک",style:"watercolor",nst:"kids",amb:"none",ex:"خرگوش کوچولو که از تاریکی می‌ترسید",w:"a gentle story or lesson for small children: simple words, kindness, a little humor, a happy ending and a soft moral"}];
+const NOTEXT="Single full-frame illustration filling the whole image. Absolutely no text, letters, captions, subtitles, logos, borders or watermark.";
+// style packs: image style + look (grade, grain, vignette, flicker) + default transitions, subtitle style, ambience, title font
+const STYLES=[
+ {id:"rembrandt",name_fa:"رامبراندی (کیاروسکورو رنگ‌روغن)",group:"پایه",en:"Rembrandt-style chiaroscuro oil painting, dramatic single warm light source, deep velvety shadows, rich umber, ochre and gold palette, visible brush strokes and canvas texture, museum masterpiece",fx:{filter:"contrast(1.08) saturate(0.95)",tint:"#ffb35c",tintA:.07,grain:.5,vig:.6,flick:.35},trans:["black","flash","burn","dissolve"],sub:{preset:"twofont",font:"Vazirmatn",kfont:"Lalezar",color:"#ffffff",kcolor:"#ffc85a"},amb:"sea",tfont:"Lalezar",tcolor:"#ffd696"},
+ {id:"engraving",name_fa:"تاریخی (حکاکی سپیا / نقاشی قدیمی)",group:"پایه",en:"19th-century historical engraving combined with an aged oil painting, sepia and faded umber tones, fine cross-hatching, old paper texture, antique book illustration",fx:{filter:"sepia(0.55) contrast(1.1) saturate(0.9)",tint:"#d9a066",tintA:.06,grain:.7,vig:.65,flick:.5},trans:["dissolve","black","burn"],sub:{preset:"band",font:"Noto Naskh Arabic",kfont:"Markazi Text",color:"#f2e6cc",kcolor:"#ffcf7a"},amb:"wind",tfont:"Markazi Text",tcolor:"#f3dfb0"},
+ {id:"noir",name_fa:"مرموز تاریک (نوآر ماورایی)",group:"پایه",en:"dark mysterious noir illustration, cold blue-green moonlight, drifting fog, deep black shadows, eerie paranormal atmosphere, cinematic composition, subtle film grain",fx:{filter:"contrast(1.15) saturate(0.7) brightness(0.95)",tint:"#3f7f8f",tintA:.1,grain:.6,vig:.75,flick:.5},trans:["glitch","black","whip","dissolve"],sub:{preset:"glow",font:"Markazi Text",kfont:"Mirza",color:"#f5e2b8",kcolor:"#ffab3d"},amb:"drone",tfont:"Mirza",tcolor:"#ffc46b"},
+ {id:"cinematic",name_fa:"سینمایی واقع‌گرا",group:"پایه",en:"cinematic photorealistic film still, anamorphic lens, natural dramatic lighting, shallow depth of field, professional color grading, highly detailed",fx:{filter:"contrast(1.05) saturate(1.05)",tint:"#2a6f8f",tintA:.04,grain:.25,vig:.4,flick:0},trans:["dissolve","whip","zoom","black"],sub:{preset:"classic",font:"Vazirmatn",kfont:"Lalezar",color:"#ffffff",kcolor:"#ffd43b"},amb:"none",tfont:"Vazirmatn",tcolor:"#ffffff"},
+ {id:"comicbook",name_fa:"کمیک بوک",group:"پایه",en:"modern comic book illustration, bold black ink outlines, halftone dot shading, vivid saturated colors, dynamic camera angle, no speech balloons",fx:{filter:"saturate(1.15) contrast(1.05)",grain:.1,vig:.25,flick:0},trans:["whip","zoom","flash"],sub:{preset:"twofont",font:"Vazirmatn",kfont:"Lalezar",color:"#ffffff",kcolor:"#ffe600"},amb:"none",tfont:"Lalezar",tcolor:"#ffe600"},
+ {id:"watercolor",name_fa:"آبرنگ کودکانه",group:"پایه",en:"soft children's picture-book watercolor illustration, cute rounded characters with big eyes, gentle pastel colors, paper texture, warm and cozy",fx:{filter:"saturate(1.05) brightness(1.03)",grain:.1,vig:.15,flick:0},trans:["dissolve","zoom"],sub:{preset:"karaoke",font:"Vazirmatn",kfont:"Lalezar",color:"#ffffff",kcolor:"#ffd43b"},amb:"none",tfont:"Lalezar",tcolor:"#fff2a8"},
+ {id:"anime",name_fa:"انیمه",group:"پایه",en:"high-quality Japanese anime film still, detailed painted backgrounds, soft cel shading, cinematic lighting, expressive characters",fx:{filter:"saturate(1.1) contrast(1.03)",grain:.1,vig:.3,flick:0},trans:["whip","flash","dissolve"],sub:{preset:"classic",font:"Vazirmatn",kfont:"Lalezar",color:"#ffffff",kcolor:"#7fe3ff"},amb:"none",tfont:"Lalezar",tcolor:"#ffffff"},
+ {id:"cartoon3d",name_fa:"کارتون سه‌بعدی",group:"پایه",en:"3D animated feature film style, cute stylized characters, soft global illumination, vibrant colors, polished family animation look",fx:{filter:"saturate(1.08)",grain:.05,vig:.2,flick:0},trans:["zoom","dissolve","whip"],sub:{preset:"karaoke",font:"Vazirmatn",kfont:"Lalezar",color:"#ffffff",kcolor:"#ffd43b"},amb:"none",tfont:"Lalezar",tcolor:"#ffffff"}];
+const TRANS=[["cut","برش ساده"],["black","محو در سیاهی"],["flash","فلش طلایی"],["whip","حرکت سریع (Whip)"],["burn","نشت نور / سوختگی فیلم"],["dissolve","حل شدن (Dissolve)"],["zoom","زوم عبوری"],["glitch","گلیچ (مرموز)"]];
+const TRD={cut:0,black:1,flash:.9,whip:.6,burn:1,dissolve:1,zoom:.7,glitch:.6};
+const MOVES=[["zoom_in","زوم به سوژه"],["zoom_out","زوم به بیرون"],["pan_left","حرکت به چپ"],["pan_right","حرکت به راست"],["pan_up","حرکت به بالا"],["pan_down","حرکت به پایین"],["reveal","از نزدیک به کل صحنه (۳ نقطه)"],["still","تقریباً ثابت"]];
+const SUBP=[["classic","کلاسیک یوتیوب (سفید با دورخط)"],["twofont","دو فونتی (کلمه‌ی کلیدی رنگی)"],["band","سینمایی با نوار تیره"],["glow","مرموز طلایی درخشان"],["karaoke","کارائوکه (کلمه به کلمه)"]];
+const FONTS=[["Vazirmatn","وزیرمتن",800],["Lalezar","لاله‌زار",400],["Noto Naskh Arabic","نوتو نسخ",700],["Markazi Text","مرکزی",700],["Mirza","میرزا",700],["Harmattan","هارماتان",700]];
+const AMB=[["none","بدون صدای محیط"],["sea","دریا و باد"],["wind","باد"],["rain","باران"],["drone","صدای بم مرموز"]];
+const ARS=[["16:9","افقی ۱۶:۹ (یوتیوب)"],["9:16","عمودی ۹:۱۶ (شورتس، ریلز)"],["1:1","مربع ۱:۱"]];
+const fw=f=>(FONTS.find(x=>x[0]==f)||FONTS[0])[2];
+const fnt=(f,sz,w)=>`${w||fw(f)} ${Math.round(sz)}px "${f}", Vazirmatn, Tahoma, sans-serif`;
+
+// ---------- styles (built-in + imported packs in kv "styles") ----------
+const PACK_FORMAT="vidso-style-pack-v1";
+const Styles={user:[],
+ all(){return[...STYLES,...this.user]},get(id){return this.all().find(s=>s.id==id)||STYLES[0]},
+ async load(){this.user=(await Store.get("kv","styles"))||[]},
+ norm(s){const b=STYLES[0],fx=Object.assign({},{filter:"none",grain:.2,vig:.4,flick:0},s.fx||{}),sub=Object.assign({},b.sub,s.sub||{});
+  return{id:s.id?("u-"+String(s.id).replace(/^u-/,"")):uid("u"),name_fa:String(s.name_fa||s.name),group:String(s.group||"پک‌های من"),en:String(s.en),fx,trans:(Array.isArray(s.trans)?s.trans:[]).filter(t=>TRD[t]!=null).slice(0,6).concat(Array.isArray(s.trans)&&s.trans.some(t=>TRD[t]!=null)?[]:["dissolve"]),sub,amb:AMB.some(a=>a[0]==s.amb)?s.amb:"none",tfont:FONTS.some(f=>f[0]==s.tfont)?s.tfont:"Vazirmatn",tcolor:s.tcolor||"#ffffff"}},
+ async imp(){const f=await pick(".json,application/json");if(!f)return;try{const j=JSON.parse(await f.text()),a=Array.isArray(j)?j:(j.styles||[]);let n=0;
+  for(const s of a){if(!s||!s.en||!(s.name_fa||s.name))continue;const o=this.norm(s);this.user=this.user.filter(x=>x.id!=o.id);this.user.push(o);n++}
+  if(!n)throw new Error("هیچ سبک معتبری در فایل نبود");await Store.set("kv",this.user,"styles");Make.render();Ed.render();toast(`${fa(n)} سبک از پک اضافه شد`)}catch(e){toast("فایل پک معتبر نیست: "+e.message)}},
+ sample(){const s=STYLES[0];dl(new Blob([JSON.stringify({format:PACK_FORMAT,name:"نمونه‌ی پک سبک",styles:[{...s,id:"my-style-1",name_fa:"سبک نمونه‌ی من",group:"پک‌های من"}]},null,1)],{type:"application/json"}),"vidso-style-pack-sample.json")},
+ async del(id){this.user=this.user.filter(s=>s.id!=id);await Store.set("kv",this.user,"styles");Make.render()}
+};
+
+// ---------- camera: keyframes {cx,cy,w} in image fractions (w = view width / image width) ----------
+const Cam={
+ ARn(p){return p.ar=="9:16"?9/16:p.ar=="1:1"?1:16/9},
+ iar(p,s){return s.w&&s.h?s.w/s.h:this.ARn(p)},
+ wmax(p,s){return Math.min(1,this.ARn(p)/this.iar(p,s))},
+ h(p,s,w){return w*this.iar(p,s)/this.ARn(p)},
+ clamp(p,s,v){const wm=this.wmax(p,s),w=Math.max(.1,Math.min(wm,+v.w||wm)),h=this.h(p,s,w),c=(x,a,b)=>a>b?(a+b)/2:Math.max(a,Math.min(b,x));return{cx:c(+v.cx,w/2,1-w/2),cy:c(+v.cy,h/2,1-h/2),w}},
+ fitBox(p,s,b,m=1.5){const wm=this.wmax(p,s),bw=(b[2]-b[0])*m,bh=(b[3]-b[1])*m,w=Math.max(bw,bh*this.ARn(p)/this.iar(p,s));return this.clamp(p,s,{cx:(b[0]+b[2])/2,cy:(b[1]+b[3])/2,w:Math.max(wm*.42,Math.min(wm*.8,w))})},
+ box(s){const b=s.cam&&(s.cam.det||s.cam.box);return Array.isArray(b)&&b.length==4&&b[2]>b[0]&&b[3]>b[1]?b:[.3,.25,.7,.75]},
+ auto(p,s){const wm=this.wmax(p,s),B=this.box(s),bc=[(B[0]+B[2])/2,(B[1]+B[3])/2],full=this.clamp(p,s,{cx:.5,cy:.5,w:wm*.98}),tight=this.fitBox(p,s,B),mv=(s.cam&&s.cam.move)||"zoom_in";
+  const C=v=>this.clamp(p,s,v);
+  if(mv=="zoom_out")return[tight,full];
+  if(mv=="reveal")return[C({...tight,w:tight.w*.9}),C({cx:(tight.cx+.5)/2,cy:(tight.cy+.5)/2,w:(tight.w+wm)/2}),full];
+  if(mv=="still")return[C({...full,w:wm*.92}),C({cx:full.cx+(bc[0]-.5)*.05,cy:full.cy+(bc[1]-.5)*.05,w:wm*.86})];
+  if(/pan_(left|right)/.test(mv)){const w=this.iar(p,s)>this.ARn(p)*1.15?wm:Math.max(wm*.62,Math.min(wm*.8,tight.w)),L=w/2,R=1-w/2,cy=bc[1];
+   let a=mv=="pan_left"?R:L,b=Math.max(L,Math.min(R,bc[0]));if(Math.abs(a-b)<.12)b=mv=="pan_left"?L:R;return[C({cx:a,cy,w}),C({cx:b,cy,w:w*.96})]}
+  if(/pan_(up|down)/.test(mv)){const w=Math.max(wm*.62,Math.min(wm*.8,tight.w)),hh=this.h(p,s,w),T=hh/2,Bt=1-hh/2,cx=bc[0];
+   let a=mv=="pan_up"?Bt:T,b=Math.max(T,Math.min(Bt,bc[1]));if(Math.abs(a-b)<.1)b=mv=="pan_up"?T:Bt;return[C({cx,cy:a,w}),C({cx,cy:b,w:w*.96})]}
+  return[full,tight]},
+ keys(p,s){return s.camMode=="manual"&&Array.isArray(s.keys)&&s.keys.length>=2?s.keys.map(k=>this.clamp(p,s,k)):this.auto(p,s)},
+ ease:u=>u*u*(3-2*u),
+ at(K,u){u=this.ease(Math.max(0,Math.min(1,u)));const n=K.length-1,seg=Math.min(Math.floor(u*n),n-1),v0=u*n-seg,v=n>1?this.ease(v0):v0,a=K[seg],b=K[seg+1];
+  return{cx:a.cx+(b.cx-a.cx)*v,cy:a.cy+(b.cy-a.cy)*v,w:Math.exp(Math.log(a.w)+(Math.log(b.w)-Math.log(a.w))*v)}}
+};
+
+// ---------- subtitles: cues follow each scene's narration audio ----------
+const Subs={
+ def(st){return Object.assign({on:true,size:1,pos:"bottom"},clone(st.sub))},
+ norm:w=>String(w).replace(/[«»"'!؟?.،,:;…ـ()\[\]\-]/g,"").replace(/[يى]/g,"ی").replace(/ك/g,"ک").replace(/\u200c/g,"").trim(),
+ chunks(text,max){const sents=String(text||"").replace(/\s+/g," ").trim().split(/(?<=[.!؟?…؛:،,])\s+/).filter(Boolean),out=[];
+  for(const s of sents){const w=s.split(" ");if(w.length<=max){out.push(w);continue}const n=Math.ceil(w.length/max),per=Math.ceil(w.length/n);for(let i=0;i<w.length;i+=per)out.push(w.slice(i,i+per))}
+  const m=[];for(const c of out){const l=m[m.length-1];if(l&&(c.length<3||l.length<3)&&l.length+c.length<=max+2)l.push(...c);else m.push([...c])}return m},
+ mark(words,kws){const K=(kws||[]).map(k=>String(k).split(/\s+/).map(this.norm).filter(Boolean)).filter(a=>a.length),N=words.map(w=>this.norm(w)),f=words.map(()=>false);
+  for(const k of K)for(let i=0;i+k.length<=N.length;i++){let ok=true;for(let j=0;j<k.length;j++)if(N[i+j]!=k[j]&&!(N[i+j].startsWith(k[j])&&N[i+j].length-k[j].length<=3)){ok=false;break}if(ok)for(let j=0;j<k.length;j++)f[i+j]=true}return f},
+ cues(p,s,a0,dur){const max=p.ar=="16:9"?9:6,C=this.chunks(s.narr,max),tot=C.reduce((a,c)=>a+c.join("").length,0)||1;let t=a0;
+  return C.map(c=>{const d=dur*c.join("").length/tot,o={t0:t,t1:t+d,words:c,kw:this.mark(c,s.kw),text:c.join(" ")};t+=d;return o})},
+ // draw one cue; t = current time (for karaoke)
+ draw(x,cue,t,W,H,cfg){if(!cue||!cfg||cfg.on===false)return;const pr=cfg.preset||"classic",two=pr=="twofont"||pr=="glow"||pr=="band";
+  const sz=Math.min(W,H)*(W<H?.052:.056)*(+cfg.size||1),ksz=sz*(cfg.kfont!=cfg.font?1.12:1.04);
+  x.save();x.direction="rtl";x.textAlign="right";x.textBaseline="middle";
+  const ws=cue.words.map((w,i)=>{const k=two&&cue.kw[i];const f=k?fnt(cfg.kfont,ksz):fnt(cfg.font,sz);x.font=f;return{w,k,f,wd:x.measureText(w).width}});
+  x.font=fnt(cfg.font,sz);const sp=x.measureText(" ").width*1.15||sz*.3,maxW=W*.86,lines=[];let cur=[],lw=0;
+  for(const q of ws){const add=(cur.length?sp:0)+q.wd;if(cur.length&&lw+add>maxW){lines.push({ws:cur,lw});cur=[];lw=0}lw+=(cur.length?sp:0)+q.wd;cur.push(q)}if(cur.length)lines.push({ws:cur,lw});
+  const lh=sz*1.55,tot=lines.length*lh,y0=cfg.pos=="top"?H*.09+lh/2:cfg.pos=="middle"?H/2-tot/2+lh/2:H*(W<H?.84:.9)-tot+lh/2;
+  // karaoke: index of the word being spoken
+  let ki=-1;if(pr=="karaoke"){const L=cue.words.map(w=>w.length),T=L.reduce((a,b)=>a+b,0)||1,u=(t-cue.t0)/Math.max(.01,cue.t1-cue.t0)*T;let acc=0;ki=L.length-1;for(let i=0;i<L.length;i++){acc+=L[i];if(acc>=u){ki=i;break}}}
+  if(pr=="band"){const bw=Math.max(...lines.map(l=>l.lw))+sz*1.4,bh=tot+sz*.6;x.fillStyle="rgba(0,0,0,.58)";x.beginPath();x.roundRect?x.roundRect(W/2-bw/2,y0-lh/2-sz*.3,bw,bh,sz*.4):x.rect(W/2-bw/2,y0-lh/2-sz*.3,bw,bh);x.fill()}
+  let gi=0;lines.forEach((l,li)=>{let X=W/2+l.lw/2;const Y=y0+li*lh;
+   for(const q of l.ws){const idx=gi++;x.font=q.f;let col=q.k?cfg.kcolor:cfg.color;if(pr=="karaoke"){col=idx<=ki?cfg.kcolor:cfg.color}
+    if(pr=="glow"){x.shadowColor=cfg.kcolor;x.shadowBlur=sz*.55;x.fillStyle=col;x.fillText(q.w,X,Y);x.fillText(q.w,X,Y);x.shadowBlur=0}
+    else if(pr!="band"){x.lineJoin="round";x.lineWidth=Math.max(3,sz*.15);x.strokeStyle="rgba(0,0,0,.92)";x.strokeText(q.w,X,Y)}
+    if(pr=="karaoke"&&idx==ki){x.save();x.shadowColor=cfg.kcolor;x.shadowBlur=sz*.35;x.fillStyle=col;x.fillText(q.w,X,Y);x.restore()}else{x.fillStyle=col;x.fillText(q.w,X,Y)}
+    X-=q.wd+sp}});
+  x.restore()},
+ srt(tl){const f=s=>{const ms=Math.max(0,Math.round(s*1000)),h=Math.floor(ms/3600000),m=Math.floor(ms/60000)%60,se=Math.floor(ms/1000)%60;return`${String(h).padStart(2,"0")}:${String(m).padStart(2,"0")}:${String(se).padStart(2,"0")},${String(ms%1000).padStart(3,"0")}`};
+  return tl.cues.map((c,i)=>`${i+1}\n${f(c.t0)} --> ${f(c.t1)}\n${c.text}\n`).join("\n")}
+};
+
+// ---------- timeline ----------
+const TL={
+ est:s=>Math.max(1.6,String(s.narr||"").length*.072),
+ build(p){const n=p.scenes.length,LEAD=p.tcard&&p.tcard.text?3.2:.8,ECARD=p.ecard&&p.ecard.text?3.4:1.6,sc=[],cues=[];let S=0;
+  const ov=i=>i<=0||i>=n?0:(TRD[p.scenes[i].trans]??1);
+  for(let i=0;i<n;i++){const s=p.scenes[i],o=ov(i),oN=i<n-1?ov(i+1):0,lead=i==0?LEAD:Math.max(o,.2)+.1,dur=s.audio&&s.dur?s.dur:this.est(s);
+   const d=lead+dur+.6+Math.max(0,+s.hold||0)+(i<n-1?oN:ECARD),a0=S+lead;sc.push({i,s,S,d,a0,dur,ov:o});cues.push(...Subs.cues(p,s,a0,dur));S=S+d-oN}
+  const last=sc[sc.length-1];return{sc,cues,dur:last?last.S+last.d:1,LEAD,ECARD}},
+ at(tl,t){const A=tl.sc.filter(x=>t>=x.S&&t<x.S+x.d);if(!A.length)A.push(t<=0?tl.sc[0]:tl.sc[tl.sc.length-1]);return A},
+ cue(tl,t){return tl.cues.find(c=>t>=c.t0&&t<c.t1)||null}
+};
+
+// ---------- renderer ----------
+const Rend={imgs:new Map(),noise:null,
+ async prep(p){const st=Styles.get(p.style),fs=new Set([p.subs.font,p.subs.kfont,st.tfont,p.tfont||st.tfont,"Vazirmatn"]);
+  try{await Promise.race([Promise.all([...fs].filter(Boolean).map(f=>document.fonts.load(fnt(f,40)))),sleep(4000)]);await Promise.race([document.fonts.ready,sleep(2000)])}catch{}
+  for(const s of p.scenes){if(s.img&&!this.imgs.has(s.img)){const d=await drawable(s.img);if(d)this.imgs.set(s.img,d.i)}}},
+ mkNoise(){if(this.noise)return this.noise;const a=[];for(let k=0;k<4;k++){const c=document.createElement("canvas");c.width=320;c.height=180;const x=c.getContext&&c.getContext("2d");if(!x)return this.noise=[];const d=x.createImageData(320,180);for(let i=0;i<d.data.length;i+=4){const v=128+(Math.random()-.5)*190;d.data[i]=d.data[i+1]=d.data[i+2]=v;d.data[i+3]=255}x.putImageData(d,0,0);a.push(c)}return this.noise=a},
+ // draw scene at local progress u with view transform options
+ scene(x,p,sc,t,W,H,o={}){const s=sc.s,im=s.img&&this.imgs.get(s.img);if(!im){x.fillStyle="#141018";x.fillRect(0,0,W,H);return}
+  const IW=s.w||im.naturalWidth||im.width,IH=s.h||im.naturalHeight||im.height,u=(t-sc.S)/sc.d;let v=Cam.at(Cam.keys(p,s),u);if(o.zoom)v={...v,w:v.w/o.zoom};
+  const h=Cam.h(p,s,v.w),sx=(v.cx-v.w/2)*IW,sy=(v.cy-h/2)*IH,st=Styles.get(p.style);
+  x.save();x.globalAlpha=o.alpha==null?1:o.alpha;if(st.fx.filter&&st.fx.filter!="none")x.filter=st.fx.filter;
+  if(o.blur){const n=6;x.globalAlpha=(o.alpha==null?1:o.alpha)/n*1.6;for(let k=0;k<n;k++)x.drawImage(im,sx,sy,v.w*IW,h*IH,(o.dx||0)+(k-n/2)*o.blur,0,W,H)}
+  else x.drawImage(im,sx,sy,v.w*IW,h*IH,o.dx||0,0,W,H);x.restore()},
+ draw(x,p,tl,t,W,H){const A=TL.at(tl,t),st=Styles.get(p.style);x.fillStyle="#000";x.fillRect(0,0,W,H);
+  if(A.length==1)this.scene(x,p,A[0],t,W,H);
+  else{const a=A[0],b=A[1],k=b.s.trans||"dissolve",q=Math.max(0,Math.min(1,(t-b.S)/Math.max(.01,b.ov))),e=Cam.ease(q);
+   if(k=="black"){if(q<.5){this.scene(x,p,a,t,W,H);x.fillStyle=`rgba(0,0,0,${Math.min(1,q*2)})`;x.fillRect(0,0,W,H)}else{this.scene(x,p,b,t,W,H);x.fillStyle=`rgba(0,0,0,${Math.max(0,2-q*2)})`;x.fillRect(0,0,W,H)}}
+   else if(k=="flash"){this.scene(x,p,a,t,W,H);this.scene(x,p,b,t,W,H,{alpha:e});const f=Math.pow(Math.sin(Math.PI*q),2);x.fillStyle=`rgba(255,214,150,${.85*f})`;x.fillRect(0,0,W,H)}
+   else if(k=="whip"){const bl=W*.012*Math.sin(Math.PI*q)*6;this.scene(x,p,a,t,W,H,{dx:-e*W*.45,blur:bl,alpha:1-e});this.scene(x,p,b,t,W,H,{dx:(1-e)*W*.45,blur:bl,alpha:Math.min(1,e*1.3)})}
+   else if(k=="burn"){this.scene(x,p,a,t,W,H);this.scene(x,p,b,t,W,H,{alpha:e});const f=Math.sin(Math.PI*q),cx=W*(1.2-1.4*q);x.save();x.globalCompositeOperation="screen";const g=x.createRadialGradient(cx,H*.45,0,cx,H*.45,W*.55);g.addColorStop(0,`rgba(255,170,70,${.95*f})`);g.addColorStop(.5,`rgba(255,90,30,${.5*f})`);g.addColorStop(1,"rgba(0,0,0,0)");x.fillStyle=g;x.fillRect(0,0,W,H);x.restore()}
+   else if(k=="zoom"){this.scene(x,p,a,t,W,H,{zoom:1+2*e,alpha:1});this.scene(x,p,b,t,W,H,{zoom:1+1.2*(1-e),alpha:e});x.fillStyle=`rgba(255,255,255,${.25*Math.sin(Math.PI*q)})`;x.fillRect(0,0,W,H)}
+   else if(k=="glitch"){const use=q<.5?a:b;this.scene(x,p,use,t,W,H);const im=use.s.img&&this.imgs.get(use.s.img),f=Math.sin(Math.PI*q);
+    if(im){const n=7;for(let i=0;i<n;i++){const y=Math.random()*H,h=H*(.02+Math.random()*.08),dx=(Math.random()-.5)*W*.12*f;x.drawImage(x.canvas,0,y,W,h,dx,y,W,h)}}
+    x.save();x.globalCompositeOperation="screen";x.fillStyle=`rgba(255,0,60,${.18*f})`;x.fillRect(W*.006*f,0,W,H);x.fillStyle=`rgba(0,220,255,${.15*f})`;x.fillRect(-W*.006*f,0,W,H);x.restore();
+    if(Math.random()<.35*f){x.fillStyle=`rgba(0,0,0,${.5*f})`;x.fillRect(0,0,W,H)}}
+   else if(k=="cut"){this.scene(x,p,b,t,W,H)}
+   else{this.scene(x,p,a,t,W,H);this.scene(x,p,b,t,W,H,{alpha:e})}}
+  this.fx(x,st.fx,t,W,H);
+  // title card
+  const tf=p.tfont||st.tfont,tc=st.tcolor||"#fff";
+  if(p.tcard&&p.tcard.text&&t<tl.LEAD+.4){const al=Math.min(1,Math.max(0,(t-.4)/.8))*Math.min(1,Math.max(0,(tl.LEAD+.4-t)/.7));this.card(x,p.tcard.text,p.tcard.sub,tf,tc,W,H,al,false)}
+  if(p.ecard&&p.ecard.text&&t>tl.dur-tl.ECARD+.4){const al=Math.min(1,(t-(tl.dur-tl.ECARD+.4))/.8);x.fillStyle=`rgba(0,0,0,${.6*al})`;x.fillRect(0,0,W,H);this.card(x,p.ecard.text,"",tf,tc,W,H,al,true)}
+  else if(p.subs.on!==false){Subs.draw(x,TL.cue(tl,t),t,W,H,p.subs)}
+  const fo=Math.min(1,t/.6,(tl.dur-t)/.8);if(fo<1){x.fillStyle=`rgba(0,0,0,${1-Math.max(0,fo)})`;x.fillRect(0,0,W,H)}},
+ fx(x,f,t,W,H){if(!f)return;
+  if(f.tint&&f.tintA){x.save();x.globalCompositeOperation="soft-light";x.fillStyle=rgba(f.tint,Math.min(1,f.tintA*3));x.fillRect(0,0,W,H);x.restore()}
+  if(f.vig>0){const k=`${W}x${H}x${f.vig}`;if(this.vk!=k){const g=x.createRadialGradient(W/2,H/2,Math.min(W,H)*.35,W/2,H/2,Math.hypot(W,H)*.55);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,`rgba(0,0,0,${Math.min(.95,f.vig*.9)})`);this.vg=g;this.vk=k}x.fillStyle=this.vg;x.fillRect(0,0,W,H)}
+  if(f.flick>0){const a=f.flick*(.035+.03*Math.sin(t*9.1)*Math.sin(t*3.7));if(a>0){x.fillStyle=`rgba(0,0,0,${a})`;x.fillRect(0,0,W,H)}}
+  if(f.grain>0){const N=this.mkNoise();if(N.length){x.save();x.globalCompositeOperation="overlay";x.globalAlpha=Math.min(.6,f.grain*.32);x.drawImage(N[Math.floor(t*24)%N.length],0,0,W,H);x.restore()}}},
+ wrap(x,txt,maxW){const words=String(txt).split(/\s+/),lines=[];let cur="";for(const w of words){const t=cur?cur+" "+w:w;if(x.measureText(t).width>maxW&&cur){lines.push(cur);cur=w}else cur=t}if(cur)lines.push(cur);return lines},
+ card(x,txt,sub,tf,tc,W,H,al,center){if(al<=0)return;x.save();x.globalAlpha=al;x.direction="rtl";x.textAlign="center";x.textBaseline="middle";const sz=Math.min(W,H)*(W<H?.085:.1);x.font=fnt(tf,sz);
+  const L=this.wrap(x,txt,W*.84).slice(0,3),lh=sz*1.35,y0=(center?H/2:H*(W<H?.62:.7))-(L.length-1)*lh/2;
+  x.shadowColor="rgba(0,0,0,.85)";x.shadowBlur=sz*.4;x.fillStyle=tc;L.forEach((l,i)=>x.fillText(l,W/2,y0+i*lh));
+  if(sub){x.font=fnt("Vazirmatn",sz*.42,600);x.fillStyle="rgba(240,232,214,.92)";x.fillText(sub,W/2,y0+(L.length-1)*lh+sz*1.05)}x.restore()}
+};
+
+// ---------- ambience bed (procedural, no files) + narration mix ----------
+const Amb={
+ fill(type,len,R,dur){const d=new Float32Array(len);if(type=="none"||!type)return d;let b=0,b2=0,lp=0,g=.5,gt=.5;const TAU=Math.PI*2;
+  for(let i=0;i<len;i++){const t=i/R,w=Math.random()*2-1;b=(b+.02*w)/1.02;b2=(b2+.05*w)/1.05;let v=0;
+   if(type=="sea"){const sw=.55+.45*Math.sin(TAU*t/7.3)*Math.sin(TAU*t/11.9+1);v=b*3.2*(.4+.6*sw)+b2*.6*(.5+.5*Math.sin(TAU*t/5.1))}
+   else if(type=="wind"){if(i%Math.round(R*.5)==0)gt=.25+Math.random()*.75;g+=(gt-g)*.00004;lp+=(w-lp)*(.02+g*.05);v=lp*1.4*g+b*1.5}
+   else if(type=="rain"){lp+=(w-lp)*.35;v=lp*.32;if(Math.random()<9/R)v+=(Math.random()*.6+.2)*(Math.random()<.5?-1:1)}
+   else if(type=="drone"){const l=.6+.4*Math.sin(TAU*t/9);v=(Math.sin(TAU*55*t)+.7*Math.sin(TAU*55.35*t)+.45*Math.sin(TAU*82.4*t+.5*Math.sin(TAU*.2*t)))*.18*l+b*1.2}
+   d[i]=v}
+  const fi=Math.min(len,R*1.5),fo=Math.min(len,R*2.2);for(let i=0;i<fi;i++)d[i]*=i/fi;for(let i=0;i<fo;i++)d[len-1-i]*=i/fo;return d}
+};
+const Mix={R:32000,
+ async build(p,tl){const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(!AC)return null;const R=this.R,len=Math.ceil((tl.dur+.3)*R),oc=new AC(1,len,R);
+  const ng=oc.createGain();ng.gain.value=p.nvol==null?1:+p.nvol;ng.connect(oc.destination);
+  for(const x of tl.sc){const s=x.s;if(!s.audio)continue;try{const buf=await oc.decodeAudioData(await blobAB(s.audio));const n=oc.createBufferSource();n.buffer=buf;n.connect(ng);n.start(x.a0)}catch(e){console.warn("audio",e)}}
+  const a=p.amb||{};if(a.type&&a.type!="none"&&+a.vol>0){const buf=oc.createBuffer(1,len,R);buf.getChannelData(0).set(Amb.fill(a.type,len,R,tl.dur));const n=oc.createBufferSource(),g=oc.createGain();g.gain.value=+a.vol*.45;n.buffer=buf;n.connect(g);g.connect(oc.destination);n.start(0)}
+  return oc.startRendering()},
+ wav(buf){const d=buf.getChannelData(0),o=new Int16Array(d.length);for(let i=0;i<d.length;i++){const x=Math.max(-1,Math.min(1,d[i]));o[i]=x<0?x*32768:x*32767}return Audio16.wav(new Uint8Array(o.buffer),buf.sampleRate)}
+};
+
+// ---------- YouTube thumbnail ----------
+const Thumb={
+ async make(p,i,text){const s=p.scenes[i]||p.scenes.find(x=>x.img);if(!s||!s.img)throw new Error("اول تصویر صحنه‌ها باید ساخته شود");const d=await drawable(s.img);if(!d)throw new Error("تصویر خوانده نشد");
+  const st=Styles.get(p.style),tall=p.ar=="9:16",W=tall?1080:1280,H=tall?1920:720,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");if(!x)throw new Error("بوم پشتیبانی نمی‌شود");
+  await Rend.prep(p);const sc=Math.max(W/d.W,H/d.H);x.filter=st.fx.filter||"none";x.drawImage(d.i,(W-d.W*sc)/2,(H-d.H*sc)/2,d.W*sc,d.H*sc);x.filter="none";Rend.fx(x,{...st.fx,grain:0,flick:0},0,W,H);
+  const g=x.createLinearGradient(0,H*.45,0,H);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.75)");x.fillStyle=g;x.fillRect(0,0,W,H);
+  const tf=p.tfont||st.tfont,sz=tall?120:104;x.direction="rtl";x.textAlign="center";x.textBaseline="middle";x.font=fnt(tf,sz);const L=Rend.wrap(x,text||p.title,W*.9).slice(0,3),lh=sz*1.25,y0=H*(tall?.72:.74)-(L.length-1)*lh/2;
+  L.forEach((l,k)=>{const y=y0+k*lh;x.lineJoin="round";x.lineWidth=sz*.16;x.strokeStyle="#000";x.strokeText(l,W/2,y);x.fillStyle=k==0?(st.tcolor||"#ffd43b"):"#ffffff";x.fillText(l,W/2,y)});
+  return cBlob(c,"image/png")}
+};
+
+// ---------- voice engine: your Gemini keys in turn → Gemini in Canvas → OpenRouter (Google models) ----------
+const Voice={bad:{},
+ LS(k,v){try{if(v===undefined)return localStorage.getItem("sabaVidso.v."+k)||"";v?localStorage.setItem("sabaVidso.v."+k,v):localStorage.removeItem("sabaVidso.v."+k)}catch(e){return""}},
+ get keys(){return[...new Set([KeyCfg.key,...this.LS("keys").split(/[\s,]+/)].map(x=>(x||"").trim()).filter(Boolean))]},
+ get orKey(){return this.LS("orKey").trim()},get orModel(){return this.LS("orModel")||"google/gemini-3.8-flash-tts"},get first(){return this.LS("first")||"gemini"},
+ is38:m=>/tts/.test(m)&&!/2\.5|3\.0|3\.1/.test(m),
+ body(model,turns,o){const duo=o.duo;
+  if(this.is38(model)){const parts=turns.map(t=>({text:t.text,speech_metadata:duo?{speaker:t.speaker,style:t.style}:{style:t.style}}));
+   const sc=duo?{multiSpeakerVoiceConfig:{speakerVoiceConfigs:["Narrator","Character"].map(s=>({speaker:s,voiceConfig:{prebuiltVoiceConfig:{voiceName:o.voices[s]}}}))}}:{voiceConfig:{prebuiltVoiceConfig:{voiceName:o.voice}}};
+   return{contents:[{role:"user",parts}],generationConfig:{responseModalities:["AUDIO"],speechConfig:sc}}}
+  const cue=t=>t.tag?`[${t.tag}] `:"";
+  const text=o.head+"\n\n"+(duo?turns.map(t=>`${t.speaker}: ${cue(t)}${t.text}`).join("\n"):turns.map(t=>cue(t)+t.text).join("\n\n"));
+  const sc=duo?{multiSpeakerVoiceConfig:{speakerVoiceConfigs:["Narrator","Character"].map(s=>({speaker:s,voiceConfig:{prebuiltVoiceConfig:{voiceName:o.voices[s]}}}))}}:{voiceConfig:{prebuiltVoiceConfig:{voiceName:o.voice}}};
+  return{contents:[{role:"user",parts:[{text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:sc}}},
+ async gemini(key,model,turns,o,sig){let r;
+  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(this.body(model,turns,o)),signal:sig})}
+  catch(e){if(e.name=="AbortError")throw abortErr();throw new Error("خطای شبکه: "+e.message)}
+  if(!r.ok){let m="";try{const j=await r.json();m=j.error&&j.error.message||""}catch{}throw Object.assign(new Error(`کد ${r.status}: ${m}`),{status:r.status})}
+  const j=await r.json(),cd=j.candidates&&j.candidates[0],p=(cd&&cd.content&&cd.content.parts||[]).find(p=>p.inlineData);
+  if(!p)throw new Error("صدا برنگشت"+(cd&&cd.finishReason?` (${cd.finishReason})`:""));
+  const mt=p.inlineData.mimeType||"",raw=b64ToBlob(p.inlineData.data,mt);
+  if(/wav/i.test(mt)){const ab=await blobAB(raw);return{blob:raw,rate:new DataView(ab).getUint32(24,true)||24000}}
+  const rate=Audio16.rate(mt);return{blob:Audio16.wav(new Uint8Array(await blobAB(raw)),rate),rate}},
+ async openrouter(turns,o,sig){const b={model:this.orModel,response_format:"pcm"};
+  if(turns.length==1){b.input=turns[0].text;b.voice=o.voice||o.voices.Narrator;b.instructions=turns[0].style}
+  else b.input=turns.map(t=>({text:t.text,voice:o.duo?o.voices[t.speaker]:o.voice,instructions:t.style}));
+  let r;try{r=await fetch("https://openrouter.ai/api/v1/audio/speech",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+this.orKey,"X-Title":"Saba Vidso"},body:JSON.stringify(b),signal:sig})}
+  catch(e){if(e.name=="AbortError")throw abortErr();throw new Error("خطای شبکه: "+e.message)}
+  if(!r.ok){let m="";try{m=await r.text()}catch{}throw Object.assign(new Error(`کد ${r.status}: ${m.slice(0,300)}`),{status:r.status})}
+  const ct=r.headers.get("content-type")||"",ab=await r.arrayBuffer(),rate=+((ct.match(/rate=(\d+)/)||[])[1]||24000);
+  if(/wav/i.test(ct))return{blob:new Blob([ab],{type:"audio/wav"}),rate};return{blob:Audio16.wav(new Uint8Array(ab),rate),rate}},
+ plan(){const now=Date.now(),a=[];
+  this.keys.forEach((k,i)=>{if(!(this.bad[k]>now))a.push({name:`کلید ${fa(i+1)}`,run:(t,o,s)=>this.gemini(k,KeyCfg.tts||KEY_TTS_MODELS[0],t,o,s),id:k})});
+  if(!(this.bad.canvas>now))a.push({name:"جمینای Canvas",run:(t,o,s)=>this.gemini(apiKey,CANVAS_MODELS.tts,t,o,s),id:"canvas"});
+  if(this.orKey){const or={name:"OpenRouter",run:(t,o,s)=>this.openrouter(t,o,s),id:"or"};if(this.first=="or")a.unshift(or);else a.push(or)}
+  return a},
+ async say(turns,o,sig,onStatus){let last;
+  for(let round=0;round<3;round++){if(round){const w=round==1?30:60;onStatus&&onStatus(`⏳ سهمیه‌ی دقیقه‌ای صدا پر شده؛ ${fa(w)} ثانیه صبر و دوباره…`);await sleep(w*1000,sig);for(const k in this.bad)if(this.bad[k]-Date.now()<3600e3)delete this.bad[k]}
+   try{return await this.say1(turns,o,sig,onStatus)}catch(e){if(e.name=="AbortError")throw e;last=e;if(!e.quota)throw e}}
+  throw last},
+ async say1(turns,o,sig,onStatus){const P=this.plan(),errs=[];if(!P.length)throw Object.assign(new Error("همه‌ی منبع‌های صدا فعلاً سهمیه‌شان تمام شده؛ کمی بعد دوباره بزن یا کلید دیگری اضافه کن."),{quota:true});let q=0;
+  for(let i=0;i<P.length;i++){const x=P[i];
+   for(let a=0;a<2;a++){try{const r=await x.run(turns,o,sig);this.LS("last",x.name);return r}
+    catch(e){if(e.name=="AbortError")throw e;const st=e.status||0;
+     if(st>=500&&a==0){onStatus&&onStatus(`🔁 ${x.name}: سرور شلوغ است، ۱۰ ثانیه صبر…`);await sleep(10000,sig);continue}
+     if(st==429)q++;if(st==429||st==403)this.bad[x.id]=Date.now()+(/per day|day limit|limit: 0/i.test(e.message)?6*3600e3:2*60e3);
+     errs.push(`${x.name}: ${e.message}`);if(i<P.length-1)onStatus&&onStatus(`↪️ ${x.name} جواب نداد (${st==429?"سهمیه تمام":st||"خطا"}) — امتحان ${P[i+1].name}…`);break}}}
+  throw Object.assign(new Error("صداگذاری با هیچ منبعی نشد:\n"+errs.join("\n")),{quota:q>0})},
+ html(){const v=this.LS("keys");return`<h4>🔊 منبع صدا</h4><p class="mut">صدا اول با کلیدهای تو (به ترتیب؛ اگر سهمیه‌ی یکی تمام شد می‌رود سراغ بعدی)، بعد با جمینای خود Canvas، و اگر کلید OpenRouter بدهی، با مدل‌های صدای گوگل در OpenRouter.</p>
+<label class="mut">کلیدهای Gemini اضافه (هر خط یکی)</label><textarea dir="ltr" rows="3" style="width:100%;box-sizing:border-box" placeholder="AIza...\nAIza..." onchange="Voice.LS('keys',this.value.trim());Voice.bad={};toast('کلیدها ذخیره شد')">${esc(v)}</textarea>
+<label class="mut">کلید OpenRouter (اختیاری)</label><input type="password" dir="ltr" placeholder="sk-or-..." value="${esc(this.orKey)}" onchange="Voice.LS('orKey',this.value.trim());toast('ذخیره شد')" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px">
+<div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px"><label class="mut">مدل OpenRouter <select dir="ltr" onchange="Voice.LS('orModel',this.value)">${["google/gemini-3.8-flash-tts","google/gemini-3.8-flash-lite-tts","google/gemini-2.5-pro-tts"].map(m=>`<option ${m==this.orModel?"selected":""}>${m}</option>`).join("")}</select></label>
+<label class="mut">اول از <select onchange="Voice.LS('first',this.value)"><option value="gemini" ${this.first!="or"?"selected":""}>جمینای</option><option value="or" ${this.first=="or"?"selected":""}>OpenRouter</option></select></label></div>
+<p class="mut">آخرین منبعی که جواب داد: ${esc(this.LS("last")||"—")}</p>`}
+};
+
+
+// ---------- smarter split of one long TTS take into lines (global best fit, not greedy) ----------
+function splitCuts(pcm,rate,n,weights){const F=Math.round(rate*.02),nf=Math.floor(pcm.length/F),rms=new Float32Array(nf);
+ for(let f=0;f<nf;f++){let q=0;for(let i=f*F;i<(f+1)*F;i++)q+=pcm[i]*pcm[i];rms[f]=Math.sqrt(q/F)}
+ const sorted=[...rms].sort((a,b)=>a-b),thr=Math.max(120,sorted[Math.floor(nf*.95)]*.06);
+ // speech region only (ignore leading/trailing silence)
+ let s0=0,s1=nf;while(s0<nf&&rms[s0]<thr)s0++;while(s1>s0&&rms[s1-1]<thr)s1--;
+ const sil=[];let st=-1;for(let f=s0;f<=s1;f++){const q=f<s1&&rms[f]<thr;if(q&&st<0)st=f;if(!q&&st>=0){if(f-st>=6)sil.push({a:st,b:f,len:f-st,c:Math.round((st+f)/2)});st=-1}}
+ const W=(weights&&weights.length==n?weights:Array(n).fill(1)).map(x=>Math.max(1,x)),tot=W.reduce((a,b)=>a+b,0),span=Math.max(1,s1-s0);
+ const exp=W.map(w=>span*w/tot),m=sil.length,K=n-1;
+ if(n<=1)return{cuts:[],rms,thr,nf};
+ if(m<K){const cuts=[];let acc=0;for(let k=0;k<K;k++){acc+=W[k];cuts.push(Math.round(s0+span*acc/tot))}return{cuts,rms,thr,nf}}
+ const S=x=>Math.min(x.len,75)*.12,P=(seg,e)=>Math.abs(Math.log(Math.max(seg,3)/Math.max(e,3)))*2;
+ // dp[k][j]: best score with cut k at silence j
+ const NEG=-1e18,dp=Array.from({length:K},()=>new Float64Array(m).fill(NEG)),bk=Array.from({length:K},()=>new Int32Array(m).fill(-1));
+ for(let j=0;j<m;j++)if(j>=0&&m-1-j>=K-1)dp[0][j]=S(sil[j])-P(sil[j].c-s0,exp[0]);
+ for(let k=1;k<K;k++)for(let j=k;j<m-(K-1-k);j++){let best=NEG,bi=-1;const x=sil[j];
+  for(let i=k-1;i<j;i++){if(dp[k-1][i]<=NEG/2)continue;const v=dp[k-1][i]-P(x.c-sil[i].c,exp[k]);if(v>best){best=v;bi=i}}
+  if(bi>=0){dp[k][j]=best+S(x);bk[k][j]=bi}}
+ let bj=-1,bv=NEG;for(let j=K-1;j<m;j++){if(dp[K-1][j]<=NEG/2)continue;const v=dp[K-1][j]-P(s1-sil[j].c,exp[K]);if(v>bv){bv=v;bj=j}}
+ const idx=[];for(let k=K-1,j=bj;k>=0;k--){idx.unshift(j);j=bk[k][j]}
+ return{cuts:idx.map(j=>sil[j].c),rms,thr,nf}}
+Audio16.split=async function(blob,n,weights,rate=24000){const pcm=new Int16Array((await blobAB(blob)).slice(44));if(n<=1)return[Audio16.wav(new Uint8Array(pcm.buffer),rate)];
+ const{cuts,rms,thr,nf}=splitCuts(pcm,rate,n,weights),F=Math.round(rate*.02),bounds=[0,...cuts,nf],out=[],pad=Math.round(.12*rate/F);
+ for(let k=0;k<n;k++){let a=bounds[k],b=bounds[k+1];while(a<b&&rms[a]<thr)a++;while(b>a&&rms[b-1]<thr)b--;
+  a=Math.max(bounds[k],a-pad);b=Math.min(bounds[k+1],b+pad);if(b<=a)b=Math.min(nf,a+5);
+  out.push(Audio16.wav(new Uint8Array(pcm.slice(a*F,b*F).buffer),rate))}
+ return out};
+
+
+// trim Gemini TTS tails: faint hiss / short glitch bursts after the last word (and before the first), then a short fade
+async function cleanWav(blob){try{const{d,rate}=await TE.pcm(blob);const n=d.length,F=Math.round(rate*.02),m=Math.floor(n/F);if(m<10)return blob;
+ const R=new Float32Array(m);for(let i=0;i<m;i++){let e=0;for(let k=i*F;k<(i+1)*F;k++)e+=d[k]*d[k];R[i]=Math.sqrt(e/F)}
+ const srt=[...R].sort((a,b)=>a-b),peak=srt[Math.floor(m*.95)]||1,thr=Math.max(peak*.08,250),on=R.map(v=>v>thr?1:0);
+ // speech regions (gaps under 0.25 s are bridged)
+ const reg=[];let i=0;while(i<m){if(!on[i]){i++;continue}let j=i;while(j<m&&(on[j]||(j+12<m&&on.slice(j,j+12).some(x=>x))))j++;reg.push([i,j]);i=j}
+ if(!reg.length)return blob;
+ // drop a tiny burst at the very end/start that sits apart from the speech (typical TTS glitch)
+ while(reg.length>1){const[a,b]=reg[reg.length-1],[,pb]=reg[reg.length-2];if(b-a<=8&&a-pb>=15)reg.pop();else break}
+ while(reg.length>1){const[a,b]=reg[0],[na]=reg[1];if(b-a<=8&&na-b>=15)reg.shift();else break}
+ const s0=Math.max(0,(reg[0][0]-3)*F),e0=Math.min(n,(reg[reg.length-1][1]+6)*F);if(s0==0&&e0>=n-F)return blob;
+ const out=d.slice(s0,e0),fi=Math.min(out.length,Math.round(rate*.012)),fo=Math.min(out.length,Math.round(rate*.04));
+ for(let k=0;k<fi;k++)out[k]=out[k]*k/fi;for(let k=0;k<fo;k++){const q=out.length-1-k;out[q]=out[q]*k/fo}
+ return Audio16.wav(new Uint8Array(out.buffer),rate)}catch(e){console.warn("clean",e);return blob}}
+
+
+// ---------- projects store ----------
+const Projects={list:[],
+ async load(){this.list=(await Store.list("projects")).sort((a,b)=>b.updated-a.updated)},
+ get(id){return this.list.find(c=>c.id==id)},
+ async save(p){p.updated=Date.now();await Store.set("projects",p);if(!this.list.includes(p))this.list.unshift(p);this.list.sort((a,b)=>b.updated-a.updated)},
+ async del(id){if(!await ask("این ویدیو پاک شود؟"))return;await Store.delete("projects",id);this.list=this.list.filter(c=>c.id!=id);if(Ed.p&&Ed.p.id==id)Ed.close();this.render()},
+ render(){const b=$("#plist");if(!b)return;if(!this.list.length){b.innerHTML=`<p class="mut">هنوز ویدیویی نساخته‌ای. از تب «ساخت ویدیو» شروع کن.</p>`;return}
+  b.innerHTML=this.list.map(p=>{const im=(p.scenes||[]).find(s=>s.img);return`<div class="cc"><div class="th2" style="background-image:url('${im?url(im.img):""}')"></div><div class="b"><h4>${esc(p.title||p.topic||"ویدیو")}${p.series?` <span class="tagk">قسمت ${fa(p.series.ep)}</span>`:""}</h4><div class="mut">${esc(Styles.get(p.style).name_fa)} · ${fa((p.scenes||[]).length)} صحنه · ${esc(fdate(p.updated))}</div><div class="row" style="margin-top:8px"><button class="btn sm pri" data-a="openP" data-id="${p.id}">✏️ باز کردن</button><button class="btn sm" data-a="playP" data-id="${p.id}">▶️ پخش</button><button class="btn sm" data-a="nextEp" data-id="${p.id}" title="قسمت بعدی با همان شخصیت‌ها و سبک">➡️ قسمت بعد</button><button class="btn sm danger" data-a="delP" data-id="${p.id}" aria-label="حذف">🗑️</button></div></div></div>`}).join("")}
+};
+const newScene=o=>Object.assign({id:uid("s"),narr:"",img_en:"",chars:[],cam:{move:"zoom_in",focus:"",box:null,det:null},camMode:"auto",keys:null,trans:"dissolve",kw:[],img:null,w:0,h:0,audio:null,dur:0,hold:0,chunk:""},o||{});
+
+// ---------- make form ----------
+const D={mode:"topic",topic:"",text:"",keep:false,genre:"mystery",aud:"all",N:8,mins:0,ar:"16:9",style:"noir",narr:"Charon",nst:"mystery",voiceMode:"solo",chars:"",refs:[]};
+const Make={
+ async init(){Object.assign(D,(await Store.get("kv","draft"))||{});D.refs=(await Store.get("kv","draftRefs"))||[];this.render()},
+ save(){const{refs,...o}=D;Store.set("kv",o,"draft")},
+ set(k,v){D[k]=v;if(k=="genre"){const g=GENRES.find(x=>x.id==v);if(g){D.style=g.style;D.nst=g.nst}}this.save();this.render()},
+ render(){const b=$("#mk");if(!b)return;const grp={};for(const s of Styles.all())(grp[s.group]=grp[s.group]||[]).push(s);const g=GENRES.find(x=>x.id==D.genre)||GENRES[0];
+  const sel=(id,arr,v,f=x=>x)=>`<select id="${id}">${arr.map(([k,n])=>`<option value="${k}" ${String(k)==String(v)?"selected":""}>${esc(f(n))}</option>`).join("")}</select>`;
+  b.innerHTML=`<div class="card"><h3><span class="step">۱</span>موضوع یا متن کامل</h3>
+  <div class="seg" style="margin-bottom:8px"><button class="${D.mode=="topic"?"on":""}" data-a="mode" data-v="topic">💡 فقط موضوع</button><button class="${D.mode=="text"?"on":""}" data-a="mode" data-v="text">📜 متن یا داستان کامل</button></div>
+  ${D.mode=="topic"?`<textarea id="topic" placeholder="مثلاً: ${esc(g.ex)}">${esc(D.topic)}</textarea>`:`<textarea id="text" style="min-height:180px" placeholder="داستان یا متن کامل را اینجا بچسبان؛ جمینای آن را به صحنه‌ها تقسیم می‌کند">${esc(D.text)}</textarea><label class="mut"><input type="checkbox" id="keep" ${D.keep?"checked":""}> متن را عیناً نگه دار (فقط تقسیم به صحنه‌ها، بدون بازنویسی محاوره‌ای)</label>`}
+  <h4>نوع ویدیو</h4><div class="chips">${GENRES.map(x=>`<button class="chip ${x.id==D.genre?"on":""}" data-a="genre" data-v="${x.id}">${x.name}</button>`).join("")}</div>
+  <label>شخصیت‌ها (اختیاری)</label><input id="chars" value="${esc(D.chars)}" placeholder="مثلاً: ناخدا بنجامین بریگز، مرد ۳۷ ساله با ریش تیره و کت دریایی">
+  <label>عکس مرجع شخصیت یا سبک (اختیاری، تا ۳ عکس)</label><div class="refs">${D.refs.map((r,i)=>`<div class="rf"><img src="${url(r)}" alt=""><button data-a="rmRef" data-i="${i}" aria-label="حذف">✕</button></div>`).join("")}${D.refs.length<3?`<button class="btn sm" data-a="addRef">➕ افزودن عکس</button>`:""}</div></div>
+  <div class="card"><h3><span class="step">۲</span>تنظیمات ویدیو</h3><div class="g4">
+  <div><label>مخاطب</label>${sel("aud",Object.entries(AUDS).map(([k,v])=>[k,v[0]]),D.aud)}</div>
+  <div><label>تعداد صحنه (هر صحنه یک تصویر)</label>${sel("N",[4,5,6,8,10,12,15,18,24].map(n=>[n,fa(n)+" صحنه"]),D.N)}</div>
+  <div><label>طول تقریبی</label>${sel("mins",[[0,"خودکار"],[1,"۱ دقیقه"],[2,"۲ دقیقه"],[3,"۳ دقیقه"],[5,"۵ دقیقه"],[8,"۸ دقیقه"],[10,"۱۰ دقیقه"]],D.mins)}</div>
+  <div><label>قاب ویدیو</label>${sel("ar",ARS,D.ar)}</div>
+  <div><label>صدای راوی</label>${sel("narr",VOICES,D.narr)}</div>
+  <div><label>لحن راوی</label>${sel("nst",NSTYLES.map(x=>[x[0],x[1]]),D.nst)}</div>
+  <div><label>روش صداگذاری</label>${sel("voiceMode",[["solo","🎙️ نمایش رادیویی یک‌نفره (کم‌درخواست)"],["each","🗣️ هر صحنه جدا (درخواست بیشتر)"]],D.voiceMode)}</div>
+  </div></div>
+  <div class="card"><h3><span class="step">۳</span>سبک تصویر و حال‌وهوا</h3><div class="row"><span class="mut">هر سبک رنگ، دانه‌ی فیلم، گذارها، زیرنویس و صدای محیط خودش را دارد.</span><span class="sp"></span><button class="btn sm" data-a="impStyles">📥 وارد کردن پک سبک (JSON)</button><button class="btn sm" data-a="samplePack">⬇️ نمونه‌ی فایل پک</button></div>
+  ${Object.entries(grp).map(([gn,a])=>`<h4>${esc(gn)}</h4><div class="sgrid">${a.map(s=>`<button class="sty ${s.id==D.style?"on":""}" data-a="sty" data-id="${esc(s.id)}"><b>${esc(s.name_fa)}</b><small>${esc(SUBP.find(x=>x[0]==s.sub.preset)?.[1]||"")}</small>${s.id.startsWith("u-")?`<small data-a="delSty" data-id="${esc(s.id)}">🗑️ حذف</small>`:""}</button>`).join("")}</div>`).join("")}</div>
+  <div class="card"><button class="btn pri big" data-a="make">🎬 ساخت کامل ویدیو</button><p class="mut">سناریو، تصویر هر صحنه، تشخیص سوژه برای دوربین و صدای راوی همه با جمینای ساخته می‌شود. بعد همه چیز قابل ویرایش است و ویدیو را ۱۰۸۰p می‌گیری.</p></div>`;
+  const bind=(id,k,f=v=>v)=>{const e=$("#"+id);if(e)e.onchange=e.oninput=()=>{D[k]=f(e.type=="checkbox"?e.checked:e.value);this.save()}};
+  bind("topic","topic");bind("text","text");bind("keep","keep");bind("chars","chars");bind("aud","aud");bind("N","N",Number);bind("mins","mins",Number);bind("ar","ar");bind("narr","narr");bind("nst","nst");bind("voiceMode","voiceMode")},
+ async addRef(){const f=await pick("image/*");if(!f)return;const b=await convert(f,"image/jpeg",1400)||f;D.refs.push(b);await Store.set("kv",D.refs,"draftRefs");this.render()},
+ async rmRef(i){D.refs.splice(i,1);await Store.set("kv",D.refs,"draftRefs");this.render()},
+ project(o){const st=Styles.get(o.style),g=GENRES.find(x=>x.id==o.genre)||GENRES[0];
+  return{id:uid("vid"),title:"",mode:o.mode,topic:o.topic||"",text:o.text||"",keep:!!o.keep,genre:o.genre,aud:o.aud,N:+o.N||8,mins:+o.mins||0,ar:o.ar,style:o.style,narr:o.narr,nst:o.nst,voiceMode:o.voiceMode||"solo",charsHint:o.chars||"",refs:[...(o.refs||[])],
+   subs:Subs.def(st),amb:{type:st.amb!="none"?st.amb:g.amb,vol:.35},nvol:1,tfont:st.tfont,tcard:{text:"",sub:""},ecard:{text:""},chars:[],scenes:[],yt:{title:"",desc:"",tags:""},series:null,summary:"",note:"",created:Date.now(),updated:Date.now()}},
+ async start(){const t=((D.mode=="topic"?$("#topic"):$("#text"))||{}).value;const v=String(t==null?(D.mode=="topic"?D.topic:D.text):t).trim();if(!v)return toast(D.mode=="topic"?"اول موضوع را بنویس":"اول متن را بچسبان");
+  D[D.mode=="topic"?"topic":"text"]=v;this.save();const p=this.project(D);await Projects.save(p);Ed.open(p.id);UI.tab("ed");Jobs.run(p,["script","images","focus","audio"])},
+ // serial: a new project that continues an earlier one (same characters + their reference images, same look)
+ async next(id){const a=Projects.get(id);if(!a)return;const m=modal(`<h3>➡️ قسمت بعدی «${esc(a.title||a.topic)}»</h3><p class="mut">شخصیت‌ها، عکس مرجعشان، سبک، صدا و زیرنویس همان قبلی می‌ماند تا قسمت‌ها یکدست باشند.</p><label>در این قسمت چه اتفاقی بیفتد؟ (اختیاری)</label><textarea id="epnote" placeholder="خالی بگذاری، جمینای خودش ادامه می‌دهد"></textarea><div class="row" style="margin-top:10px"><button class="btn pri" id="epgo">🎬 ساخت قسمت ${fa(((a.series&&a.series.ep)||1)+1)}</button></div>`);
+  $("#epgo",m).onclick=async()=>{const note=$("#epnote",m).value.trim();m.remove();const p=this.project({...a,chars:a.charsHint,refs:a.refs});
+   Object.assign(p,{genre:"serial",subs:clone(a.subs),amb:clone(a.amb),nvol:a.nvol,tfont:a.tfont,topic:a.topic,mode:"topic",note,chars:a.chars.map(c=>({...c})),series:{of:a.id,ep:((a.series&&a.series.ep)||1)+1,prevTitle:a.title,prevSummary:a.summary||a.yt.desc||""}});
+   await Projects.save(p);Ed.open(p.id);UI.tab("ed");Jobs.run(p,["script","images","focus","audio"])}}
+};
+
+// ---------- Gemini jobs ----------
+const Jobs={ctl:null,busy:false,msgs:[],
+ status(m){Jobs.msgs.push(m);if(Jobs.msgs.length>60)Jobs.msgs.shift();const l=$("#jlog");if(l){l.insertAdjacentHTML("beforeend",`<div>${esc(m)}</div>`);l.scrollTop=l.scrollHeight}const s=$("#jst");if(s)s.textContent=m},
+ cancel(){this.ctl&&this.ctl.abort()},
+ async run(p,steps){if(this.busy)return toast("یک کار در حال انجام است؛ صبر کن یا لغوش کن");this.busy=true;this.ctl=new AbortController();const sig=this.ctl.signal;Ed.busy(true);this.msgs=[];$("#jlog")&&($("#jlog").innerHTML="");
+  try{for(const s of steps){if(s=="script")await this.script(p,sig);if(s=="images")await this.images(p,sig);if(s=="focus")await this.focus(p,sig);if(s=="audio")await this.audio(p,sig)}
+   this.status("✅ آماده است. ▶️ پخش را بزن یا ویدیو بگیر.");toast("✅ ویدیو آماده شد")}
+  catch(e){this.status(e.name=="AbortError"?"⏹️ لغو شد":"⚠️ "+e.message);if(e.name!="AbortError")toast("⚠️ "+e.message,8000)}
+  finally{this.busy=false;this.ctl=null;Ed.busy(false);await Projects.save(p);Ed.render()}},
+ prompt(p){const G=GENRES.find(x=>x.id==p.genre)||GENRES[0],A=AUDS[p.aud]||AUDS.all,st=Styles.get(p.style),N=p.N,wps=p.mins?Math.max(12,Math.round(p.mins*130/N)):(p.genre=="kids"?22:34);
+  const src=p.mode=="text"?`Here is the user's full text / story (Persian):\n"""${p.text}"""\nSplit it into about ${N} scenes at natural breaks (you may use a few more or fewer if the text needs it). ${p.keep?"KEEP THE USER'S WORDING EXACTLY: every word of the text must appear in the narrations, in order; only split it.":"Retell it in casual flowing spoken Persian, keeping every fact, name and event."}`
+   :`Topic: «${p.topic}». Write about ${N} scenes, each narration about ${wps} Persian words.`;
+  const ser=p.series?`\nThis is EPISODE ${p.series.ep} of a serial. Previous episode «${p.series.prevTitle}»: ${p.series.prevSummary}. Begin with one short recap line, continue the same story with the same characters, and end on a cliffhanger with «ادامه دارد…».${p.note?` In this episode: ${p.note}.`:""}`:"";
+  const ch=p.chars.length?`\nKeep these characters exactly (names and looks): ${p.chars.map(c=>`${c.name}: ${c.look_en}`).join("; ")}.`:p.charsHint?`\nCharacters (keep names and looks): ${p.charsHint}.`:"";
+  return`You are a top Persian YouTube scriptwriter for still-image story channels (one painted image per scene, slow camera moves, a narrator). Make ${G.w}.
+Audience: ${A[1]}.
+${src}${ser}${ch}
+LANGUAGE (most important): every narration is casual, everyday, flowing spoken Persian (محاوره‌ای و روان)، the way a great storyteller talks to a friend, NOT bookish. Use spoken forms like «می‌خوایم، بریم ببینیم، اینجوری، چی شد، می‌شه، نمی‌دونست، آره، باورت می‌شه؟». Never use bookish words like «می‌باشد، گردید، نمود، سپس، اینک، جهت». Short flowing sentences. Correct modern spelling with half-spaces (ZWNJ). If a character speaks, put the words inside «» so the narrator can act the voice.
+Visual style of every image: ${st.en}.
+Return JSON only:
+{"title":"Persian video title","summary":"2-3 Persian sentences: what happened (used to continue the story later)",
+"title_card":{"text":"very short Persian title for the opening card","sub":"short Persian tagline"},"end_card":"very short Persian closing card line",
+"characters":[{"name":"Persian name","look_en":"precise English visual description: age, face, hair, clothes, colors"}],
+"scenes":[{"narration":"Persian narration of this scene",
+ "image_en":"English description of ONE image for this scene: subject, action, setting, era, composition and lighting. A wide, cinematic composition with the important subject clearly placed",
+ "chars":["names of characters visible in this image"],
+ "camera":{"move":"zoom_in|zoom_out|pan_left|pan_right|pan_up|pan_down|reveal|still","focus":"short English name of what the camera should end on","box":[ymin,xmin,ymax,xmax]},
+ "transition":"${TRANS.map(t=>t[0]).join("|")}",
+ "keywords":["1-2 key Persian words copied exactly from this narration"]}],
+"youtube":{"title":"Persian YouTube title, honest but clickable, max 90 chars","description":"Persian description: 3-6 lines + 5 hashtags","tags":["10-15 Persian and English tags"]}}
+Rules: camera.box is where the focus subject will be in the image (0-1000, [ymin,xmin,ymax,xmax]); vary camera moves and use pans when the image is a wide scene; the transition goes INTO that scene (use ${st.trans.join(", ")} mostly; glitch only for mystery; cut rarely); facts must be correct.`},
+ async script(p,sig){this.status("✍️ جمینای در حال نوشتن سناریو…");
+  const j=await genText(this.prompt(p),p.refs&&p.refs.length?await Promise.all(p.refs.map(toRef)):[],{onStatus:m=>this.status(m)},sig);
+  const box=b=>Array.isArray(b)&&b.length==4?(()=>{const n=v=>Math.max(0,Math.min(1000,+v||0))/1000,r=[n(b[1]),n(b[0]),n(b[3]),n(b[2])];return r[2]-r[0]>.03&&r[3]-r[1]>.03?r:null})():null;
+  const st=Styles.get(p.style),sc=(j.scenes||[]).slice(0,40).map((x,i)=>newScene({narr:String(x.narration||"").trim(),img_en:String(x.image_en||"").trim(),chars:(x.chars||[]).map(String).slice(0,4),
+   cam:{move:MOVES.some(m=>m[0]==(x.camera||{}).move)?x.camera.move:i%3==1?"pan_left":"zoom_in",focus:String((x.camera||{}).focus||""),box:box((x.camera||{}).box),det:null},
+   trans:TRD[x.transition]!=null?x.transition:st.trans[i%st.trans.length],kw:(x.keywords||[]).map(k=>String(k).trim()).filter(Boolean).slice(0,3)})).filter(s=>s.narr);
+  if(!sc.length)throw new Error("سناریو ناقص برگشت؛ دوباره امتحان کن");
+  p.title=String(j.title||p.topic||"").trim();p.summary=String(j.summary||"").trim();
+  p.tcard={text:String((j.title_card||{}).text||p.title).trim(),sub:String((j.title_card||{}).sub||"").trim()};p.ecard={text:String(j.end_card||"").trim()};
+  const y=j.youtube||{};p.yt={title:String(y.title||p.title),desc:String(y.description||""),tags:(Array.isArray(y.tags)?y.tags:String(y.tags||"").split(/[,،]/)).map(t=>String(t).trim()).filter(Boolean).join(", ")};
+  const old=p.chars||[];p.chars=(j.characters||[]).slice(0,6).map(x=>{const nm=String(x.name||"").trim(),o=old.find(c=>c.name==nm);return o?{...o,look_en:o.look_en||String(x.look_en||"")}:{name:nm,look_en:String(x.look_en||""),ref:null}}).filter(c=>c.name);
+  for(const o of old)if(o.ref&&!p.chars.some(c=>c.name==o.name))p.chars.push(o);
+  p.scenes=sc;await Projects.save(p);Ed.render();this.status(`📝 سناریو آماده شد: «${p.title}» · ${fa(sc.length)} صحنه`)},
+ imgAR(p,s){const mv=s.cam&&s.cam.move;if(s.wide===false)return p.ar;if(p.ar=="16:9"&&/pan_(left|right)/.test(mv))return"21:9";if(p.ar=="9:16"&&/pan_(up|down)/.test(mv))return"9:16";return p.ar},
+ imgPrompt(p,s,hasRef){const st=Styles.get(p.style),ar=this.imgAR(p,s),cs=p.chars.filter(c=>s.chars.includes(c.name));
+  return`${s.img_en}
+${cs.length?`Characters: ${cs.map(c=>`${c.name}: ${c.look_en}`).join("; ")}.${hasRef?" Keep their faces, hair and clothes identical to the attached reference image(s).":""}`:hasRef?"Match the attached reference image(s) for the people and the look.":""}
+Art style: ${st.en}.
+${ar=="21:9"?"Extra-wide panoramic composition so the camera can pan across it.":ar=="9:16"?"Tall vertical composition.":ar=="1:1"?"Square composition.":"Wide 16:9 cinematic composition."} ${NOTEXT}`},
+ async images(p,sig){let made=0;const L=p.scenes.filter(s=>!s.img||s.redo);
+  for(const s of L){const i=p.scenes.indexOf(s);if(made++){this.status("⏳ چند ثانیه مکث تا سهمیه‌ی دقیقه‌ای تصویر پر نشود…");await sleep(IMG_GAP,sig)}
+   this.status(`🎨 کشیدن تصویر صحنه‌ی ${fa(i+1)} از ${fa(p.scenes.length)}…`);
+   let refs=p.chars.filter(c=>s.chars.includes(c.name)&&c.ref).map(c=>c.ref).slice(0,3);if(!refs.length&&p.refs&&p.refs.length)refs=p.refs.slice(0,3);
+   const b=await genImage(this.imgPrompt(p,s,refs.length>0),await Promise.all(refs.map(toRef)),sig,m=>this.status(m),this.imgAR(p,s));
+   const d=await drawable(b);s.img=b;s.w=d?d.W:1600;s.h=d?d.H:900;s.cam.det=null;delete s.detd;delete s.redo;
+   // first image of a character becomes its reference for later scenes / episodes
+   if(s.chars.length&&s.chars.length<=2)for(const c of p.chars)if(s.chars.includes(c.name)&&!c.ref){c.ref=b;c.refFrom=s.id}
+   await Projects.save(p);Ed.render()}},
+ // subject focus: Gemini vision finds where the camera should look
+ async focus(p,sig){if(Det.off)return;for(const s of p.scenes){if(!s.img||s.detd)continue;const i=p.scenes.indexOf(s);this.status(`🎯 پیدا کردن سوژه‌ی صحنه‌ی ${fa(i+1)} برای دوربین…`);
+   try{const b=await Det.find(s,sig);s.cam.det=b}catch(e){if(e.name=="AbortError")throw e;console.warn("det",e)}s.detd=1;await Projects.save(p)}Ed.render()},
+ nstyle(p){return(NSTYLES.find(x=>x[0]==p.nst)||NSTYLES[0])[2]},
+ sceneStyle(p){return`${CASUAL}. Narrator: ${this.nstyle(p)}. When the text quotes a character inside «», briefly act that character's voice (children sound childlike), then return to the narrator.`},
+ head(p){return`${CASUAL}. You are ONE voice actor performing a Persian radio drama alone (نمایش رادیویی یک‌نفره) for a YouTube story video. Narration is read as: ${this.nstyle(p)}. For words inside «» you change your voice to that character (children get a high-pitched childlike voice). Leave a clear pause of about one second between paragraphs. Never read any cue aloud.`},
+ mode(p){return p.voiceMode=="each"?"each":"solo"},
+ async audio(p,sig,only){const L=only||p.scenes.filter(s=>s.narr&&!s.audio);if(!L.length)return;const mode=this.mode(p);
+  if(mode=="each"||L.length==1){let i=0;for(const s of L){i++;if(i>1)await sleep(TTS_GAP,sig);this.status(`🔊 صداگذاری صحنه‌ی ${fa(p.scenes.indexOf(s)+1)} (${fa(i)} از ${fa(L.length)})…`);
+    const r=await Voice.say([{text:s.narr,style:this.sceneStyle(p),tag:"",speaker:"Narrator"}],{voice:p.narr,head:this.head(p)},sig,m=>this.status(m));
+    s.audio=await cleanWav(r.blob);s.dur=Audio16.dur(s.audio,r.rate);s.chunk=uid("c");s.voice=p.narr;await Projects.save(p)}}
+  else{// few requests: consecutive scenes go together in one take, then the take is split at the pauses
+   const chunks=[];let cur=[],n=0,prev=-2;for(const s of L){const i=p.scenes.indexOf(s);if(cur.length&&(n+s.narr.length>1800||cur.length>=10||i!=prev+1)){chunks.push(cur);cur=[];n=0}cur.push(s);n+=s.narr.length;prev=i}if(cur.length)chunks.push(cur);
+   let k=0;for(const ch of chunks){k++;if(k>1)await sleep(TTS_GAP,sig);this.status(`🔊 صداگذاری: بخش ${fa(k)} از ${fa(chunks.length)} (${fa(ch.length)} صحنه، نمایش رادیویی یک‌نفره)…`);
+    const r=await Voice.say(ch.map(s=>({text:s.narr,style:this.sceneStyle(p),tag:"",speaker:"Narrator"})),{voice:p.narr,head:this.head(p)},sig,m=>this.status(m));
+    let segs=ch.length==1?[r.blob]:await Audio16.split(r.blob,ch.length,ch.map(s=>s.narr.length),r.rate);segs=await Promise.all(segs.map(b=>cleanWav(b)));const cid=uid("c");
+    ch.forEach((s,i)=>{s.audio=segs[i];s.dur=Audio16.dur(segs[i],r.rate);s.chunk=cid;s.voice=p.narr});await Projects.save(p)}}
+  Ed.render()}
+};
+const Det={get off(){try{return localStorage.getItem("sabaVidso.noDet")=="1"}catch(e){return false}},set off(v){try{v?localStorage.setItem("sabaVidso.noDet","1"):localStorage.removeItem("sabaVidso.noDet")}catch(e){}},
+ async find(s,sig){const j=await genText(`Look at this image (${s.w}x${s.h} pixels). It illustrates this narration: «${s.narr.slice(0,400)}».
+Find the most important thing the camera should focus on${s.cam.focus?`: "${s.cam.focus}"`:" (the main character's face and body, or the key object)"}.
+Return JSON only: {"box":[ymin,xmin,ymax,xmax]} with coordinates normalized 0-1000.`,[await toRef(s.img)],{onStatus:Jobs.status},sig);
+  const b=j&&j.box;if(!Array.isArray(b)||b.length!=4)return null;const n=v=>Math.max(0,Math.min(1000,+v||0))/1000,r=[n(b[1]),n(b[0]),n(b[3]),n(b[2])];return r[2]-r[0]>.02&&r[3]-r[1]>.02?r:null},
+ html(){return`<h4>🎯 تشخیص سوژه برای دوربین</h4><label class="mut"><input type="checkbox" ${this.off?"":"checked"} onchange="Det.off=!this.checked"> بعد از ساخت هر تصویر، جمینای جای سوژه را پیدا کند تا دوربین دقیق روی آن برود (هر صحنه یک درخواست متنی)</label>`}
+};
+
+
+// ---------- player + video export ----------
+const Play={p:null,tl:null,buf:null,ac:null,src:null,t0:0,off:0,raf:0,playing:false,rec:null,
+ size(p,q){const big=q=="1080";return p.ar=="9:16"?(big?[1080,1920]:[720,1280]):p.ar=="1:1"?(big?[1080,1080]:[720,720]):(big?[1920,1080]:[1280,720])},
+ async open(id){const p=Projects.get(id);if(!p)return;if(!p.scenes.some(s=>s.img))return toast("اول تصویر صحنه‌ها باید ساخته شود");
+  this.stop();this.p=p;await Rend.prep(p);this.tl=TL.build(p);const[W,H]=this.size(p,"720");
+  const m=modal(`<h3>▶️ ${esc(p.title||"ویدیو")}</h3><div class="player"><canvas id="pc" width="${W}" height="${H}"></canvas><div class="pbar2" id="pb"><i></i></div>
+  <div class="row"><button class="btn pri" data-a="pPlay" id="pp">▶️ پخش</button><span class="mut" id="ptime"></span><span class="sp"></span>
+  <select id="vq" style="width:auto"><option value="1080" selected>۱۰۸۰p</option><option value="720">۷۲۰p</option></select><button class="btn" data-a="pRec">🎬 گرفتن ویدیو</button><button class="btn" data-a="pSrt">💬 زیرنویس SRT</button><button class="btn" data-a="pWav">🔊 دانلود صدا</button></div>
+  <p class="mut" id="precm">ضبط ویدیو هم‌زمان با پخش انجام می‌شود (${fdur(this.tl.dur)})؛ تا پایان، این زبانه را باز و جلو نگه دار.</p></div>`,"pmod");
+  const close=m.querySelector('[data-a="close"]');close.onclick=()=>{this.stop();m.remove()};m.onclick=e=>{if(e.target===m){this.stop();m.remove()}};
+  $("#pb").onclick=e=>{const r=e.currentTarget.getBoundingClientRect(),f=Math.max(0,Math.min(1,(r.right-e.clientX)/r.width));this.seek(f*this.tl.dur)};
+  this.frame(.01);this.buf=null;Mix.build(p,this.tl).then(b=>this.buf=b).catch(e=>console.warn(e))},
+ frame(t){const cv=$("#pc");if(!cv)return;const x=cv.getContext("2d");if(!x)return;Rend.draw(x,this.p,this.tl,t,cv.width,cv.height);
+  const b=$("#pb i");if(b)b.style.width=(100*t/this.tl.dur)+"%";const tt=$("#ptime");if(tt)tt.textContent=fdur(t)+" / "+fdur(this.tl.dur)},
+ async ensureBuf(){if(!this.buf){this.buf=await Mix.build(this.p,this.tl)}return this.buf},
+ async play(from){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;await this.ensureBuf();this.ac=this.ac||new AC();if(this.ac.state=="suspended")await this.ac.resume();
+  this.halt();const st=from!=null?from:this.off>=this.tl.dur-.05?0:this.off;
+  if(this.buf){this.src=this.ac.createBufferSource();this.src.buffer=this.buf;this.src.connect(this.ac.destination);if(this.dest)this.src.connect(this.dest);this.src.start(0,st)}
+  this.t0=this.ac.currentTime-st;this.playing=true;const pp=$("#pp");if(pp)pp.textContent="⏸️ توقف";
+  const loop=()=>{if(!this.playing)return;const t=this.ac.currentTime-this.t0;this.off=t;if(t>=this.tl.dur){this.frame(this.tl.dur-.01);this.pause();this.onEnd&&this.onEnd();return}this.frame(t);this.raf=requestAnimationFrame(loop)};loop()},
+ halt(){cancelAnimationFrame(this.raf);try{this.src&&this.src.stop()}catch{}this.src=null},
+ pause(){this.halt();this.playing=false;const pp=$("#pp");if(pp)pp.textContent="▶️ پخش"},
+ toggle(){this.playing?this.pause():this.play()},
+ seek(t){this.off=t;if(this.playing)this.play(t);else this.frame(t)},
+ stop(){this.pause();if(this.rec&&this.rec.state!="inactive")try{this.rec.stop()}catch{}this.rec=null},
+ mime(){const M=window.MediaRecorder;if(!M)return"";for(const m of["video/mp4;codecs=avc1.640028,mp4a.40.2","video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1.42E01E,opus","video/webm;codecs=vp9,opus","video/webm;codecs=vp8,opus","video/webm"])if(M.isTypeSupported&&M.isTypeSupported(m))return m;return""},
+ name(p){return(p.title||"video").replace(/[\\/:*?"<>|]/g,"").slice(0,60)},
+ async record(){const cv=$("#pc");if(!cv||!cv.captureStream||!window.MediaRecorder)return toast("این مرورگر ضبط ویدیو را پشتیبانی نمی‌کند (کروم یا اج امتحان کن)");
+  const q=$("#vq").value,[W,H]=this.size(this.p,q);cv.width=W;cv.height=H;const mt=this.mime();
+  const AC=window.AudioContext||window.webkitAudioContext;this.ac=this.ac||new AC();await this.ensureBuf();const dst=this.ac.createMediaStreamDestination();this.dest=dst;
+  const vs=cv.captureStream(30),ms=new MediaStream([...vs.getVideoTracks(),...dst.stream.getAudioTracks()]);
+  const ch=[];const r=new MediaRecorder(ms,mt?{mimeType:mt,videoBitsPerSecond:q=="1080"?10e6:5e6,audioBitsPerSecond:192000}:undefined);this.rec=r;r.ondataavailable=e=>e.data&&e.data.size&&ch.push(e.data);
+  const done=new Promise(ok=>r.onstop=ok);const m=$("#precm");if(m)m.textContent="🔴 در حال ضبط… تا پایان صبر کن";
+  this.onEnd=()=>{setTimeout(()=>{try{r.state!="inactive"&&r.stop()}catch{}},300)};r.start(500);await this.play(0);await done;this.onEnd=null;this.dest=null;
+  const type=(mt||"video/webm").split(";")[0];const b=new Blob(ch,{type});if(m)m.textContent=`✅ ویدیو آماده شد (${fmtB(b.size)}) — فایل زیرنویس SRT را هم برای یوتیوب بگیر.`;
+  if(b.size)dl(b,this.name(this.p)+(type.includes("mp4")?".mp4":".webm"));const[w0,h0]=this.size(this.p,"720");cv.width=w0;cv.height=h0;this.frame(.01)},
+ srt(p){const tl=TL.build(p);dl(new Blob([Subs.srt(tl)],{type:"application/x-subrip"}),this.name(p)+".srt")},
+ async wav(){const b=await this.ensureBuf();if(!b)return toast("صدا ساخته نشده");dl(Mix.wav(b),this.name(this.p)+".wav")}
+};
+
+// ---------- editor ----------
+const Ed={p:null,
+ open(id){this.p=Projects.get(id);this.render()},close(){this.p=null;this.render()},
+ busy(b){$$("#t-ed [data-busy]").forEach(e=>e.disabled=b);const x=$("#jcancel");if(x)x.classList.toggle("hide",!b)},
+ save(){if(this.p)Projects.save(this.p)},
+ opt(arr,v){return arr.map(([k,n])=>`<option value="${esc(k)}" ${String(k)==String(v)?"selected":""}>${esc(n)}</option>`).join("")},
+ render(){const b=$("#ed");if(!b)return;const p=this.p;if(!p){b.innerHTML=`<div class="card"><p class="mut">ویدیویی باز نیست. از «ساخت ویدیو» شروع کن یا از «ویدیوهای من» یکی را باز کن.</p></div>`;return}
+  const st=Styles.get(p.style),nI=p.scenes.filter(s=>s.img).length,nA=p.scenes.filter(s=>s.audio).length,tl=TL.build(p),o=this.opt,S=p.subs;
+  b.innerHTML=`<div class="card"><div class="row"><h3 style="margin:0">🎬 ${esc(p.title||p.topic||"ویدیو")}${p.series?` <span class="tagk">قسمت ${fa(p.series.ep)}</span>`:""}</h3><span class="sp"></span><button class="btn pri" data-a="playP" data-id="${p.id}">▶️ پخش و گرفتن ویدیو</button></div>
+  <div class="mut">${esc(st.name_fa)} · ${esc((ARS.find(a=>a[0]==p.ar)||ARS[0])[1])} · ${fa(p.scenes.length)} صحنه · تصویر ${fa(nI)} · صدا ${fa(nA)} · حدود ${fdur(tl.dur)}</div>
+  <div class="steps"><button class="btn sm" data-busy data-a="run" data-v="script">✍️ سناریوی تازه</button><button class="btn sm" data-busy data-a="run" data-v="images">🎨 کشیدن تصویرهای جاافتاده</button><button class="btn sm" data-busy data-a="reAllImg">🖌️ کشیدن دوباره‌ی همه</button><button class="btn sm" data-busy data-a="run" data-v="focus">🎯 تشخیص سوژه</button><button class="btn sm" data-busy data-a="run" data-v="audio">🔊 صداگذاری صحنه‌های بی‌صدا</button><button class="btn sm" data-busy data-a="audioAll">🔁 صداگذاری دوباره‌ی همه</button><button class="btn sm" data-busy data-a="te">⏱️ زمان‌بندی و دوربین</button><button class="btn sm" data-a="nextEp" data-id="${p.id}">➡️ قسمت بعد</button><button class="btn sm danger hide" id="jcancel" data-a="cancelJob">⏹️ لغو</button></div>
+  <div id="jst" class="mut">${esc(Jobs.msgs[Jobs.msgs.length-1]||"")}</div><div class="log" id="jlog">${Jobs.msgs.map(m=>`<div>${esc(m)}</div>`).join("")}</div></div>
+  <div class="g2"><div class="card"><h3>🎛️ حال‌وهوا و صدا</h3><div class="g2">
+   <div><label>سبک</label><select data-pf="style">${o(Styles.all().map(s=>[s.id,s.name_fa]),p.style)}</select></div>
+   <div><label>قاب</label><select data-pf="ar">${o(ARS,p.ar)}</select></div>
+   <div><label>صدای راوی</label><select data-pf="narr">${o(VOICES,p.narr)}</select></div>
+   <div><label>لحن راوی</label><select data-pf="nst">${o(NSTYLES.map(x=>[x[0],x[1]]),p.nst)}</select></div>
+   <div><label>روش صداگذاری</label><select data-pf="voiceMode">${o([["solo","🎙️ نمایش رادیویی یک‌نفره (کم‌درخواست)"],["each","🗣️ هر صحنه جدا"]],Jobs.mode(p))}</select></div>
+   <div><label>صدای محیط</label><select data-pf="amb.type">${o(AMB,p.amb.type)}</select></div>
+   <div><label>بلندی صدای محیط</label><input type="range" min="0" max="1" step="0.05" value="${p.amb.vol}" data-pf="amb.vol"></div>
+   <div><label>بلندی صدای راوی</label><input type="range" min="0.2" max="1.6" step="0.05" value="${p.nvol}" data-pf="nvol"></div></div>
+   <h4>🎞️ کارت شروع و پایان</h4><div class="g2"><div><label>عنوان شروع</label><input data-pf="tcard.text" value="${esc(p.tcard.text)}"></div><div><label>زیرعنوان</label><input data-pf="tcard.sub" value="${esc(p.tcard.sub)}"></div>
+   <div><label>متن کارت پایان</label><input data-pf="ecard.text" value="${esc(p.ecard.text)}"></div><div><label>فونت عنوان‌ها</label><select data-pf="tfont">${o(FONTS.map(f=>[f[0],f[1]]),p.tfont||st.tfont)}</select></div></div></div>
+  <div class="card"><h3>💬 زیرنویس</h3><div class="row"><label class="mut" style="margin:0"><input type="checkbox" data-pf="subs.on" ${S.on!==false?"checked":""}> زیرنویس روی ویدیو</label><span class="sp"></span><button class="btn sm" data-a="srt">⬇️ فایل SRT</button></div><div class="g2">
+   <div><label>سبک زیرنویس</label><select data-pf="subs.preset">${o(SUBP,S.preset)}</select></div>
+   <div><label>جای زیرنویس</label><select data-pf="subs.pos">${o([["bottom","پایین"],["middle","وسط"],["top","بالا"]],S.pos)}</select></div>
+   <div><label>فونت اصلی</label><select data-pf="subs.font">${o(FONTS.map(f=>[f[0],f[1]]),S.font)}</select></div>
+   <div><label>فونت کلمه‌ی کلیدی</label><select data-pf="subs.kfont">${o(FONTS.map(f=>[f[0],f[1]]),S.kfont)}</select></div>
+   <div><label>رنگ اصلی</label><input type="color" data-pf="subs.color" value="${esc(S.color)}"></div><div><label>رنگ کلمه‌ی کلیدی / درخشش</label><input type="color" data-pf="subs.kcolor" value="${esc(S.kcolor)}"></div>
+   <div><label>اندازه</label><input type="range" min="0.6" max="1.8" step="0.05" value="${S.size}" data-pf="subs.size"></div></div>
+   <canvas id="sprev" class="sprev"></canvas><p class="mut">کلمه‌های کلیدی هر صحنه را در خود صحنه می‌نویسی (با ویرگول جدا کن).</p></div></div>
+  ${p.chars.length?`<div class="card"><h3>🎭 شخصیت‌ها (برای یکدست ماندن تصویرها و قسمت‌ها)</h3><div class="chars">${p.chars.map((c,i)=>`<div class="chr"><div class="row"><b>${esc(c.name)}</b><span class="sp"></span>${c.ref?`<img class="cref" src="${url(c.ref)}" alt="">`:`<span class="mut">بی‌عکس مرجع</span>`}</div><textarea data-cf="${i}.look_en" dir="ltr" rows="2">${esc(c.look_en)}</textarea><div class="row"><button class="btn sm" data-a="chRef" data-i="${i}">📷 عکس مرجع</button>${c.ref?`<button class="btn sm" data-a="chRefX" data-i="${i}">✕ حذف مرجع</button>`:""}</div></div>`).join("")}</div><p class="mut">اولین تصویر هر شخصیت خودکار مرجع می‌شود؛ تصویرهای بعدی و قسمت‌های بعد از روی آن کشیده می‌شوند.</p></div>`:""}
+  <div class="card"><div class="row"><h3 style="margin:0">🖼️ صحنه‌ها</h3><span class="sp"></span><button class="btn sm" data-a="addScene" data-i="-1">➕ صحنه‌ی اول تازه</button></div>${p.scenes.map((s,i)=>this.sceneHtml(p,s,i,tl)).join("")||`<p class="mut">بعد از ساخت سناریو اینجا می‌آیند.</p>`}</div>
+  <div class="card"><h3>📺 یوتیوب</h3><label>عنوان</label><div class="cp"><input data-pf="yt.title" value="${esc(p.yt.title)}"><button class="btn sm" data-a="copy" data-k="title">📋 کپی</button></div>
+   <label>توضیحات</label><div class="cp"><textarea data-pf="yt.desc" rows="5">${esc(p.yt.desc)}</textarea><button class="btn sm" data-a="copy" data-k="desc">📋 کپی</button></div>
+   <label>تگ‌ها</label><div class="cp"><input data-pf="yt.tags" value="${esc(p.yt.tags)}"><button class="btn sm" data-a="copy" data-k="tags">📋 کپی</button></div>
+   <h4>🖼️ تصویر بندانگشتی (Thumbnail)</h4><div class="g2"><div><label>تصویر صحنه</label><select id="thS">${p.scenes.map((s,i)=>`<option value="${i}">صحنه‌ی ${fa(i+1)}</option>`).join("")}</select></div><div><label>متن روی تصویر</label><input id="thT" value="${esc(p.tcard.text||p.title)}"></div></div>
+   <div class="row" style="margin-top:8px"><button class="btn" data-a="thumb">🖼️ ساخت و دانلود PNG</button></div><img id="thI" class="thumb hide" alt="تصویر بندانگشتی"></div>`;
+  this.busy(Jobs.busy);this.subPrev()},
+ sceneHtml(p,s,i,tl){const o=this.opt,x=tl.sc[i],B=s.cam.det||s.cam.box,ar=s.w&&s.h?`${s.w}/${s.h}`:p.ar.replace(":","/");
+  return`<div class="scn"><div><div class="simg" style="aspect-ratio:${ar}">${s.img?`<img src="${url(s.img)}" alt="صحنه ${fa(i+1)}">${B?`<i class="fbox" style="left:${B[0]*100}%;top:${B[1]*100}%;width:${(B[2]-B[0])*100}%;height:${(B[3]-B[1])*100}%"></i>`:""}`:"⏳ هنوز کشیده نشده"}</div>
+   <div class="row" style="margin-top:6px"><button class="btn sm" data-busy data-a="reImg" data-i="${i}">🎨 کشیدن دوباره</button><button class="btn sm" data-a="upImg" data-i="${i}" title="تصویر خودت">📤</button>${s.img?`<button class="btn sm" data-a="dlImg" data-i="${i}" aria-label="دانلود تصویر">⬇️</button>`:""}</div></div>
+  <div><div class="row"><span class="step">${fa(i+1)}</span><span class="mut">${x?fdur(x.S):""} · ${s.audio?`🔊 ${fa(s.dur.toFixed(1))} ث`:"بی‌صدا"}${s.camMode=="manual"?" · 🎥 دوربین دستی":""}</span><span class="sp"></span>
+   ${s.audio?`<button class="btn sm ic" data-a="pl" data-i="${i}" aria-label="پخش صدا">▶️</button>`:""}<button class="btn sm ic" data-busy data-a="reTts" data-i="${i}" title="صدای دوباره" aria-label="صدای دوباره">🔄</button><button class="btn sm ic" data-a="prev" data-i="${i}" title="پیش‌نمایش از این صحنه" aria-label="پیش‌نمایش">🎥</button>
+   <button class="btn sm ic" data-a="mv" data-i="${i}" data-v="-1" aria-label="بالا">⬆️</button><button class="btn sm ic" data-a="mv" data-i="${i}" data-v="1" aria-label="پایین">⬇️</button><button class="btn sm ic" data-a="addScene" data-i="${i}" title="صحنه‌ی تازه بعد از این" aria-label="افزودن">➕</button><button class="btn sm ic danger" data-a="delScene" data-i="${i}" aria-label="حذف">🗑️</button></div>
+   <label>🎙️ روایت</label><textarea data-sf="${i}.narr">${esc(s.narr)}</textarea>
+   <div class="g4s"><div><label>گذار ورود</label><select data-sf="${i}.trans">${o(TRANS,s.trans)}</select></div><div><label>حرکت دوربین</label><select data-sf="${i}.cam.move">${o(MOVES,s.cam.move)}</select></div>
+   <div><label>کلمه‌های کلیدی</label><input data-sf="${i}.kw" value="${esc(s.kw.join("، "))}"></div><div><label>مکث بعد (ثانیه)</label><input type="number" min="0" max="15" step="0.5" data-sf="${i}.hold" value="${s.hold||0}"></div></div>
+   <details><summary>🖼️ پرامپت تصویر، سوژه و شخصیت‌ها</summary><label>پرامپت تصویر (انگلیسی)</label><textarea dir="ltr" data-sf="${i}.img_en">${esc(s.img_en)}</textarea>
+   <div class="g2"><div><label>سوژه‌ی دوربین</label><input dir="ltr" data-sf="${i}.cam.focus" value="${esc(s.cam.focus)}"></div><div><label>شخصیت‌های این تصویر</label><input data-sf="${i}.chars" value="${esc(s.chars.join("، "))}"></div></div></details></div></div>`},
+ async subPrev(){const cv=$("#sprev"),p=this.p;if(!cv||!p)return;const[W,H]=p.ar=="9:16"?[360,640]:p.ar=="1:1"?[480,480]:[640,360];cv.width=W;cv.height=H;const x=cv.getContext&&cv.getContext("2d");if(!x)return;
+  await Rend.prep(p);const tl=TL.build(p);const c=tl.cues.find(c=>c.kw.some(Boolean))||tl.cues[1]||tl.cues[0];if(!c)return;Rend.draw(x,p,tl,Math.max(tl.LEAD+.6,(c.t0+c.t1)/2),W,H)},
+ sc(i){return this.p&&this.p.scenes[+i]}
+};
+
+// ---------- ⏱️ timing + camera editor (whole video) ----------
+const TE={p:null,items:[],sel:null,ki:0,drag:null,ac:null,src:null,
+ async pcm(b){if(!b)return{d:new Int16Array(0),rate:24000};const ab=await blobAB(b),v=new DataView(ab);let rate=24000,off=44;
+  try{if(v.getUint32(0,false)==0x52494646){rate=v.getUint32(24,true);let o=12;while(o+8<=ab.byteLength){const id=v.getUint32(o,false),sz=v.getUint32(o+4,true);if(id==0x64617461){off=o+8;break}o+=8+sz+(sz&1)}}}catch{}
+  return{d:new Int16Array(ab.slice(off,off+((ab.byteLength-off)>>1<<1))),rate}},
+ async open(si){const p=Ed.p;if(!p||!p.scenes.length)return toast("اول سناریو و تصویرها باید ساخته شوند");this.p=p;this.items=[];const groups=[];
+  for(const s of p.scenes){const k=s.audio&&s.chunk?s.chunk:s.id,g=groups[groups.length-1];if(g&&g.k==k)g.s.push(s);else groups.push({k,s:[s]})}
+  for(const g of groups){const L=[];let rate=0,ok=true;
+   for(const s of g.s){const r=await this.pcm(s.audio);if(s.audio){if(rate&&r.rate!=rate)ok=false;rate=rate||r.rate}L.push({s,n:r.d.length,d:r.d,hold:+s.hold||0,keys:Cam.keys(p,s).map(k=>({...k})),manual:s.camMode=="manual"})}
+   rate=rate||24000;const take=new Int16Array(L.reduce((a,q)=>a+q.n,0));let o=0;const cuts=[];L.forEach((q,j)=>{take.set(q.d,o);o+=q.n;if(j<L.length-1)cuts.push(o)});
+   this.items.push({L,take,rate,cuts,ok:ok&&take.length>0,dirty:false})}
+  this.sel={pi:0,li:0};if(si!=null){this.items.forEach((it,pi)=>it.L.forEach((q,li)=>{if(p.scenes.indexOf(q.s)==si)this.sel={pi,li}}))}this.ki=0;
+  const m=modal(`<h3>⏱️ زمان‌بندی و دوربین</h3>
+  <p class="mut">روی هر صحنه بزن تا انتخاب شود. خط‌های زرد روی موج صدا مرز صحنه‌هایی است که با هم صداگذاری شده‌اند؛ اگر صدای یک صحنه به صحنه‌ی بعد رفته، بکششان (یا ±). روی تصویر، هر قاب یک نقطه‌ی دوربین است (🟢 شروع، 🟡 وسط، 🟠 پایان)؛ وسطش را بکش تا جابه‌جا شود و گوشه‌اش را بکش تا بزرگ و کوچک شود.</p>
+  <div class="te"><div class="tecam"><canvas id="tecv"></canvas>
+   <div class="row" id="tekeys"></div><div class="row" style="margin-top:6px"><button class="btn sm" data-a="teMid">➕/➖ نقطه‌ی وسط</button><button class="btn sm" data-a="teSame">پایان = شروع</button><button class="btn sm" data-a="teAuto">↺ دوربین خودکار</button></div>
+   <p class="mut" id="tecm"></p></div><div class="tel" id="tel"></div></div>
+  <div class="row" style="margin-top:10px"><button class="btn" data-a="tePrev">🎥 ذخیره و پیش‌نمایش از این صحنه</button><span class="sp"></span><button class="btn pri" data-a="teSave">💾 ذخیره</button></div>`,"pemod temod");
+  m.onclick=null;m.querySelector('[data-a="close"]').onclick=()=>{this.stopA();m.remove()};await this.loadIm();this.list();this.bindCam();this.drawCam()},
+ async loadIm(){const{q}=this.cur();this.im=null;if(q&&q.s.img){const d=await drawable(q.s.img);this.im=d&&d.i}},
+ cur(){const it=this.items[this.sel.pi];return{it,q:it&&it.L[this.sel.li]}},
+ list(){const el=$("#tel");if(!el)return;const P=this.p;el.innerHTML=this.items.map((it,pi)=>`<div class="tep">${it.ok?`<canvas class="tew" data-pi="${pi}" height="56"></canvas>`:""}
+   ${it.L.map((q,li)=>{const s=this.sel.pi==pi&&this.sel.li==li,n=P.scenes.indexOf(q.s)+1;return`<div class="ter ${s?"on":""}" data-tsel="${pi}.${li}">
+    <span class="tagk">صحنه ${fa(n)}</span><span class="tt">${esc(q.s.narr.slice(0,70))}${q.s.narr.length>70?"…":""}</span>
+    <span class="mut" dir="ltr">${(this.segLen(it,li)/it.rate).toFixed(1)}s</span>
+    ${q.s.audio?`<button class="btn sm ic" data-a="tePlay" data-t="${pi}.${li}" aria-label="پخش">▶️</button>`:""}
+    ${li<it.L.length-1&&it.ok?`<button class="btn sm ic" data-a="teNudge" data-t="${pi}.${li}" data-v="-0.1" title="مرز ۰٫۱ ثانیه عقب">−</button><button class="btn sm ic" data-a="teNudge" data-t="${pi}.${li}" data-v="0.1" title="مرز ۰٫۱ ثانیه جلو">+</button>`:""}
+    <label class="mut">مکث بعد</label><input type="number" step="0.1" min="0" max="15" value="${q.hold}" data-th="${pi}.${li}">${q.manual?`<span class="tagk">🎥 دستی</span>`:""}</div>`}).join("")}</div>`).join("");
+  $$(".tew",el).forEach(cv=>this.wave(cv));this.bindWave();
+  const{q}=this.cur(),k=$("#tekeys");if(k&&q)k.innerHTML=q.keys.map((v,i)=>`<button class="btn sm ${i==this.ki?"pri":""}" data-a="teKey" data-v="${i}">${["🟢 شروع","🟡 وسط","🟠 پایان"][q.keys.length==2&&i==1?2:i]}</button>`).join("")},
+ segLen(it,j){const s=j?it.cuts[j-1]:0,e=j<it.cuts.length?it.cuts[j]:it.take.length;return Math.max(0,e-s)},
+ wave(cv){const it=this.items[+cv.dataset.pi];const W=cv.width=Math.max(200,cv.clientWidth||520),H=cv.height,x=cv.getContext("2d");if(!x)return;x.clearRect(0,0,W,H);
+  const N=it.take.length||1,seg=[0,...it.cuts,N];
+  for(let j=0;j<seg.length-1;j++){const on=this.sel.pi==+cv.dataset.pi&&this.sel.li==j;x.fillStyle=on?"rgba(46,229,157,.22)":j%2?"rgba(168,116,255,.12)":"rgba(255,255,255,.05)";x.fillRect(seg[j]/N*W,0,(seg[j+1]-seg[j])/N*W,H)}
+  x.fillStyle="#c9b6ff";const step=N/W;for(let i=0;i<W;i++){let mx=0;const a=Math.floor(i*step),b=Math.min(N,Math.floor((i+1)*step));for(let k=a;k<b;k+=4){const v=Math.abs(it.take[k]);if(v>mx)mx=v}const h=Math.max(1,mx/32768*H*.9);x.fillRect(i,(H-h)/2,1,h)}
+  x.fillStyle="#f6c94e";for(const c of it.cuts){const X=c/N*W;x.fillRect(X-1.5,0,3,H);x.beginPath();x.arc(X,6,6,0,7);x.fill()}},
+ bindWave(){$$(".tew").forEach(cv=>{const it=this.items[+cv.dataset.pi],pi=+cv.dataset.pi;
+  const pos=e=>{const r=cv.getBoundingClientRect();return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*it.take.length};
+  cv.onpointerdown=e=>{const s=pos(e),r=cv.getBoundingClientRect(),px=it.take.length/r.width;let hit=-1;it.cuts.forEach((c,j)=>{if(Math.abs(c-s)<8*px)hit=j});
+   if(hit>=0){cv.setPointerCapture(e.pointerId);this.drag={pi,j:hit};return}
+   const seg=[0,...it.cuts,it.take.length];let li=0;for(let j=0;j<seg.length-1;j++)if(s>=seg[j])li=j;this.select(pi,li);this.playRange(it,s,seg[li+1])};
+  cv.onpointermove=e=>{if(!this.drag||this.drag.pi!=pi)return;const j=this.drag.j,mn=Math.round(it.rate*.15),lo=(j?it.cuts[j-1]:0)+mn,hi=(j<it.cuts.length-1?it.cuts[j+1]:it.take.length)-mn;
+   it.cuts[j]=Math.round(Math.max(lo,Math.min(hi,pos(e))));it.dirty=true;this.wave(cv)};
+  cv.onpointerup=()=>{if(this.drag){const it2=this.items[this.drag.pi];this.drag=null;this.list();const j=this.sel.li;this.playRange(it2,j?it2.cuts[j-1]:0,j<it2.cuts.length?it2.cuts[j]:it2.take.length)}}})},
+ nudge(t,v){const[pi,li]=t.split(".").map(Number),it=this.items[pi],mn=Math.round(it.rate*.15),lo=(li?it.cuts[li-1]:0)+mn,hi=(li<it.cuts.length-1?it.cuts[li+1]:it.take.length)-mn;
+  it.cuts[li]=Math.round(Math.max(lo,Math.min(hi,it.cuts[li]+v*it.rate)));it.dirty=true;this.sel={pi,li};this.list();this.playRange(it,Math.max(0,it.cuts[li]-it.rate*1.2),Math.min(it.take.length,it.cuts[li]+it.rate*1.2))},
+ async select(pi,li){this.sel={pi,li};this.ki=0;this.list();await this.loadIm();this.drawCam()},
+ stopA(){try{this.src&&this.src.stop()}catch{}this.src=null},
+ playRange(it,s,e){const AC=window.AudioContext||window.webkitAudioContext;if(!AC||!it.take.length)return;this.ac=this.ac||new AC();this.stopA();s=Math.max(0,Math.floor(s));e=Math.min(it.take.length,Math.floor(e));if(e-s<10)return;
+  const b=this.ac.createBuffer(1,e-s,it.rate),ch=b.getChannelData(0);for(let i=s;i<e;i++)ch[i-s]=it.take[i]/32768;const n=this.ac.createBufferSource();n.buffer=b;n.connect(this.ac.destination);n.start();this.src=n},
+ play(t){const[pi,li]=t.split(".").map(Number),it=this.items[pi];this.sel={pi,li};this.list();this.playRange(it,li?it.cuts[li-1]:0,li<it.cuts.length?it.cuts[li]:it.take.length)},
+ // camera boxes
+ geo(){const cv=$("#tecv"),{q}=this.cur();if(!cv||!q)return null;const s=q.s,IW=s.w||1600,IH=s.h||900,W=cv.width,H=cv.height,k=Math.min(W/IW,H/IH);return{cv,W,H,k,IW,IH,ox:(W-IW*k)/2,oy:(H-IH*k)/2,s}},
+ rect(v,g){const w=v.w*g.IW*g.k,h=w/Cam.ARn(this.p);return[g.ox+v.cx*g.IW*g.k-w/2,g.oy+v.cy*g.IH*g.k-h/2,w,h]},
+ drawCam(){const cv=$("#tecv"),{q}=this.cur();if(!cv||!q)return;const box=cv.parentElement.clientWidth||420,s=q.s;cv.width=Math.min(560,box);cv.height=Math.round(cv.width*Math.min(1.6,(s.h||900)/(s.w||1600)));
+  const g=this.geo(),x=cv.getContext("2d");if(!x)return;x.fillStyle="#111";x.fillRect(0,0,g.W,g.H);if(this.im)x.drawImage(this.im,g.ox,g.oy,g.IW*g.k,g.IH*g.k);
+  const cols=q.keys.length==2?["#2ee59d","#ff9f43"]:["#2ee59d","#f6c94e","#ff9f43"];
+  q.keys.forEach((v0,i)=>{const v=Cam.clamp(this.p,s,v0),[rx,ry,rw,rh]=this.rect(v,g),on=i==this.ki;x.lineWidth=on?3.5:2;x.strokeStyle=cols[i];x.setLineDash(on?[]:[6,4]);x.strokeRect(rx,ry,rw,rh);x.setLineDash([]);
+   if(on){x.fillStyle=cols[i];for(const[cx,cy]of[[rx,ry],[rx+rw,ry],[rx,ry+rh],[rx+rw,ry+rh]])x.fillRect(cx-6,cy-6,12,12)}});
+  const m=$("#tecm");if(m)m.textContent=`صحنه‌ی ${fa(this.p.scenes.indexOf(s)+1)} · دوربین ${q.manual?"دستی":"خودکار (برای دستی کردن قاب‌ها را بکش)"}`},
+ bindCam(){const cv=$("#tecv");if(!cv)return;
+  const P=e=>{const r=cv.getBoundingClientRect(),g=this.geo();return{g,X:(e.clientX-r.left)*cv.width/r.width,Y:(e.clientY-r.top)*cv.height/r.height}};
+  cv.onpointerdown=e=>{const{q}=this.cur();if(!q)return;const{g,X,Y}=P(e);const inside=i=>{const[rx,ry,rw,rh]=this.rect(Cam.clamp(this.p,q.s,q.keys[i]),g);return X>=rx&&X<=rx+rw&&Y>=ry&&Y<=ry+rh};
+   let [rx,ry,rw,rh]=this.rect(Cam.clamp(this.p,q.s,q.keys[this.ki]),g);const corner=[[rx,ry],[rx+rw,ry],[rx,ry+rh],[rx+rw,ry+rh]].some(([cx,cy])=>Math.abs(cx-X)<12&&Math.abs(cy-Y)<12);
+   if(!corner&&!inside(this.ki)){const o=q.keys.findIndex((v,i)=>i!=this.ki&&inside(i));if(o>=0)this.ki=o}
+   q.keys[this.ki]=Cam.clamp(this.p,q.s,q.keys[this.ki]);cv.setPointerCapture(e.pointerId);this.drag={cam:1,corner,X,Y,v0:{...q.keys[this.ki]}};this.list();this.drawCam()};
+  cv.onpointermove=e=>{const d=this.drag;if(!d||!d.cam)return;const{q}=this.cur(),{g,X,Y}=P(e),v=q.keys[this.ki],AR=Cam.ARn(this.p);
+   if(d.corner){const cx=g.ox+d.v0.cx*g.IW*g.k,cy=g.oy+d.v0.cy*g.IH*g.k;v.w=Math.max(Math.abs(X-cx)*2,Math.abs(Y-cy)*2*AR)/(g.IW*g.k)}
+   else{v.cx=d.v0.cx+(X-d.X)/(g.IW*g.k);v.cy=d.v0.cy+(Y-d.Y)/(g.IH*g.k)}
+   q.keys[this.ki]=Cam.clamp(this.p,q.s,v);q.manual=true;this.drawCam()};
+  cv.onpointerup=()=>{if(this.drag&&this.drag.cam){this.drag=null;this.list()}}},
+ key(i){this.ki=+i;this.list();this.drawCam()},
+ mid(){const{q}=this.cur();if(!q)return;if(q.keys.length==2){const a=q.keys[0],b=q.keys[1];q.keys.splice(1,0,{cx:(a.cx+b.cx)/2,cy:(a.cy+b.cy)/2,w:Math.sqrt(a.w*b.w)});this.ki=1}else{q.keys.splice(1,1);this.ki=0}q.manual=true;this.list();this.drawCam()},
+ same(){const{q}=this.cur();if(!q)return;q.keys=[q.keys[0],{...q.keys[0],w:q.keys[0].w*.97}];q.manual=true;this.ki=0;this.list();this.drawCam()},
+ auto(){const{q}=this.cur();if(!q)return;q.manual=false;q.keys=Cam.auto(this.p,q.s).map(k=>({...k}));this.ki=0;this.list();this.drawCam()},
+ input(el){const[pi,li]=el.dataset.th.split(".").map(Number);this.items[pi].L[li].hold=Math.max(0,+el.value||0)},
+ async save(){this.stopA();for(const it of this.items){
+   if(it.dirty&&it.ok)it.L.forEach((q,j)=>{if(!q.s.audio)return;const s=j?it.cuts[j-1]:0,e=j<it.cuts.length?it.cuts[j]:it.take.length;const seg=it.take.slice(s,e);q.s.audio=Audio16.wav(new Uint8Array(seg.buffer),it.rate);q.s.dur=seg.length/it.rate});
+   it.dirty=false;for(const q of it.L){const s=q.s;s.hold=q.hold;if(q.manual){s.keys=q.keys.map(k=>Cam.clamp(this.p,s,k));s.camMode="manual"}else{s.keys=null;s.camMode="auto"}}}
+  await Projects.save(this.p);Ed.render();toast("زمان‌بندی و دوربین ذخیره شد")},
+ async prev(){await this.save();const{q}=this.cur();$$(".temod").forEach(m=>m.remove());await Play.open(this.p.id);const x=Play.tl&&Play.tl.sc.find(c=>c.s===(q&&q.s));if(x)Play.seek(Math.max(0,x.S))}
+};
+document.addEventListener("click",e=>{const r=e.target.closest("[data-tsel]");if(!r||e.target.closest("input,button,label"))return;const[pi,li]=r.dataset.tsel.split(".").map(Number);TE.select(pi,li)});
+
+// ---------- UI shell ----------
+const S={uitheme:"بنفش",persisted:false};
+function applyUI(n){const t=UITHEMES.find(t=>t[0]==n)||UITHEMES[1],r=document.documentElement.style;["--bg","--card","--neon","--neon2","--btxt"].forEach((k,i)=>r.setProperty(k,t[i+1]));S.uitheme=t[0]}
+const UI={
+ tab(v){$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.v==v));["make","ed","list"].forEach(t=>$("#t-"+t).classList.toggle("hide",t!=v));if(v=="list")Projects.render();if(v=="ed")Ed.subPrev()},
+ status(){$("#tmpB").classList.toggle("hide",S.persisted||Bridge.st.on);const bb=$("#brB");if(bb){bb.className=(Bridge.st.checked?"":"hide ")+(Bridge.st.on&&!Bridge.st.err?"okb":"warn");bb.textContent=Bridge.st.on?(Bridge.st.err?"⚠️ ذخیره در اکستنشن ناموفق":"ذخیره‌ی دائمی با اکستنشن ✓"):"بدون اکستنشن: قبل از بستن پشتیبان زیپ بگیر";bb.title=Bridge.st.err||"وضعیت ذخیره‌ی دائمی"}UI.storage()},
+ about(){modal(`<h3>ℹ️ درباره‌ی سازنده</h3><p><b>سید صبا میری</b></p><p>🌐 وب‌سایت: <a href="https://viroai.ir" target="_blank" rel="noopener">viroai.ir</a></p><p>📸 اینستاگرام: <a href="https://instagram.com/viromedia404" target="_blank" rel="noopener" dir="ltr">viromedia404</a></p><p>💚 حمایت مالی: <a href="https://smiri.netlify.app/" target="_blank" rel="noopener" dir="ltr">smiri.netlify.app</a></p><p>📞 تلفن: <a href="tel:+989120349893" dir="ltr">۰۹۱۲۰۳۴۹۸۹۳</a></p><p>✈️ تلگرام: <a href="https://t.me/viroaihub" target="_blank" rel="noopener" dir="ltr">Telegram: viroaihub</a></p><p class="mut">ویدسو موشن صبا · نسخه‌ی ${fa(APP_VER)}</p>`)},
+ settings(){modal(`<h3>⚙️ تنظیمات</h3><h4>رنگ برنامه</h4><div class="themes">${UITHEMES.map(t=>`<button class="th ${t[0]==S.uitheme?"on":""}" data-a="uitheme" data-v="${t[0]}" style="background:${t[1]};border-color:${t[3]}"><i style="background:linear-gradient(90deg,${t[3]},${t[4]})"></i>${t[0]}</button>`).join("")}</div>
+  ${ImgPick.html()}${Det.html()}${KeyCfg.html()}${Voice.html()}<h4>ذخیره‌سازی</h4><div id="sto"></div><h4>پاک کردن</h4><button class="btn danger" data-a="wipe">🗑️ پاک کردن همه‌ی داده‌ها</button>
+  <p class="mut">نسخه‌ی ${fa(APP_VER)} · تصویر: ${IMAGE_MODEL} · متن: ${TEXT_MODEL} · گویندگی: ${TTS_MODEL} · ${fa(Styles.all().length)} سبک</p><p class="mut">ساخته‌ی سید صبا میری · viroai.ir · اینستاگرام viromedia404 · ۰۹۱۲۰۳۴۹۸۹۳ · تلگرام viroaihub · <a href="https://smiri.netlify.app/" target="_blank" rel="noopener">💚 حمایت مالی</a></p>`);UI.storage()},
+ async storage(){const b=$("#sto");if(!b)return;const e=await Store.estimate(),B=Bridge.st,tf=t=>t?new Date(t).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}):"هنوز نه";
+  b.innerHTML=`<div class="sbox"><b>🧩 ذخیره‌ی دائمی با اکستنشن</b>${B.on?`<div class="mut">✅ وصل است (اکستنشن نسخه‌ی ${fa(B.ver||"؟")}) — هر تغییر خودکار در اکستنشن ذخیره می‌شود</div><div class="mut">آخرین ذخیره: ${tf(B.last)} · در صف: ${fa(B.pending)}</div>${B.err?`<div class="mut" style="color:#ff8a8a">⚠️ ${esc(B.err)}</div>`:""}<div class="row" style="margin-top:8px"><button class="btn sm pri" data-a="bsync">🔄 همگام‌سازی کامل الان</button></div>`:`<div class="mut">${B.err?"⚠️ "+esc(B.err):"اکستنشن پیدا نشد؛ داده‌ها فقط تا بستن Canvas می‌مانند. قبل از بستن «دانلود پشتیبان کامل» را بزن، یا برنامه را از اکستنشن یا جعبه‌ابزار باز کن."}</div>`}</div>
+  <div class="sbox"><b>🌐 مرورگر (IndexedDB)</b><div class="mut">${S.persisted?"✅ ذخیره‌ی دائمی فعال است":"⚠️ ذخیره‌ی موقت"}</div><div class="mut">فضا: ${e?fmtB(e.usage||0)+" از "+fmtB(e.quota||0):"نامشخص"}</div></div>
+  <div class="sbox"><b>🗂️ پشتیبان فایل</b><div class="row" style="margin-top:8px"><button class="btn sm" data-a="zipOut">⬇️ دانلود پشتیبان کامل</button><button class="btn sm" data-a="zipIn">♻️ بازگردانی از پشتیبان</button></div></div>`},
+ async wipe(){if(!await ask("همه‌ی ویدیوها، سبک‌های واردشده و تنظیمات پاک شود؟ برگشت‌پذیر نیست."))return;await Store.clear();Ed.close();await App.reload();$$(".modal").forEach(m=>m.remove());toast("همه‌ی داده‌ها پاک شد")}
+};
+
+async function copyText(t){try{await navigator.clipboard.writeText(t);toast("کپی شد")}catch{const a=document.createElement("textarea");a.value=t;document.body.append(a);a.select();try{document.execCommand("copy");toast("کپی شد")}catch{toast("کپی نشد؛ دستی انتخاب کن")}a.remove()}}
+const playA=b=>{if(!b)return;const a=new Audio(url(b));a.play().catch(()=>{})};
+const A={
+ tab:e=>UI.tab(e.dataset.v),settings:()=>UI.settings(),about:()=>UI.about(),close:e=>e.closest(".modal").remove(),
+ uitheme:e=>{applyUI(e.dataset.v);Store.set("kv",S.uitheme,"uitheme");$$(".th").forEach(b=>b.classList.toggle("on",b.dataset.v==S.uitheme))},
+ mode:e=>Make.set("mode",e.dataset.v),genre:e=>Make.set("genre",e.dataset.v),
+ sty:(e,ev)=>{if(ev&&ev.target.closest('[data-a="delSty"]'))return;Make.set("style",e.dataset.id)},
+ delSty:async e=>{if(await ask("این سبک حذف شود؟"))Styles.del(e.dataset.id)},impStyles:()=>Styles.imp(),samplePack:()=>Styles.sample(),
+ addRef:()=>Make.addRef(),rmRef:e=>Make.rmRef(+e.dataset.i),make:()=>Make.start(),
+ openP:e=>{Ed.open(e.dataset.id);UI.tab("ed")},playP:e=>Play.open(e.dataset.id),delP:e=>Projects.del(e.dataset.id),nextEp:e=>Make.next(e.dataset.id),
+ run:e=>Ed.p&&Jobs.run(Ed.p,e.dataset.v=="script"?["script","images","focus","audio"]:e.dataset.v=="images"?["images","focus","audio"]:e.dataset.v=="focus"?["focus"]:["audio"]),
+ reAllImg:async()=>{if(!Ed.p||!await ask("تصویر همه‌ی صحنه‌ها از نو کشیده شود؟"))return;for(const s of Ed.p.scenes)s.redo=1;Jobs.run(Ed.p,["images","focus"])},
+ cancelJob:()=>Jobs.cancel(),
+ reImg:e=>{const s=Ed.sc(e.dataset.i);if(!s)return;s.redo=1;Jobs.run(Ed.p,["images","focus"])},
+ upImg:async e=>{const s=Ed.sc(e.dataset.i);const f=await pick("image/*");if(!f||!s)return;const b=await convert(f,"image/jpeg",2400)||f,d=await drawable(b);s.img=b;s.w=d?d.W:1600;s.h=d?d.H:900;s.cam.det=null;delete s.detd;Ed.save();Ed.render();toast("تصویر خودت جایگزین شد؛ برای دوربین دقیق «🎯 تشخیص سوژه» را بزن")},
+ dlImg:e=>{const s=Ed.sc(e.dataset.i);if(s&&s.img)dl(s.img,`scene-${+e.dataset.i+1}.${s.img.type.includes("jpeg")?"jpg":"png"}`)},
+ pl:e=>{const s=Ed.sc(e.dataset.i);s&&playA(s.audio)},
+ reTts:e=>{const s=Ed.sc(e.dataset.i);if(!s||!s.narr)return;delete s.audio;s.dur=0;Jobs.run(Ed.p,["audio"])},
+ audioAll:async()=>{if(!Ed.p||!await ask("صدای همه‌ی صحنه‌ها از نو ساخته شود؟"))return;for(const s of Ed.p.scenes){delete s.audio;s.dur=0}Jobs.run(Ed.p,["audio"])},
+ prev:async e=>{const i=+e.dataset.i;await Play.open(Ed.p.id);const x=Play.tl&&Play.tl.sc[i];if(x)Play.seek(Math.max(0,x.S+.05))},
+ mv:e=>{const p=Ed.p,i=+e.dataset.i,j=i+ +e.dataset.v;if(!p||j<0||j>=p.scenes.length)return;const a=p.scenes;[a[i],a[j]]=[a[j],a[i]];a[i].chunk=uid("c");a[j].chunk=uid("c");Ed.save();Ed.render()},
+ addScene:e=>{const p=Ed.p,i=+e.dataset.i;if(!p)return;p.scenes.splice(i+1,0,newScene({narr:"روایت صحنه‌ی تازه را اینجا بنویس",img_en:"",trans:Styles.get(p.style).trans[0]}));Ed.save();Ed.render();toast("صحنه اضافه شد؛ روایت و پرامپت تصویر را بنویس و «کشیدن تصویرهای جاافتاده» را بزن")},
+ delScene:async e=>{const p=Ed.p;if(!p||!await ask("این صحنه حذف شود؟"))return;p.scenes.splice(+e.dataset.i,1);Ed.save();Ed.render()},
+ chRef:async e=>{const c=Ed.p.chars[+e.dataset.i];const f=await pick("image/*");if(!f||!c)return;c.ref=await convert(f,"image/jpeg",1400)||f;Ed.save();Ed.render()},
+ chRefX:e=>{const c=Ed.p.chars[+e.dataset.i];if(c){c.ref=null;Ed.save();Ed.render()}},
+ srt:()=>Ed.p&&Play.srt(Ed.p),pSrt:()=>Play.srt(Play.p),
+ copy:e=>{const y=Ed.p&&Ed.p.yt;if(y)copyText(y[e.dataset.k]||"")},
+ thumb:async()=>{const p=Ed.p;const b=await Thumb.make(p,+$("#thS").value,$("#thT").value.trim());if(!b)return toast("ساخت تصویر ممکن نشد");const im=$("#thI");im.src=url(b);im.classList.remove("hide");dl(b,Play.name(p)+"-thumbnail.png")},
+ te:()=>TE.open(),teKey:e=>TE.key(e.dataset.v),teMid:()=>TE.mid(),teSame:()=>TE.same(),teAuto:()=>TE.auto(),teSave:()=>TE.save(),tePrev:()=>TE.prev(),tePlay:e=>TE.play(e.dataset.t),teNudge:e=>TE.nudge(e.dataset.t,+e.dataset.v),
+ pPlay:()=>Play.toggle(),pRec:()=>Play.record(),pWav:()=>Play.wav(),
+ zipOut:()=>Backup.zipOut(),zipIn:()=>Backup.zipIn(),bsync:async e=>{e.disabled=true;e.textContent="در حال همگام‌سازی…";await Bridge.full(true);UI.storage()},
+ wipe:()=>UI.wipe(),banX:()=>$("#banner").classList.add("hide")
+};
+document.addEventListener("click",e=>{const el=e.target.closest("[data-a]");if(!el||el.disabled||!A[el.dataset.a])return;if(el.tagName!="A")e.preventDefault();e.stopPropagation();Promise.resolve(A[el.dataset.a](el,e)).catch(err=>toast("⚠️ "+err.message))});
+const setPath=(o,path,v)=>{const k=path.split(".");let x=o;for(let i=0;i<k.length-1;i++)x=x[k[i]]=x[k[i]]||{};x[k[k.length-1]]=v};
+let spT=0;
+document.addEventListener("input",e=>{const el=e.target;if(el.dataset&&(el.type=="range"||el.type=="color")&&el.dataset.pf&&Ed.p){setPath(Ed.p,el.dataset.pf,el.type=="range"?+el.value:el.value);clearTimeout(spT);spT=setTimeout(()=>{Ed.save();Ed.subPrev()},150)}});
+document.addEventListener("change",e=>{const el=e.target,p=Ed.p;if(!p||!el.dataset)return;
+ if(el.dataset.th){TE.input(el);return}
+ if(el.dataset.pf){const k=el.dataset.pf,v=el.type=="checkbox"?el.checked:el.type=="range"||el.type=="number"?+el.value:el.value;setPath(p,k,v);
+  if(k=="style"){const st=Styles.get(v);p.subs=Object.assign(Subs.def(st),{on:p.subs.on,size:p.subs.size,pos:p.subs.pos});p.tfont=st.tfont;toast("سبک عوض شد (رنگ، زیرنویس، دانه‌ی فیلم). برای تصویرهای تازه «🖌️ کشیدن دوباره‌ی همه» را بزن")}
+  if(k=="narr"||k=="nst")toast("برای صدای تازه «🔁 صداگذاری دوباره‌ی همه» را بزن");
+  Ed.save();if(/^(style|ar|subs\.|tfont|tcard|ecard)/.test(k)){if(/^(style|ar)/.test(k))Ed.render();else Ed.subPrev()}return}
+ if(el.dataset.cf){const[i,f]=el.dataset.cf.split("."),c=p.chars[+i];if(c){c[f]=el.value.trim();Ed.save()}return}
+ if(el.dataset.sf){const[i,...rest]=el.dataset.sf.split("."),s=p.scenes[+i];if(!s)return;const f=rest.join("."),v=el.value;
+  if(f=="narr"){if(s.narr!=v.trim()){s.narr=v.trim();delete s.audio;s.dur=0;toast("روایت عوض شد؛ برای صدای تازه 🔄 را بزن")}}
+  else if(f=="kw"||f=="chars")s[f]=v.split(/[,،]/).map(x=>x.trim()).filter(Boolean);
+  else if(f=="hold")s.hold=Math.max(0,+v||0);
+  else if(f=="cam.move"){s.cam.move=v;s.camMode="auto";s.keys=null}
+  else setPath(s,f,v.trim());
+  Ed.save();if(f=="kw")Ed.subPrev();return}});
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){const m=$(".modal:last-of-type");if(m){if(m.classList.contains("pmod"))Play.stop();m.remove()}}else if(e.key==" "&&$("#pc")&&!/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)){e.preventDefault();Play.toggle()}});
+
+// ---------- app ----------
+const App={
+ async reload(){const th=await Store.get("kv","uitheme");applyUI(th||Store.fastTheme()||"بنفش");await Styles.load();await Projects.load();await Make.init();Projects.render();if(Ed.p)Ed.p=Projects.get(Ed.p.id)||null;Ed.render()},
+ async init(){window.__booted=true;applyUI(Store.fastTheme()||"بنفش");try{await Bridge.init()}catch(e){console.warn(e)}
+  const lost=!Bridge.st.restored&&!(await Store.get("kv","meta"))&&Store.lastSaveLS();await App.reload();
+  S.persisted=await Store.persist();UI.status();if(lost)$("#banner").classList.remove("hide");window.__ready=true}
+};
+function boot(){App.init().catch(e=>toast("⚠️ خطا در شروع برنامه: "+e.message,9000))}
+document.readyState=="loading"?document.addEventListener("DOMContentLoaded",boot):boot();
+
+</script>
+</body>
+</html>
