@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لانچر ویرو — اپ‌های جمینی صبا</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%237c3aed'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle'%3E%F0%9F%9A%80%3C/text%3E%3C/svg%3E">
+<style>
+@font-face{font-family:'Vazirmatn';src:url('fonts/vazirmatn-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('fonts/vazirmatn-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Vazirmatn';src:url('fonts/vazirmatn-900.woff2') format('woff2');font-weight:900;font-display:swap}
+:root{
+  --bg:#07051a;--fg:#f2ecff;--card:#110c27;--neon:#a874ff;--neon2:#e45cff;--muted:#a99cc8;
+  --line:color-mix(in srgb,var(--neon) 45%,transparent);--soft:color-mix(in srgb,var(--neon) 14%,transparent);
+  --hair:color-mix(in srgb,var(--fg) 10%,transparent);--glow:0 0 24px -6px color-mix(in srgb,var(--neon) 70%,transparent);
+  --grad:linear-gradient(135deg,var(--neon),var(--neon2));--ok:#3ee6a8;--bad:#ff6b8a;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:'Vazirmatn',Tahoma,sans-serif;background:var(--bg);color:var(--fg);
+  background-image:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--neon) 22%,transparent),transparent 60%),
+  radial-gradient(700px 400px at 0% 110%,color-mix(in srgb,var(--neon2) 14%,transparent),transparent 60%);
+  background-attachment:fixed;display:flex;flex-direction:column;min-height:100vh}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--neon)}
+header{display:flex;align-items:center;gap:14px;padding:18px 24px 10px;flex-wrap:wrap}
+.logo{width:48px;height:48px;border-radius:15px;background:var(--grad);display:grid;place-items:center;font-size:26px;box-shadow:var(--glow)}
+h1{margin:0;font-size:22px;font-weight:900;letter-spacing:-.2px}
+.sub{color:var(--muted);font-size:13px}
+.grow{flex:1}
+.btn{border:1px solid var(--hair);background:color-mix(in srgb,var(--card) 85%,transparent);padding:9px 14px;border-radius:12px;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;font-size:14px;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--line);box-shadow:var(--glow)}
+.btn.primary{background:var(--grad);border-color:transparent;color:#100426;font-weight:700}
+.btn.ghost{background:transparent}
+.btn.danger:hover{border-color:var(--bad);box-shadow:0 0 18px -6px var(--bad)}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:10px}
+.toolbar{display:flex;gap:10px;padding:6px 24px 14px;flex-wrap:wrap;align-items:center}
+.search{flex:1;min-width:200px;max-width:420px;background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:9px 14px;outline:none}
+.search:focus{border-color:var(--line)}
+main{flex:1;padding:0 24px 24px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{position:relative;background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--hair);border-radius:20px;padding:16px;
+  display:flex;flex-direction:column;gap:10px;transition:.18s;cursor:default}
+.card:hover{border-color:var(--line);box-shadow:var(--glow);transform:translateY(-2px)}
+.card.dragging{opacity:.4}
+.card.drop{outline:2px dashed var(--neon);outline-offset:3px}
+.card .top{display:flex;gap:12px;align-items:center;padding-left:40px}
+.ico{width:56px;height:56px;border-radius:16px;background:var(--soft);display:grid;place-items:center;font-size:30px;flex:none;overflow:hidden;
+  font-family:'Segoe UI Emoji','Apple Color Emoji','Noto Color Emoji',sans-serif}
+.ico img{width:100%;height:100%;object-fit:cover}
+.name{font-weight:700;font-size:15px;line-height:1.5}
+.desc{color:var(--muted);font-size:12.5px;line-height:1.7;min-height:21px}
+.kbd{font-family:Consolas,monospace;font-size:11px;border:1px solid var(--line);border-radius:7px;padding:1px 6px;color:var(--neon);direction:ltr;display:inline-block}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.card .open{flex:1;justify-content:center}
+.handle{cursor:grab;color:var(--muted);user-select:none;padding:0 4px}
+.empty{text-align:center;color:var(--muted);padding:60px 10px}
+footer{border-top:1px solid var(--hair);padding:12px 24px;font-size:12.5px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+footer a{text-decoration:none}
+.modal{position:fixed;inset:0;background:rgb(3 1 12 / .72);backdrop-filter:blur(6px);display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+.modal.show{display:flex}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--glow);width:min(620px,100%);max-height:92vh;overflow:auto;padding:22px}
+.panel h2{margin:0 0 14px;font-size:18px}
+.f{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.f label{font-size:13px;color:var(--muted)}
+.f input,.f select,.f textarea{background:var(--bg);border:1px solid var(--hair);border-radius:11px;padding:9px 12px;outline:none;width:100%}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--line)}
+.ltr{direction:ltr;text-align:left}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.three{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.hint{font-size:12px;color:var(--muted);line-height:1.8}
+.warn{color:#ffcf6b}
+.check{display:flex;gap:8px;align-items:center;font-size:14px;margin-bottom:12px}
+.emojis{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.emojis button{background:var(--bg);border:1px solid var(--hair);border-radius:9px;width:36px;height:36px;font-size:19px;cursor:pointer;font-family:'Segoe UI Emoji',sans-serif}
+.emojis button:hover{border-color:var(--line)}
+.sect{border-top:1px solid var(--hair);margin-top:14px;padding-top:14px}
+.sect h3{margin:0 0 10px;font-size:15px}
+.actions{display:flex;gap:8px;justify-content:flex-start;margin-top:16px;flex-wrap:wrap}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--card);border:1px solid var(--line);box-shadow:var(--glow);
+  padding:10px 18px;border-radius:14px;opacity:0;transition:.25s;z-index:40;max-width:90vw;font-size:14px}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.toast.err{border-color:var(--bad);box-shadow:0 0 22px -6px var(--bad)}
+.banner{display:none;background:color-mix(in srgb,var(--bad) 18%,var(--card));border:1px solid var(--bad);margin:0 24px 12px;padding:10px 14px;border-radius:12px;font-size:14px}
+.banner.show{display:block}
+.pill{font-size:12px;border:1px solid var(--hair);border-radius:99px;padding:3px 10px;color:var(--muted)}
+.pill.ok{border-color:color-mix(in srgb,var(--ok) 50%,transparent);color:var(--ok)}
+.about p{line-height:2;margin:6px 0}
+.menu{position:absolute;top:44px;left:12px;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px;display:none;z-index:5;min-width:170px;box-shadow:var(--glow)}
+.menu.show{display:block}
+.menu button{display:block;width:100%;text-align:right;background:none;border:0;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13.5px}
+.menu button:hover{background:var(--soft)}
+.dots{position:absolute;top:12px;left:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">🚀</div>
+  <div>
+    <h1>لانچر ویرو</h1>
+    <div class="sub">همه‌ی اپ‌های جمینی صبا، هر کدوم توی پنجره‌ی خودش</div>
+  </div>
+  <div class="grow"></div>
+  <span class="pill" id="browserPill">…</span>
+  <button class="btn" id="btnLogin" title="یک‌بار وارد حساب گوگل شو تا همه‌ی اپ‌ها کار کنن">🔐 ورود به گوگل</button>
+  <button class="btn" id="btnSettings">⚙️ تنظیمات</button>
+  <button class="btn ghost" id="btnAbout" title="درباره">ℹ️</button>
+</header>
+<div class="banner" id="banner">ارتباط با لانچر قطع شده. این پنجره رو ببند و <b>ViroLauncher.exe</b> رو دوباره اجرا کن.</div>
+<div class="toolbar">
+  <input class="search" id="q" placeholder="🔎 جستجو بین اپ‌ها…">
+  <button class="btn primary" id="btnAdd">➕ افزودن اپ</button>
+  <button class="btn" id="btnOpenAll">🚀 باز کردن همه</button>
+  <span class="hint" id="count"></span>
+</div>
+<main>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>هنوز اپی نداری. با «➕ افزودن اپ» لینک Canvas رو اضافه کن.</div>
+</main>
+<footer>
+  <span>ساخته‌ی سید صبا میری</span>
+  <a href="https://viroai.ir" target="_blank" rel="noopener">🌐 viroai.ir</a>
+  <a href="https://instagram.com/viromedia404" target="_blank" rel="noopener">📸 اینستاگرام viromedia404</a>
+  <a href="https://t.me/viroaihub" target="_blank" rel="noopener">✈️ تلگرام</a>
+  <a href="tel:+989120349893" target="_blank" rel="noopener">📞 ۰۹۱۲۰۳۴۹۸۹۳</a>
+  <a href="https://smiri.netlify.app/" target="_blank" rel="noopener">💚 حمایت مالی</a>
+  <span class="grow"></span>
+  <span id="ver"></span>
+</footer>
+
+<!-- edit app -->
+<div class="modal" id="mEdit"><div class="panel">
+  <h2 id="editTitle">افزودن اپ</h2>
+  <div class="f"><label>اسم اپ</label><input id="eName" maxlength="80" placeholder="مثلاً کمیک‌ساز متحرک صبا"></div>
+  <div class="f"><label>لینک اشتراک Canvas</label><input id="eUrl" class="ltr" placeholder="https://gemini.google.com/share/…"><div class="hint" id="urlHint">لینکی که از دکمه‌ی Share توی جمینی می‌گیری.</div></div>
+  <div class="f"><label>توضیح کوتاه (اختیاری)</label><input id="eDesc" maxlength="160"></div>
+  <div class="two">
+    <div class="f"><label>آیکون</label>
+      <div class="row"><div class="ico" id="eIcoPrev"></div>
+        <input id="eEmoji" style="width:80px;text-align:center;font-size:22px" maxlength="8" title="ایموجی">
+        <button class="btn sm" id="eImgBtn">🖼️ عکس</button>
+        <button class="btn sm ghost" id="eImgClear" title="حذف عکس">✖</button>
+      </div>
+      <input type="file" id="eImgFile" accept="image/*" hidden>
+    </div>
+    <div class="f"><label>میانبر صفحه‌کلید (اختیاری)</label>
+      <div class="row"><span class="kbd">Alt +</span><input id="eKey" class="ltr" maxlength="1" style="width:60px;text-align:center" placeholder="C"></div>
+      <div class="hint">توی لانچر Alt+حرف؛ روی میانبر دسکتاپ Ctrl+Alt+حرف (از هر جای ویندوز).</div>
+    </div>
+  </div>
+  <div class="f"><label>یا لینک عکس آیکون</label><div class="row"><input id="eImgUrl" class="ltr" style="flex:1" placeholder="https://…png"><button class="btn sm" id="eImgUrlBtn">بگیر</button></div></div>
+  <div class="emojis" id="emojiPick"></div>
+  <div class="three" style="margin-top:12px">
+    <div class="f"><label>عرض پنجره</label><input id="eW" type="number" class="ltr" min="400" max="7680"></div>
+    <div class="f"><label>ارتفاع پنجره</label><input id="eH" type="number" class="ltr" min="300" max="4320"></div>
+    <div class="f"><label>&nbsp;</label><button class="btn sm" id="eSizeDef">اندازه‌ی پیش‌فرض</button></div>
+  </div>
+  <label class="check"><input type="checkbox" id="eSep"> پروفایل جدا برای این اپ (با یه حساب گوگل دیگه)</label>
+  <div class="actions">
+    <button class="btn primary" id="eSave">💾 ذخیره</button>
+    <button class="btn" id="eTest">▶️ امتحان لینک</button>
+    <button class="btn ghost" data-close>انصراف</button>
+  </div>
+</div></div>
+
+<!-- settings -->
+<div class="modal" id="mSettings"><div class="panel">
+  <h2>⚙️ تنظیمات</h2>
+  <div class="f"><label>مرورگر برای باز کردن اپ‌ها</label>
+    <select id="sBrowser">
+      <option value="auto">خودکار (اول پرتابل، بعد Edge، بعد Chrome)</option>
+      <option value="edge">Microsoft Edge</option>
+      <option value="chrome">Google Chrome</option>
+      <option value="portable">مرورگر پرتابل (پوشه‌ی browser کنار لانچر)</option>
+      <option value="custom">مسیر دلخواه…</option>
+    </select>
+    <div class="hint ltr" id="sDetected"></div>
+  </div>
+  <div class="f" id="sCustomWrap"><label>مسیر فایل exe مرورگر</label><input id="sCustom" class="ltr" placeholder="C:\…\chrome.exe"></div>
+
+  <div class="sect"><h3>🛡️ پروکسی (اختیاری)</h3>
+    <div class="f"><select id="sProxyMode">
+      <option value="none">بدون پروکسی (VPN خود ویندوز کافیه)</option>
+      <option value="google">فقط سرویس‌های گوگل و گیت‌هاب از پروکسی</option>
+      <option value="all">همه‌ی ترافیک اپ‌ها از پروکسی</option>
+    </select></div>
+    <div class="three">
+      <div class="f"><label>نوع</label><select id="sScheme"><option value="socks5">SOCKS5</option><option value="http">HTTP</option></select></div>
+      <div class="f"><label>آدرس</label><input id="sHost" class="ltr"></div>
+      <div class="f"><label>پورت</label><input id="sPort" type="number" class="ltr"></div>
+    </div>
+    <div class="hint">مثلاً پورت لوکال Hiddify یا v2rayN. <span class="warn">بعد از تغییر پروکسی، همه‌ی پنجره‌های اپ‌ها رو ببند تا دفعه‌ی بعد اعمال بشه.</span></div>
+  </div>
+
+  <div class="sect"><h3>📦 فهرست اپ‌ها</h3>
+    <div class="row">
+      <button class="btn sm" id="sExport">⬇️ خروجی JSON</button>
+      <button class="btn sm" id="sImport">⬆️ ورود JSON</button>
+      <input type="file" id="sImportFile" accept=".json,application/json" hidden>
+      <button class="btn sm" id="sFolder">📁 پوشه‌ی داده‌ها</button>
+    </div>
+    <div class="hint" style="margin-top:8px">ورود هم فایل خروجی همین لانچر رو می‌گیره، هم هر فهرستی که name و url داشته باشه.</div>
+  </div>
+
+  <div class="sect"><h3>📌 میانبر خود لانچر</h3>
+    <div class="row">
+      <button class="btn sm" id="sHubDesk">روی دسکتاپ</button>
+      <button class="btn sm" id="sHubStart">توی منوی استارت</button>
+    </div>
+    <div class="hint" style="margin-top:8px">میانبرها به همین پوشه اشاره می‌کنن؛ اگه پوشه رو جابه‌جا کردی، دوباره بسازشون.</div>
+  </div>
+
+  <div class="sect"><h3>🧪 پیشرفته</h3>
+    <div class="f"><label>آرگومان‌های اضافه‌ی مرورگر</label><input id="sExtra" class="ltr" placeholder="--force-dark-mode"></div>
+    <div class="hint ltr" id="sData"></div>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" id="sSave">💾 ذخیره</button>
+    <button class="btn ghost" data-close>بستن</button>
+    <span class="grow"></span>
+    <button class="btn danger sm" id="sQuit" title="سرور کوچیک لانچر رو می‌بنده">⏻ خروج از لانچر</button>
+  </div>
+  <div class="hint" style="margin-top:12px">ساخته‌ی سید صبا میری · <a href="https://viroai.ir" target="_blank" rel="noopener">viroai.ir</a> · <a href="https://t.me/viroaihub" target="_blank" rel="noopener">تلگرام</a> · <a href="https://smiri.netlify.app/" target="_blank" rel="noopener">💚 حمایت مالی</a></div>
+</div></div>
+
+<!-- import choice -->
+<div class="modal" id="mImport"><div class="panel">
+  <h2>⬆️ ورود فهرست</h2>
+  <p id="impText" class="hint"></p>
+  <div class="actions">
+    <button class="btn primary" id="impAdd">➕ اضافه به فهرست فعلی</button>
+    <button class="btn danger" id="impReplace">♻️ جایگزین کل فهرست</button>
+    <button class="btn ghost" data-close>انصراف</button>
+  </div>
+</div></div>
+
+<!-- about -->
+<div class="modal" id="mAbout"><div class="panel about">
+  <h2>ℹ️ درباره‌ی لانچر ویرو</h2>
+  <p>لانچر پرتابل اپ‌های Gemini Canvas. هر اپ توی پنجره‌ی جدای خودش با Edge یا Chrome ویندوز باز می‌شه و ورود گوگل و داده‌های اپ‌ها توی پوشه‌ی <b>data</b> کنار خود لانچر می‌مونه؛ پس روی فلش هم کار می‌کنه.</p>
+  <p>اولین بار از «🔐 ورود به گوگل» وارد حساب جمینی‌ت شو؛ بعدش همه‌ی اپ‌ها وارد شده باز می‌شن.</p>
+  <p><b>ساخته‌ی سید صبا میری</b><br>
+  🌐 <a href="https://viroai.ir" target="_blank" rel="noopener">viroai.ir</a><br>
+  📸 <a href="https://instagram.com/viromedia404" target="_blank" rel="noopener">instagram.com/viromedia404</a><br>
+  ✈️ <a href="https://t.me/viroaihub" target="_blank" rel="noopener">t.me/viroaihub</a><br>
+  📞 <a href="tel:+989120349893" target="_blank" rel="noopener">۰۹۱۲۰۳۴۹۸۹۳</a><br>
+  💚 <a href="https://smiri.netlify.app/" target="_blank" rel="noopener">حمایت مالی</a></p>
+  <div class="actions"><button class="btn ghost" data-close>بستن</button></div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+"use strict";
+const TOKEN = new URLSearchParams(location.search).get("t") || "";
+const $ = (s, r = document) => r.querySelector(s);
+const fa = n => String(n).replace(/\d/g, d => "۰۱۲۳۴۵۶۷۸۹"[d]);
+const EMOJIS = ["🚀","💥","📸","✨","📊","💻","📚","🎬","🎠","🛒","✍️","🎨","🖼️","🎙️","🎧","🎞️","📝","🧠","🤖","🪄","🔮","💡","🌈","🦄","📢","🧩","📦","⭐","🔥","💜"];
+let S = { apps: [], settings: {}, browsers: {}, version: "", platform: "" };
+let editing = null, pendingIcon = undefined, pendingImport = null;
+
+const State = window.ViroHub = { get: () => S };
+
+async function api(path, body) {
+  const opt = { method: body === undefined ? "GET" : "POST", headers: { "X-Viro-Token": TOKEN } };
+  if (body !== undefined) { opt.headers["Content-Type"] = "application/json"; opt.body = JSON.stringify(body); }
+  let r;
+  try { r = await fetch(path, opt); } catch (e) { $("#banner").classList.add("show"); throw new Error("ارتباط با لانچر قطع شده"); }
+  $("#banner").classList.remove("show");
+  if (!(r.headers.get("Content-Type") || "").includes("json")) { if (!r.ok) throw new Error("خطای " + r.status); return r; }
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || "خطا");
+  return j;
+}
+
+let toastT;
+function toast(msg, err) {
+  const t = $("#toast"); t.textContent = msg; t.className = "toast show" + (err ? " err" : "");
+  clearTimeout(toastT); toastT = setTimeout(() => t.className = "toast", err ? 5000 : 2600);
+}
+const fail = e => toast("⚠️ " + (e && e.message || e), true);
+
+function openModal(id) { $(id).classList.add("show"); }
+function closeModals() { document.querySelectorAll(".modal.show").forEach(m => m.classList.remove("show")); }
+document.addEventListener("click", e => {
+  if (e.target.matches("[data-close]") || e.target.classList.contains("modal")) closeModals();
+  if (!e.target.closest(".dots")) document.querySelectorAll(".menu.show").forEach(m => m.classList.remove("show"));
+});
+
+function esc(s) { return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function icoHTML(a) { return a.icon ? `<img src="${esc(a.icon)}" alt="">` : esc(a.emoji || "🧩"); }
+
+function render() {
+  const q = $("#q").value.trim().toLowerCase();
+  const list = S.apps.filter(a => !q || (a.name + " " + (a.desc || "") + " " + a.url).toLowerCase().includes(q));
+  $("#grid").innerHTML = list.map(a => `
+    <div class="card" draggable="${q ? "false" : "true"}" data-id="${esc(a.id)}">
+      <div class="dots"><button class="btn sm ghost" data-act="menu" title="بیشتر">⋮</button>
+        <div class="menu">
+          <button data-act="edit">✏️ ویرایش</button>
+          <button data-act="pin">📌 میانبر روی دسکتاپ</button>
+          <button data-act="pinstart">📋 میانبر منوی استارت</button>
+          <button data-act="copy">🔗 کپی لینک</button>
+          <button data-act="up">⬆️ بالاتر</button>
+          <button data-act="down">⬇️ پایین‌تر</button>
+          <button data-act="del">🗑️ حذف</button>
+        </div></div>
+      <div class="top"><div class="ico">${icoHTML(a)}</div>
+        <div><div class="name">${esc(a.name)}</div>${a.hotkey ? `<span class="kbd">Alt+${esc(a.hotkey)}</span>` : ""}${a.separateProfile ? ` <span class="pill">پروفایل جدا</span>` : ""}</div></div>
+      <div class="desc">${esc(a.desc || "")}</div>
+      <div class="row"><span class="handle" title="بکش و جابه‌جا کن">⠿</span>
+        <button class="btn primary sm open" data-act="open">▶️ باز کن</button>
+        <button class="btn sm" data-act="edit" title="ویرایش">✏️</button>
+        <button class="btn sm" data-act="pin" title="میانبر دسکتاپ">📌</button></div>
+    </div>`).join("");
+  $("#empty").hidden = S.apps.length > 0;
+  $("#count").textContent = S.apps.length ? `${fa(S.apps.length)} اپ` : "";
+}
+
+function browserLabel() {
+  const b = S.browsers || {}, s = S.settings || {};
+  const pick = { edge: b.edge && "Edge", chrome: b.chrome && "Chrome", portable: b.portable && "پرتابل", custom: s.customPath && "دلخواه" }[s.browser];
+  const auto = b.portable ? "پرتابل" : b.edge ? "Edge" : b.chrome ? "Chrome" : "";
+  const name = s.browser === "auto" || !s.browser ? auto : pick;
+  const el = $("#browserPill");
+  el.textContent = name ? "🌐 " + name : "⚠️ مرورگر پیدا نشد";
+  el.className = "pill" + (name ? " ok" : "");
+}
+
+async function load() {
+  const j = await api("/api/state");
+  S = j; render(); browserLabel();
+  $("#ver").textContent = "نسخه‌ی " + fa(j.version);
+}
+
+async function saveApps(apps) {
+  const j = await api("/api/apps", { apps });
+  S.apps = j.apps; render();
+}
+
+async function openApps(ids) {
+  try { const j = await api("/api/open", { ids }); toast(j.opened > 1 ? `🚀 ${fa(j.opened)} اپ باز شد` : "🚀 باز شد"); }
+  catch (e) { fail(e); }
+}
+
+// ---------- icons (canvas → PNG) ----------
+function loadImg(src) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error("عکس باز نشد")); i.src = src; }); }
+
+async function iconPNG(a, size) {
+  const c = document.createElement("canvas"); c.width = c.height = size;
+  const g = c.getContext("2d");
+  if (a.icon) {
+    const img = await loadImg(a.icon);
+    const r = Math.min(size / img.width, size / img.height);
+    const w = img.width * r, h = img.height * r;
+    g.imageSmoothingQuality = "high";
+    g.drawImage(img, (size - w) / 2, (size - h) / 2, w, h);
+  } else {
+    const rad = size * 0.22;
+    const grd = g.createLinearGradient(0, 0, size, size);
+    grd.addColorStop(0, "#a874ff"); grd.addColorStop(1, "#e45cff");
+    g.fillStyle = grd; g.beginPath();
+    if (g.roundRect) g.roundRect(0, 0, size, size, rad); else g.rect(0, 0, size, size);
+    g.fill();
+    g.font = `${Math.round(size * 0.62)}px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif`;
+    g.textAlign = "center"; g.textBaseline = "middle";
+    g.fillText(a.emoji || "🧩", size / 2, size / 2 + size * 0.04);
+  }
+  return c.toDataURL("image/png");
+}
+async function iconSet(a) { const out = []; for (const s of [256, 48, 32, 16]) out.push(await iconPNG(a, s)); return out; }
+
+async function imageToIcon(src) {
+  const img = await loadImg(src);
+  const c = document.createElement("canvas"); c.width = c.height = 256;
+  const g = c.getContext("2d"); const r = Math.min(256 / img.width, 256 / img.height);
+  g.imageSmoothingQuality = "high";
+  g.drawImage(img, (256 - img.width * r) / 2, (256 - img.height * r) / 2, img.width * r, img.height * r);
+  return c.toDataURL("image/png");
+}
+
+async function pin(a, where) {
+  try {
+    const j = await api("/api/shortcut", { id: a.id, where, pngs: await iconSet(a) });
+    toast((where === "startmenu" ? "📋 میانبر منوی استارت ساخته شد" : "📌 میانبر روی دسکتاپ ساخته شد") + (a.hotkey ? ` · Ctrl+Alt+${a.hotkey}` : ""));
+    return j;
+  } catch (e) { fail(e); }
+}
+
+// ---------- grid actions ----------
+$("#grid").addEventListener("click", async e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  const card = b.closest(".card"); const id = card.dataset.id;
+  const i = S.apps.findIndex(a => a.id === id); const a = S.apps[i];
+  const act = b.dataset.act;
+  if (act === "menu") { const m = card.querySelector(".menu"); const was = m.classList.contains("show"); document.querySelectorAll(".menu.show").forEach(x => x.classList.remove("show")); if (!was) m.classList.add("show"); return; }
+  card.querySelector(".menu")?.classList.remove("show");
+  if (act === "open") openApps([id]);
+  else if (act === "edit") openEdit(a);
+  else if (act === "pin") pin(a, "desktop");
+  else if (act === "pinstart") pin(a, "startmenu");
+  else if (act === "copy") { try { await navigator.clipboard.writeText(a.url); toast("🔗 لینک کپی شد"); } catch { prompt("لینک:", a.url); } }
+  else if (act === "up" || act === "down") {
+    const j = act === "up" ? i - 1 : i + 1; if (j < 0 || j >= S.apps.length) return;
+    const apps = S.apps.slice(); [apps[i], apps[j]] = [apps[j], apps[i]];
+    saveApps(apps).catch(fail);
+  } else if (act === "del") {
+    if (!confirm(`«${a.name}» از لانچر حذف بشه؟ (اطلاعات خود اپ توی جمینی سر جاشه)`)) return;
+    saveApps(S.apps.filter(x => x.id !== id)).then(() => toast("🗑️ حذف شد")).catch(fail);
+  }
+});
+$("#grid").addEventListener("dblclick", e => { const c = e.target.closest(".card"); if (c && !e.target.closest("button")) openApps([c.dataset.id]); });
+
+// drag & drop reorder
+let dragId = null;
+$("#grid").addEventListener("dragstart", e => { const c = e.target.closest(".card"); if (!c) return; dragId = c.dataset.id; c.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; });
+$("#grid").addEventListener("dragend", e => { dragId = null; document.querySelectorAll(".card").forEach(c => c.classList.remove("dragging", "drop")); });
+$("#grid").addEventListener("dragover", e => { const c = e.target.closest(".card"); if (!c || !dragId) return; e.preventDefault(); document.querySelectorAll(".card.drop").forEach(x => x !== c && x.classList.remove("drop")); c.classList.add("drop"); });
+$("#grid").addEventListener("drop", e => {
+  const c = e.target.closest(".card"); if (!c || !dragId) return; e.preventDefault();
+  const apps = S.apps.slice(); const from = apps.findIndex(a => a.id === dragId); const to = apps.findIndex(a => a.id === c.dataset.id);
+  if (from < 0 || to < 0 || from === to) return;
+  const [m] = apps.splice(from, 1); apps.splice(to, 0, m);
+  saveApps(apps).catch(fail);
+});
+
+$("#q").addEventListener("input", render);
+$("#btnOpenAll").onclick = () => { if (!S.apps.length) return; if (S.apps.length > 4 && !confirm(`${fa(S.apps.length)} پنجره باز بشه؟`)) return; openApps(S.apps.map(a => a.id)); };
+$("#btnLogin").onclick = () => api("/api/open", { url: "https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fgemini.google.com%2Fapp" }).then(() => toast("🔐 وارد حساب گوگلت شو؛ بعدش پنجره رو ببند")).catch(fail);
+$("#btnAbout").onclick = () => openModal("#mAbout");
+
+// keyboard: Alt+letter (by physical key, so it works with the Persian layout too)
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") return closeModals();
+  if (!e.altKey || e.ctrlKey || e.metaKey) return;
+  if (document.querySelector(".modal.show")) return;
+  const m = /^(?:Key([A-Z])|Digit(\d))$/.exec(e.code || ""); if (!m) return;
+  const k = m[1] || m[2]; const a = S.apps.find(x => x.hotkey === k);
+  if (a) { e.preventDefault(); openApps([a.id]); }
+});
+
+// ---------- edit modal ----------
+$("#emojiPick").innerHTML = EMOJIS.map(x => `<button type="button">${x}</button>`).join("");
+$("#emojiPick").onclick = e => { const b = e.target.closest("button"); if (!b) return; $("#eEmoji").value = b.textContent; pendingIcon = ""; updPrev(); };
+function updPrev() {
+  const icon = pendingIcon === undefined ? (editing && editing.icon) || "" : pendingIcon;
+  $("#eIcoPrev").innerHTML = icoHTML({ icon, emoji: $("#eEmoji").value || "🧩" });
+}
+$("#eEmoji").addEventListener("input", updPrev);
+function urlHint() {
+  const u = $("#eUrl").value.trim(); const h = $("#urlHint");
+  if (!u) { h.textContent = "لینکی که از دکمه‌ی Share توی جمینی می‌گیری."; h.className = "hint"; return; }
+  if (!/^https?:\/\/\S+$/i.test(u)) { h.textContent = "لینک باید با https:// شروع بشه."; h.className = "hint warn"; return; }
+  if (!/(gemini\.google\.com|share\.gemini\.google|g\.co\/gemini)/i.test(u)) { h.textContent = "این لینک جمینی نیست؛ اشکالی نداره، هر سایتی باز می‌شه."; h.className = "hint warn"; return; }
+  h.textContent = "✅ لینک Canvas جمینی"; h.className = "hint";
+}
+$("#eUrl").addEventListener("input", urlHint);
+
+function openEdit(a) {
+  editing = a || null; pendingIcon = undefined;
+  $("#editTitle").textContent = a ? "✏️ ویرایش اپ" : "➕ افزودن اپ";
+  $("#eName").value = a ? a.name : ""; $("#eUrl").value = a ? a.url : ""; $("#eDesc").value = a ? a.desc || "" : "";
+  $("#eEmoji").value = a ? a.emoji || "" : "🧩"; $("#eKey").value = a ? a.hotkey || "" : "";
+  $("#eW").value = a ? a.width || 1440 : 1440; $("#eH").value = a ? a.height || 920 : 920;
+  $("#eSep").checked = !!(a && a.separateProfile); $("#eImgUrl").value = "";
+  updPrev(); urlHint(); openModal("#mEdit"); setTimeout(() => $(a ? "#eName" : "#eUrl").focus(), 50);
+}
+$("#btnAdd").onclick = () => openEdit(null);
+$("#eSizeDef").onclick = () => { $("#eW").value = 1440; $("#eH").value = 920; };
+$("#eImgBtn").onclick = () => $("#eImgFile").click();
+$("#eImgClear").onclick = () => { pendingIcon = ""; updPrev(); };
+$("#eImgFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  const url = URL.createObjectURL(f);
+  try { pendingIcon = await imageToIcon(url); updPrev(); } catch (er) { fail(er); } finally { URL.revokeObjectURL(url); }
+};
+$("#eImgUrlBtn").onclick = async () => {
+  const u = $("#eImgUrl").value.trim(); if (!u) return;
+  try {
+    const r = await fetch("/api/fetch-image?url=" + encodeURIComponent(u), { headers: { "X-Viro-Token": TOKEN } });
+    if (!(r.headers.get("Content-Type") || "").startsWith("image/")) { const j = await r.json().catch(() => ({})); throw new Error(j.error || "عکس گرفته نشد"); }
+    const obj = URL.createObjectURL(await r.blob());
+    try { pendingIcon = await imageToIcon(obj); updPrev(); toast("🖼️ آیکون آماده شد"); } finally { URL.revokeObjectURL(obj); }
+  } catch (e) { fail(e); }
+};
+$("#eKey").addEventListener("input", e => { e.target.value = e.target.value.replace(/[^a-z0-9]/gi, "").toUpperCase().slice(0, 1); });
+
+function formApp() {
+  const base = editing ? { ...editing } : { id: "" };
+  base.name = $("#eName").value.trim(); base.url = $("#eUrl").value.trim(); base.desc = $("#eDesc").value.trim();
+  base.emoji = $("#eEmoji").value.trim(); base.hotkey = $("#eKey").value.trim().toUpperCase();
+  base.width = +$("#eW").value || 1440; base.height = +$("#eH").value || 920; base.separateProfile = $("#eSep").checked;
+  if (pendingIcon !== undefined) base.icon = pendingIcon;
+  return base;
+}
+$("#eSave").onclick = async () => {
+  const a = formApp();
+  if (!a.name) return fail("اسم اپ رو بنویس");
+  if (!/^https?:\/\/\S+$/i.test(a.url)) return fail("لینک درست نیست");
+  if (a.hotkey) { const d = S.apps.find(x => x.hotkey === a.hotkey && x.id !== a.id); if (d) return fail(`Alt+${a.hotkey} مال «${d.name}» هست`); }
+  const apps = S.apps.slice();
+  if (editing) apps[apps.findIndex(x => x.id === editing.id)] = a; else apps.push(a);
+  try { await saveApps(apps); closeModals(); toast(editing ? "💾 ذخیره شد" : "➕ اضافه شد"); } catch (e) { fail(e); }
+};
+$("#eTest").onclick = () => { const u = $("#eUrl").value.trim(); if (!/^https:\/\//i.test(u)) return fail("لینک باید با https:// شروع بشه"); api("/api/open", { url: u }).then(() => toast("▶️ باز شد")).catch(fail); };
+
+// ---------- settings ----------
+function fillSettings() {
+  const s = S.settings || {}, b = S.browsers || {};
+  $("#sBrowser").value = s.browser || "auto"; $("#sCustom").value = s.customPath || "";
+  $("#sProxyMode").value = s.proxyMode || "none"; $("#sScheme").value = s.proxyScheme || "socks5";
+  $("#sHost").value = s.proxyHost || "127.0.0.1"; $("#sPort").value = s.proxyPort || "";
+  $("#sExtra").value = s.extraArgs || "";
+  $("#sDetected").innerHTML = [["Edge", b.edge], ["Chrome", b.chrome], ["Portable", b.portable]].map(([n, p]) => `${n}: ${p ? "✅ " + esc(p) : "—"}`).join("<br>");
+  $("#sData").textContent = "data: " + (S.dataDir || "");
+  $("#sCustomWrap").style.display = $("#sBrowser").value === "custom" ? "" : "none";
+}
+$("#sBrowser").onchange = () => { $("#sCustomWrap").style.display = $("#sBrowser").value === "custom" ? "" : "none"; };
+$("#btnSettings").onclick = () => { fillSettings(); openModal("#mSettings"); };
+$("#sSave").onclick = async () => {
+  const s = { browser: $("#sBrowser").value, customPath: $("#sCustom").value.trim(), proxyMode: $("#sProxyMode").value,
+    proxyScheme: $("#sScheme").value, proxyHost: $("#sHost").value.trim() || "127.0.0.1", proxyPort: +$("#sPort").value || 0, extraArgs: $("#sExtra").value.trim() };
+  if (s.proxyMode !== "none" && !s.proxyPort) return fail("پورت پروکسی رو بنویس");
+  try { const j = await api("/api/settings", s); S.settings = j.settings; await load(); closeModals(); toast("💾 تنظیمات ذخیره شد"); } catch (e) { fail(e); }
+};
+$("#sFolder").onclick = () => api("/api/open-folder", {}).catch(fail);
+$("#sHubDesk").onclick = () => api("/api/shortcut", { id: "", where: "desktop" }).then(() => toast("📌 میانبر لانچر روی دسکتاپ ساخته شد")).catch(fail);
+$("#sHubStart").onclick = () => api("/api/shortcut", { id: "", where: "startmenu" }).then(() => toast("📋 لانچر به منوی استارت اضافه شد")).catch(fail);
+$("#sQuit").onclick = () => { api("/api/quit", {}).finally(() => { toast("⏻ لانچر بسته شد"); setTimeout(() => window.close(), 600); }); };
+
+$("#sExport").onclick = () => {
+  const blob = new Blob([JSON.stringify({ app: "viro-launcher", version: S.version, exported: new Date().toISOString(), apps: S.apps }, null, 2)], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "viro-launcher-apps.json";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  toast("⬇️ فایل فهرست دانلود شد");
+};
+$("#sImport").onclick = () => $("#sImportFile").click();
+
+function normalizeImport(data) {
+  let arr = Array.isArray(data) ? data : data && (data.apps || data.tools || data.customTools || data.items);
+  if (!Array.isArray(arr)) throw new Error("توی این فایل فهرست اپی پیدا نشد");
+  const out = arr.filter(x => x && (x.url || x.link) && (x.name || x.title)).map(x => ({
+    id: typeof x.id === "string" ? x.id : "", name: String(x.name || x.title).slice(0, 80), url: String(x.url || x.link),
+    desc: String(x.desc || x.description || "").slice(0, 160), emoji: x.emoji || "", icon: typeof x.icon === "string" && x.icon.startsWith("data:image/") ? x.icon : "",
+    hotkey: String(x.hotkey || x.shortcut || "").replace(/^alt\+/i, "").toUpperCase().slice(0, 1), width: +x.width || 1440, height: +x.height || 920, separateProfile: !!x.separateProfile }));
+  if (!out.length) throw new Error("هیچ اپ معتبری (با name و url) توی فایل نبود");
+  return out;
+}
+$("#sImportFile").onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { pendingImport = normalizeImport(JSON.parse(await f.text())); $("#impText").textContent = `${fa(pendingImport.length)} اپ توی فایل هست. چی کار کنم؟`; closeModals(); openModal("#mImport"); }
+  catch (er) { fail(er.message || "فایل JSON درست نیست"); }
+};
+function mergeApps(base, incoming) {
+  const urls = new Set(base.map(a => a.url)), keys = new Set(base.map(a => a.hotkey).filter(Boolean)), ids = new Set(base.map(a => a.id));
+  const out = base.slice();
+  for (const a of incoming) {
+    if (urls.has(a.url)) continue;
+    if (a.hotkey && keys.has(a.hotkey)) a.hotkey = "";
+    if (ids.has(a.id)) a.id = "";
+    if (a.hotkey) keys.add(a.hotkey); urls.add(a.url); out.push(a);
+  }
+  return out;
+}
+State.normalizeImport = normalizeImport; State.mergeApps = mergeApps;
+$("#impAdd").onclick = async () => { try { const before = S.apps.length; await saveApps(mergeApps(S.apps, pendingImport)); closeModals(); toast(`➕ ${fa(S.apps.length - before)} اپ اضافه شد`); } catch (e) { fail(e); } };
+$("#impReplace").onclick = async () => {
+  if (!confirm("کل فهرست فعلی جایگزین بشه؟")) return;
+  const seen = new Set(); const list = pendingImport.map(a => { if (a.hotkey && seen.has(a.hotkey)) a.hotkey = ""; seen.add(a.hotkey); return a; });
+  try { await saveApps(list); closeModals(); toast("♻️ فهرست جایگزین شد"); } catch (e) { fail(e); }
+};
+
+// ---------- keep the little server alive while this window is open ----------
+setInterval(() => api("/api/ping").catch(() => {}), 20000);
+addEventListener("pagehide", () => { try { navigator.sendBeacon("/api/bye?t=" + encodeURIComponent(TOKEN), ""); } catch {} });
+
+load().catch(fail);
+})();
+</script>
+</body>
+</html>
