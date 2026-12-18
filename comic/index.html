@@ -316,7 +316,7 @@ const Bridge=(()=>{const NS="__sabaBridge",APP="saba-comic",SS=Store.SS,SKIP=["m
 // ---------- Gemini API (one model per job, no fallback chain) ----------
 async function callApi(model,body,sig,onStatus,tries=3){
  for(let a=0;;a++){let r;
-  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${(IMAGE_MODELS.includes(model)&&!ImgPick.useKey)?apiKey:(KeyCfg.key||apiKey)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:sig})}
+  try{r=await apiFetch(model,body,sig,onStatus)}
   catch(e){if(e.name=="AbortError")throw abortErr();throw new Error("خطای شبکه: "+e.message)}
   if(r.ok)return r.json();
   let m="";try{const j=await r.json();m=j.error&&j.error.message||JSON.stringify(j)}catch{m=r.statusText||""}
@@ -324,7 +324,7 @@ async function callApi(model,body,sig,onStatus,tries=3){
   throw Object.assign(new Error(`خطای API (کد ${fa(r.status)}): ${m}`),{status:r.status})}}
 const parts=(prompt,refs=[])=>[{text:prompt},...refs.map(r=>({inlineData:{mimeType:r.mimeType,data:r.data}}))];
 // Image models in order: when the first hits its limit (429) or is refused, switch automatically to the next.
-const IMAGE_MODELS=["gemini-nano-banana-3","gemini-3.1-flash-image","gemini-nano-banana-2.1","gemini-2.5-flash-image"];
+const IMAGE_MODELS=["gemini-3.1-flash-image","gemini-2.5-flash-image-preview","gemini-nano-banana-3","gemini-nano-banana-2.1","gemini-2.5-flash-image"];
 // remembers the model that last worked in this Canvas; failing models are skipped for 10 min
 const ImgPick={bad:{},LS(k,v){try{if(v===undefined)return localStorage.getItem("sabaComic."+k)||"";v?localStorage.setItem("sabaComic."+k,v):localStorage.removeItem("sabaComic."+k)}catch(e){return""}},
  get useKey(){return this.LS("imgUseKey")=="1"},set useKey(v){this.LS("imgUseKey",v?"1":"")},get fixed(){return this.LS("imgFixed")},set fixed(v){this.LS("imgFixed",v)},
@@ -366,7 +366,7 @@ async function transcribe(blob,sig){let b=blob;if(!/wav|mp3|mpeg|aiff|aac|ogg|fl
  return String(t).trim()}
 
 // =================== Comic motion video maker (کمیک‌ساز متحرک صبا) ===================
-const APP_VER="1.4.1";
+const APP_VER="1.5.0";
 const VOICES=[["Kore","کوره · زن، محکم"],["Aoede","آئوده · زن، روشن"],["Leda","لدا · زن، جوان"],["Sulafat","سولافات · زن، گرم"],["Achernar","آخرنار · زن، نرم"],["Zephyr","زفیر · زن، روشن"],["Puck","پاک · مرد، شاد"],["Charon","کارون · مرد، آگاه"],["Orus","اوروس · مرد، محکم"],["Fenrir","فنریر · مرد، پرشور"],["Iapetus","یاپتوس · مرد، شفاف"],["Algieba","الجیبا · مرد، صاف"]];
 const VPOOL={female:["Leda","Aoede","Zephyr","Achernar","Kore"],male:["Puck","Fenrir","Iapetus","Orus","Algieba"]};
 const AUDS={kid:["کودک ۶ تا ۹ سال","young children aged 6-9: very simple words, short sentences, playful"],school:["دبستانی ۹ تا ۱۲","primary school students aged 9-12: clear, curious, educational"],teen:["نوجوان","teenagers aged 13-17: engaging, a bit witty, accurate"],all:["عمومی","a general audience: engaging and informative"]};
@@ -631,8 +631,8 @@ const Voice={bad:{},
   const text=o.head+"\n\n"+(duo?turns.map(t=>`${t.speaker}: ${cue(t)}${t.text}`).join("\n"):turns.map(t=>cue(t)+t.text).join("\n\n"));
   const sc=duo?{multiSpeakerVoiceConfig:{speakerVoiceConfigs:["Narrator","Character"].map(s=>({speaker:s,voiceConfig:{prebuiltVoiceConfig:{voiceName:o.voices[s]}}}))}}:{voiceConfig:{prebuiltVoiceConfig:{voiceName:o.voice}}};
   return{contents:[{role:"user",parts:[{text}]}],generationConfig:{responseModalities:["AUDIO"],speechConfig:sc}}},
- async gemini(key,model,turns,o,sig){let r;
-  try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(this.body(model,turns,o)),signal:sig})}
+ async gemini(key,model,turns,o,sig,omni){let r;
+  try{r=omni?await Omni.gem(model,this.body(model,turns,o),sig):await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${key}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(this.body(model,turns,o)),signal:sig})}
   catch(e){if(e.name=="AbortError")throw abortErr();throw new Error("خطای شبکه: "+e.message)}
   if(!r.ok){let m="";try{const j=await r.json();m=j.error&&j.error.message||""}catch{}throw Object.assign(new Error(`کد ${r.status}: ${m}`),{status:r.status})}
   const j=await r.json(),cd=j.candidates&&j.candidates[0],p=(cd&&cd.content&&cd.content.parts||[]).find(p=>p.inlineData);
@@ -640,10 +640,10 @@ const Voice={bad:{},
   const mt=p.inlineData.mimeType||"",raw=b64ToBlob(p.inlineData.data,mt);
   if(/wav/i.test(mt)){const ab=await blobAB(raw);return{blob:raw,rate:new DataView(ab).getUint32(24,true)||24000}}
   const rate=Audio16.rate(mt);return{blob:Audio16.wav(new Uint8Array(await blobAB(raw)),rate),rate}},
- async openrouter(turns,o,sig){const b={model:this.orModel,response_format:"pcm"};
+ async openrouter(turns,o,sig,url="https://openrouter.ai/api/v1/audio/speech",key=this.orKey,model=this.orModel){const b={model,response_format:"pcm"};
   if(turns.length==1){b.input=turns[0].text;b.voice=o.voice||o.voices.Narrator;b.instructions=turns[0].style}
   else b.input=turns.map(t=>({text:t.text,voice:o.duo?o.voices[t.speaker]:o.voice,instructions:t.style}));
-  let r;try{r=await fetch("https://openrouter.ai/api/v1/audio/speech",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+this.orKey,"X-Title":"Saba Comic"},body:JSON.stringify(b),signal:sig})}
+  let r;try{r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+key,"X-Title":"Saba Comic"},body:JSON.stringify(b),signal:sig})}
   catch(e){if(e.name=="AbortError")throw abortErr();throw new Error("خطای شبکه: "+e.message)}
   if(!r.ok){let m="";try{m=await r.text()}catch{}throw Object.assign(new Error(`کد ${r.status}: ${m.slice(0,300)}`),{status:r.status})}
   const ct=r.headers.get("content-type")||"",ab=await r.arrayBuffer(),rate=+((ct.match(/rate=(\d+)/)||[])[1]||24000);
@@ -651,6 +651,7 @@ const Voice={bad:{},
  plan(){const now=Date.now(),a=[];
   this.keys.forEach((k,i)=>{if(!(this.bad[k]>now))a.push({name:`کلید ${fa(i+1)}`,run:(t,o,s)=>this.gemini(k,KeyCfg.tts||KEY_TTS_MODELS[0],t,o,s),id:k})});
   if(!(this.bad.canvas>now))a.push({name:"جمینای Canvas",run:(t,o,s)=>this.gemini(apiKey,CANVAS_MODELS.tts,t,o,s),id:"canvas"});
+  if(Omni.voice){const om={name:"OmniRoute",id:"omni",run:(t,o,s)=>Omni.fmt=="openai"?this.openrouter(t,o,s,Omni.base+"/v1/audio/speech",Omni.key,Omni.ttsModel):this.gemini("",Omni.ttsModel,t,o,s,1)};if(Omni.first)a.unshift(om);else a.push(om)}
   if(this.orKey){const or={name:"OpenRouter",run:(t,o,s)=>this.openrouter(t,o,s),id:"or"};if(this.first=="or")a.unshift(or);else a.push(or)}
   return a},
  async say(turns,o,sig,onStatus){let last;
@@ -868,7 +869,7 @@ const UI={
  status(){$("#tmpB").classList.toggle("hide",S.persisted||Bridge.st.on);const bb=$("#brB");if(bb){bb.className=(Bridge.st.checked?"":"hide ")+(Bridge.st.on&&!Bridge.st.err?"okb":"warn");bb.textContent=Bridge.st.on?(Bridge.st.err?"⚠️ ذخیره در اکستنشن ناموفق":"ذخیره‌ی دائمی با اکستنشن ✓"):"بدون اکستنشن: قبل از بستن پشتیبان زیپ بگیر";bb.title=Bridge.st.err||"وضعیت ذخیره‌ی دائمی"}UI.storage()},
  about(){modal(`<h3>ℹ️ درباره‌ی سازنده</h3><p><b>سید صبا میری</b></p><p>🌐 وب‌سایت: <a href="https://viroai.ir" target="_blank" rel="noopener">viroai.ir</a></p><p>📸 اینستاگرام: <a href="https://instagram.com/viromedia404" target="_blank" rel="noopener" dir="ltr">viromedia404</a></p><p>💚 حمایت مالی: <a href="https://smiri.netlify.app/" target="_blank" rel="noopener" dir="ltr">smiri.netlify.app</a></p><p>📞 تلفن: <a href="tel:+989120349893" dir="ltr">۰۹۱۲۰۳۴۹۸۹۳</a></p><p>✈️ تلگرام: <a href="https://t.me/viroaihub" target="_blank" rel="noopener" dir="ltr">Telegram: viroaihub</a></p><p class="mut">کمیک‌ساز متحرک صبا · نسخه‌ی ${fa(APP_VER)}</p>`)},
  settings(){modal(`<h3>⚙️ تنظیمات</h3><h4>رنگ برنامه</h4><div class="themes">${UITHEMES.map(t=>`<button class="th ${t[0]==S.uitheme?"on":""}" data-a="uitheme" data-v="${t[0]}" style="background:${t[1]};border-color:${t[3]}"><i style="background:linear-gradient(90deg,${t[3]},${t[4]})"></i>${t[0]}</button>`).join("")}</div>
-  ${ImgPick.html()}${KeyCfg.html()}${Voice.html()}<h4>ذخیره‌سازی</h4><div id="sto"></div><h4>پاک کردن</h4><button class="btn danger" data-a="wipe">🗑️ پاک کردن همه‌ی داده‌ها</button>
+  ${ImgPick.html()}${KeyCfg.html()}${Omni.html()}${Voice.html()}<h4>ذخیره‌سازی</h4><div id="sto"></div><h4>پاک کردن</h4><button class="btn danger" data-a="wipe">🗑️ پاک کردن همه‌ی داده‌ها</button>
   <p class="mut">نسخه‌ی ${fa(APP_VER)} · تصویر: ${IMAGE_MODEL} · متن: ${TEXT_MODEL} · گویندگی: ${TTS_MODEL} · ${fa(Styles.all().length)} سبک</p><p class="mut">ساخته‌ی سید صبا میری · viroai.ir · اینستاگرام viromedia404 · ۰۹۱۲۰۳۴۹۸۹۳ · تلگرام viroaihub</p>`);UI.storage()},
  async storage(){const b=$("#sto");if(!b)return;const e=await Store.estimate(),B=Bridge.st,tf=t=>t?new Date(t).toLocaleTimeString("fa-IR",{hour:"2-digit",minute:"2-digit",second:"2-digit"}):"هنوز نه";
   b.innerHTML=`<div class="sbox"><b>🧩 ذخیره‌ی دائمی با اکستنشن</b>${B.on?`<div class="mut">✅ وصل است (اکستنشن نسخه‌ی ${fa(B.ver||"؟")}) — هر تغییر خودکار در اکستنشن ذخیره می‌شود</div><div class="mut">آخرین ذخیره: ${tf(B.last)} · در صف: ${fa(B.pending)}</div>${B.err?`<div class="mut" style="color:#ff8a8a">⚠️ ${esc(B.err)}</div>`:""}<div class="row" style="margin-top:8px"><button class="btn sm pri" data-a="bsync">🔄 همگام‌سازی کامل الان</button></div>`:`<div class="mut">${B.err?"⚠️ "+esc(B.err):"اکستنشن پیدا نشد؛ داده‌ها فقط تا بستن Canvas می‌مانند. قبل از بستن «دانلود پشتیبان کامل» را بزن، یا برنامه را از اکستنشن یا جعبه‌ابزار باز کن."}</div>`}</div>
@@ -1060,6 +1061,35 @@ async function cleanWav(blob){try{const{d,rate}=await TE.pcm(blob);const n=d.len
  const out=d.slice(s0,e0),fi=Math.min(out.length,Math.round(rate*.012)),fo=Math.min(out.length,Math.round(rate*.04));
  for(let k=0;k<fi;k++)out[k]=out[k]*k/fi;for(let k=0;k<fo;k++){const q=out.length-1-k;out[q]=out[q]*k/fo}
  return Audio16.wav(new Uint8Array(out.buffer),rate)}catch(e){console.warn("clean",e);return blob}}
+
+// ---------- OmniRoute (Saba's own AI gateway) for text and voice; images always stay on Gemini Canvas ----------
+const Omni={LS(k,v){return Voice.LS("om."+k,v)},
+ get base(){return(this.LS("url")||"http://localhost:20128").replace(/\/+$/,"").replace(/\/v1$/,"")},get key(){return this.LS("key").trim()},
+ get fmt(){return this.LS("fmt")||"gemini"},get textModel(){return this.LS("text")||"gemini-3.5-flash"},get ttsModel(){return this.LS("tts")||"gemini-3.8-flash-tts"},
+ get text(){return this.LS("useText")=="1"},get voice(){return this.LS("useVoice")=="1"},get first(){return this.LS("first")!="0"},
+ hdr(){const h={"Content-Type":"application/json"};if(this.key){h.Authorization="Bearer "+this.key;h["x-goog-api-key"]=this.key}return h},
+ gem(model,body,sig){return fetch(`${this.base}/v1beta/models/${model}:generateContent`,{method:"POST",headers:this.hdr(),body:JSON.stringify(body),signal:sig})},
+ // OpenAI chat format → answer shaped like Gemini's so the rest of the app is unchanged
+ async chat(body,sig){const c=[];for(const p of body.contents[0].parts){if(p.text)c.push({type:"text",text:p.text});else if(p.inlineData)c.push({type:"image_url",image_url:{url:`data:${p.inlineData.mimeType};base64,${p.inlineData.data}`}})}
+  const b={model:this.textModel,messages:[{role:"user",content:c}]};if(body.generationConfig&&body.generationConfig.responseMimeType=="application/json")b.response_format={type:"json_object"};
+  const r=await fetch(`${this.base}/v1/chat/completions`,{method:"POST",headers:this.hdr(),body:JSON.stringify(b),signal:sig});if(!r.ok)return r;
+  const j=await r.json(),t=j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content||"";
+  return new Response(JSON.stringify({candidates:[{content:{parts:[{text:t}]},finishReason:"STOP"}]}),{status:200,headers:{"Content-Type":"application/json"}})},
+ html(){const o=(k,a,v)=>a.map(([x,n])=>`<option value="${x}" ${x==v?"selected":""}>${n}</option>`).join(""),inp=(k,v,ph,t="text")=>`<input type="${t}" dir="ltr" placeholder="${ph}" value="${esc(v)}" onchange="Omni.LS('${k}',this.value.trim());Voice.bad={};toast('ذخیره شد')" style="width:100%;box-sizing:border-box;padding:8px;border-radius:10px;margin-bottom:6px">`;
+  return`<h4>🛰️ OmniRoute خودت (متن و صدا)</h4><p class="mut">اگر OmniRoute روشن است، متن و صدا از آن‌جا می‌آید و اگر جواب نداد خودکار برمی‌گردد سراغ جمینای. تصویرها همیشه با خود جمینای ساخته می‌شوند.</p>
+<label class="mut"><input type="checkbox" ${this.text?"checked":""} onchange="Omni.LS('useText',this.checked?'1':'')"> متن (داستان، تشخیص کادرها) از OmniRoute</label><br><label class="mut"><input type="checkbox" ${this.voice?"checked":""} onchange="Omni.LS('useVoice',this.checked?'1':'');Voice.bad={}"> صدا از OmniRoute</label>
+<label class="mut" style="display:block;margin-top:6px">آدرس</label>${inp("url",this.LS("url"),"http://localhost:20128")}<label class="mut">کلید API خود OmniRoute</label>${inp("key",this.key,"sk-...","password")}
+<div style="display:flex;gap:8px;flex-wrap:wrap"><label class="mut">نوع درخواست <select onchange="Omni.LS('fmt',this.value)">${o("fmt",[["gemini","جمینای (generateContent)"],["openai","OpenAI (chat / audio/speech)"]],this.fmt)}</select></label>
+<label class="mut">صدا <select onchange="Omni.LS('first',this.value)">${o("first",[["1","اول OmniRoute"],["0","بعد از جمینای"]],this.first?"1":"0")}</select></label></div>
+<label class="mut">مدل متن</label>${inp("text",this.LS("text"),"gemini-3.5-flash")}<label class="mut">مدل صدا</label>${inp("tts",this.LS("tts"),"gemini-3.8-flash-tts")}
+<button class="btn" data-busy onclick="Omni.test(this)">🔌 امتحان اتصال</button> <span class="mut" id="omTest"></span>`},
+ async test(btn){const out=$("#omTest");out.textContent="…";try{const r=await fetch(`${this.base}/v1/models`,{headers:this.hdr()});out.textContent=r.ok?"✅ وصل شد":"❌ کد "+r.status}catch(e){out.textContent="❌ "+e.message+" (CORS یا خاموش بودن OmniRoute؟)"}}
+};
+async function apiFetch(model,body,sig,onStatus){
+ if(Omni.text&&!IMAGE_MODELS.includes(model)&&!/tts/.test(model)&&!body.tools){
+  try{const r=Omni.fmt=="openai"?await Omni.chat(body,sig):await Omni.gem(Omni.textModel,body,sig);if(r.ok)return r;onStatus&&onStatus(`OmniRoute کد ${r.status} داد — با جمینای ادامه می‌دهم…`)}
+  catch(e){if(e.name=="AbortError")throw e;onStatus&&onStatus("OmniRoute در دسترس نیست — با جمینای ادامه می‌دهم…")}}
+ return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${(IMAGE_MODELS.includes(model)&&!ImgPick.useKey)?apiKey:(KeyCfg.key||apiKey)}`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),signal:sig})}
 
 </script>
 </body>
